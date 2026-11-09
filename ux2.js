@@ -96,6 +96,30 @@ function micStart(btn) {
   try { rec.start(); } catch (e) { srOn = null; btn.classList.remove('rec'); }
 }
 
+/* Sesle yazma (Bilgi: yazılı not, kendi bölümlerin): imlecin olduğu yere ekler; her dokunuş bir cümle, devam için tekrar dokun */
+function dictate(btn, el) {
+  if (srOn) { try { srOn.stop(); } catch (e) { /* yok */ } return; }
+  if (!SR) return toast(tr('Bu tarayıcı sesle yazmayı desteklemiyor')); if (!el) return;
+  const ta = el.tagName === 'TEXTAREA', s0 = ta ? el.selectionStart : el.value.length, e0 = ta ? el.selectionEnd : el.value.length;
+  const before = el.value.slice(0, s0), after = el.value.slice(e0), sep = before && !/\s$/.test(before) ? ' ' : '', cap = !before.trim() || /[.!?:\n]\s*$/.test(before);
+  const rec = new SR(); rec.lang = isEn() ? 'en-US' : 'tr-TR'; rec.interimResults = true; rec.maxAlternatives = 1; srOn = rec; btn.classList.add('rec');
+  rec.onresult = e => {
+    let t = Array.from(e.results).map(r => r[0].transcript.trim()).join(' ').trim(); if (!t) return;
+    if (cap) t = t.charAt(0).toLocaleUpperCase(isEn() ? 'en-US' : 'tr-TR') + t.slice(1);
+    el.value = before + sep + t + after; if (ta) el.selectionStart = el.selectionEnd = (before + sep + t).length;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  rec.onerror = e => { if (e.error === 'not-allowed') toast(tr('Mikrofon izni verilmedi')); else if (e.error !== 'no-speech' && e.error !== 'aborted') toast(tr('Ses tanınamadı')); };
+  rec.onend = () => { srOn = null; btn.classList.remove('rec'); if (!ta) el.focus(); };
+  try { rec.start(); if (navigator.vibrate) navigator.vibrate(15); } catch (e) { srOn = null; btn.classList.remove('rec'); }
+}
+Object.assign(ACTIONS, {
+  'nt-mic': el => dictate(el, $('#noteBody')),
+  'qa-mic': el => dictate(el, el.closest('form') && el.closest('form').querySelector('input[name=q]')),
+  'new-voice': () => { openNote(); setTimeout(() => { const b = $('#sheetRoot .nt-mic'); if (b) { const t = $('#noteBody'); if (t) t.blur(); dictate(b, t); } }, 120); }
+});
+(function () { const add = { 'Sesle yaz': 'Dictate', 'Sesli': 'Voice', 'Bu tarayıcı sesle yazmayı desteklemiyor': 'This browser does not support dictation' }; for (const k in add) if (!(k in EN)) EN[k] = add[k]; })();
+
 /* ----- 6 + 9: büyük dokunma ve sade hareket ----- */
 function uxSwitches(st) {
   const sw = (k, t, d) => '<div class="set-row"><div class="grow"><div>' + t + '</div><div class="sub">' + d + '</div></div><button class="switch ' + (st[k] ? 'on' : '') + '" data-act="look" data-k="' + k + '" data-v="' + (st[k] ? 'false' : 'true') + '" aria-label="Aç/kapat"></button></div>';

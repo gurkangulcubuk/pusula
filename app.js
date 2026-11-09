@@ -1,6 +1,6 @@
 'use strict';
 /* PUSULA — kişisel planlama ve bilgi pusulası */
-const VERSION = '1.23.0';
+const VERSION = '1.24.0';
 // Google Cloud OAuth istemci kimliği (herkese açık bir kimliktir, gizli değildir). Boşsa Ayarlar'dan girilir.
 const DRIVE_CLIENT_ID = '723542278040-0hso9u3j7q5og7htu6dradpgaaudpp4m.apps.googleusercontent.com';
 
@@ -1135,7 +1135,7 @@ function viewInfo() {
 function viewCustom(id) {
   const m = cmod(id); if (!m) return '';
   const items = list('citem').filter(i => i.mod === id);
-  const add = (ph, extra) => '<form class="quick-add" data-form="citem" data-mod="' + id + '"><input class="input" name="q" placeholder="' + ph + '" autocomplete="off" enterkeyhint="done">' + (extra || '') + '<button class="icon-btn" type="submit" aria-label="Ekle">' + icon('plus') + '</button></form>';
+  const add = (ph, extra) => '<form class="quick-add" data-form="citem" data-mod="' + id + '"><input class="input" name="q" placeholder="' + ph + '" autocomplete="off" enterkeyhint="done">' + (extra || '') + (window.SpeechRecognition || window.webkitSpeechRecognition ? '<button class="icon-btn sa-mic" type="button" data-act="qa-mic" aria-label="' + esc(tr('Sesle yaz')) + '">' + icon('mic', 'sm') + '</button>' : '') + '<button class="icon-btn" type="submit" aria-label="Ekle">' + icon('plus') + '</button></form>';
   const box = (arr, empty) => '<div class="card">' + (arr.length ? arr.map(citemRow).join('') : '<div class="empty">' + empty + '</div>') + '</div>';
   if (m.type === 'list') {
     const open = items.filter(i => !i.done).sort((a, b) => (a.created || 0) - (b.created || 0));
