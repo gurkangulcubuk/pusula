@@ -24,11 +24,15 @@ async function bkWords() {
   BKW = { all: new Set(all), list: all, byLen }; return BKW;
 }
 const BK_SETS = 4; // günde 4 tur: her tur bir kelime + bir işlem
-function bkKelime(r) {
-  const w = pick(r, BKW.byLen[8]); const letters = shuffleR(r, Array.from(w));
+/* 1.25 seviyeler: harf sayısı, joker, süre, hedef aralığı */
+const BK_LV = { easy: { n: 9, joker: true, time: 90, tmin: 101, tmax: 400, steps: 3 }, normal: { n: 8, joker: true, time: 60, tmin: 101, tmax: 999, steps: 3 }, hard: { n: 8, joker: false, time: 45, tmin: 400, tmax: 999, steps: 4 } };
+const bkP = () => BK_LV[BK && BK.lv] || BK_LV.normal;
+function bkKelime(r, n) {
+  const w = pick(r, BKW.byLen[n || 8] || BKW.byLen[8]); const letters = shuffleR(r, Array.from(w));
   return { letters, seed: w };
 }
-function bkIslem(r) {
+function bkIslem(r, P) {
+  P = P || BK_LV.normal;
   for (let attempt = 0; attempt < 400; attempt++) {
     const nums = [1, 2, 3, 4, 5].map(() => 1 + Math.floor(r() * 9)).concat([pick(r, [10, 25, 50, 75, 100])]);
     let pool = shuffleR(r, nums).map(v => ({ v, e: String(v) })); const steps = []; let cand = null;
@@ -39,19 +43,19 @@ function bkIslem(r) {
       const op = pick(r, ops); const v = op === '+' ? a.v + b.v : op === '−' ? a.v - b.v : op === '×' ? a.v * b.v : a.v / b.v;
       steps.push(a.v + ' ' + op + ' ' + b.v + ' = ' + v);
       pool = pool.filter(x => x !== a && x !== b).concat([{ v, e: '' }]);
-      if (v >= 101 && v <= 999 && steps.length >= 3) cand = { target: v, steps: steps.slice() };
+      if (v >= P.tmin && v <= P.tmax && steps.length >= P.steps) cand = { target: v, steps: steps.slice() };
     }
     if (cand) return { nums, target: cand.target, sol: cand.steps };
   }
   return { nums: [1, 2, 3, 4, 5, 25], target: 150, sol: ['25 × 5 = 125', '125 + 4 = 129', '129 + 3 = 132', '132 + 2 = 134'] };
 }
-function bkRound(seedStr) { const r = rngOf(seedOf(seedStr)); return { k: bkKelime(r), i: bkIslem(r) }; }
-function bkLongest(letters) { // harfler + 1 joker ile yazılabilecek en uzun kelimeler
+function bkRound(seedStr, P) { const r = rngOf(seedOf(seedStr)); return { k: bkKelime(r, P.n), i: bkIslem(r, P) }; }
+function bkLongest(letters, jok) { // harfler (+ joker) ile yazılabilecek en uzun kelimeler
   const cnt = {}; letters.forEach(c => { cnt[c] = (cnt[c] || 0) + 1; });
   let best = 0, out = [];
   for (const w of BKW.list) {
     const a = Array.from(w); if (a.length < best || a.length > letters.length + 1) continue;
-    const c = Object.assign({}, cnt); let joker = 1, ok = true;
+    const c = Object.assign({}, cnt); let joker = jok === false ? 0 : 1, ok = true;
     for (const ch of a) { if (c[ch]) c[ch]--; else if (joker) joker--; else { ok = false; break; } }
     if (!ok) continue; if (a.length > best) { best = a.length; out = []; } out.push(w);
   }
@@ -60,23 +64,23 @@ function bkLongest(letters) { // harfler + 1 joker ile yazılabilecek en uzun ke
 /* durum: günlük turlar playSave('bkbi.day') ile eşitlenir; serbest oyun cihazda */
 let BK = null;
 function bkDay() {
-  const d = today(); let s = tdGet('bkbi.day', null);
+  const d = today(); let s = tdGet(G_NS + 'bkbi.day.' + BK.lv, null);
   if (!s || s.date !== d) s = { date: d, rounds: Array.from({ length: BK_SETS }, () => ({ k: null, i: null })) };
   return s;
 }
-const bkCfg = () => Object.assign({ time: 60 }, tdGet('bkbi.cfg', {}));
+const bkCfg = () => Object.assign({ timer: true }, tdGet(G_NS + 'bkbi.cfg', {}));
 async function openBkbi() {
   toolSheet(T_('Bir Kelime Bir İşlem'), '<div id="bkWrap"><div class="empty">' + tr('Kelimeler yükleniyor…') + '</div></div>', () => { clearInterval(bkIv); }); // günlük sonuç her tur bitişinde birleştirilerek yazılır; kapatınca yazmaz
   try { await bkWords(); } catch (e) { const w = $('#bkWrap'); if (w) w.innerHTML = '<div class="empty">' + tr('Kelime listesi yüklenemedi; bir kez internete bağlıyken aç.') + '</div>'; return; }
-  BK = { view: 'home', day: bkDay() }; bkRender();
+  BK = { view: 'home', lv: gLv('bkbi') }; BK.day = bkDay(); bkRender();
 }
 let bkIv = null;
 function bkStart(mode, idx, part) {
-  const seed = mode === 'day' ? 'bkbi|' + BK.day.date + '|' + idx : 'free|' + Date.now();
-  const R = bkRound(seed); const k = part || 'k';
+  const P = bkP(), seed = mode === 'day' ? 'bkbi|' + BK.day.date + '|' + (BK.lv === 'normal' ? '' : BK.lv + '|') + idx : 'free|' + Date.now();
+  const R = bkRound(seed, P); const k = part || 'k'; BK.J = R.k.letters.length; // joker'in sırası
   BK.mode = mode; BK.idx = idx; BK.part = k; BK.R = R; BK.view = 'play';
   BK.word = []; BK.joker = ''; BK.tiles = R.i.nums.map((v, n) => ({ id: 'n' + n, v, used: false })); BK.steps = []; BK.sel = null; BK.op = null; BK.res = null;
-  const t = bkCfg().time; BK.end = t ? Date.now() + t * 1000 : 0;
+  const t = bkCfg().timer ? P.time : 0; BK.end = t ? Date.now() + t * 1000 : 0;
   clearInterval(bkIv); if (t) bkIv = setInterval(() => { const el = $('#bkTime'); if (!el || BK.view !== 'play' || BK.res) return clearInterval(bkIv); const s = Math.ceil((BK.end - Date.now()) / 1000); el.textContent = Math.max(0, s); el.classList.toggle('warn', s <= 10); if (s <= 0) { clearInterval(bkIv); beep(2, 440); bkSubmit(true); } }, 250);
   bkRender();
 }
@@ -86,24 +90,23 @@ function bkRender() {
 }
 function bkHomeHtml() {
   const d = BK.day, tot = d.rounds.reduce((a, r) => a + (r.k ? r.k.score : 0) + (r.i ? r.i.score : 0), 0), done = d.rounds.filter(r => r.k && r.i).length;
-  const st = gStats('bkbi', { played: 0, best: 0, hist: [] });
-  return '<p class="muted sm" style="margin-top:0">' + tr('Kelime: 8 harf ve bir joker ile en uzun kelimeyi kur. İşlem: 6 sayıyla hedefe ulaş. Her gün 4 tur yeni bulmaca gelir; telefonda ve tablette aynıdır.') + '</p>' +
+  return gLvBar('bkbi', BK.lv, 'bk-lv') + '<p class="muted sm" style="margin-top:0">' + tr('Kelime: harflerle en uzun kelimeyi kur. İşlem: 6 sayıyla hedefe ulaş. Her gün her seviyede 4 tur yeni bulmaca gelir; telefonda ve tablette aynıdır.') + '</p>' +
     '<div class="section-title"><span>' + tr('Günün turları') + '</span><span class="muted sm">' + done + '/' + BK_SETS + ' · ' + Lx(tot + ' puan', tot + ' pts') + '</span></div><div class="card bk-days">' +
     d.rounds.map((r, i) => '<div class="bk-day"><b>' + Lx((i + 1) + '. tur', 'Round ' + (i + 1)) + '</b>' +
       '<button class="btn ' + (r.k ? '' : 'primary') + '" data-act="bk-play" data-i="' + i + '" data-p="k" ' + (r.k ? 'disabled' : '') + '>' + tr('Kelime') + (r.k ? ' · ' + r.k.score : '') + '</button>' +
       '<button class="btn ' + (r.i ? '' : 'primary') + '" data-act="bk-play" data-i="' + i + '" data-p="i" ' + (r.i ? 'disabled' : '') + '>' + tr('İşlem') + (r.i ? ' · ' + r.i.score : '') + '</button></div>').join('') + '</div>' +
     '<div class="tool-actions"><button class="btn" data-act="bk-free" data-p="k">' + tr('Serbest kelime') + '</button><button class="btn" data-act="bk-free" data-p="i">' + tr('Serbest işlem') + '</button></div>' +
-    '<div class="field"><span>' + tr('Süre') + '</span><div class="chips">' + [[0, 'Süresiz'], [30, '30 sn'], [60, '60 sn'], [90, '90 sn']].map(o => '<button class="chip sm ' + (bkCfg().time === o[0] ? 'on' : '') + '" data-act="bk-time" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>' +
-    statsBlock('bkbi', [[tr('Oynanan gün'), st.played], [tr('En iyi gün'), st.best || 0], [tr('Bugün'), tot]], h => '<div><span>' + fmtShort(h.d) + '</span><b>' + h.s + '</b></div>') +
+    '<div class="set-row"><div class="grow"><div>' + tr('Süre sınırı') + '</div><div class="sub">' + Lx(bkP().time + ' sn', bkP().time + ' s') + '</div></div><button type="button" class="switch ' + (bkCfg().timer ? 'on' : '') + '" data-act="bk-timer" aria-label="Aç/kapat"></button></div>' +
+    gPanel('bkbi', BK.lv) +
     '<p class="muted sm">' + tr('Puanlama: kelimede harf başına 1 puan, jokeri kullanmazsan +3. İşlemde tam isabet 10, 1–5 uzak 7, 6–10 uzak 5 puan.') + '</p>';
 }
 const bkTimer = () => BK.end && !BK.res ? '<b id="bkTime" class="bk-time">' + Math.max(0, Math.ceil((BK.end - Date.now()) / 1000)) + '</b>' : '';
 const bkHead = t => '<div class="bk-head"><button class="link" data-act="bk-home">‹ ' + tr('Turlar') + '</button><b>' + t + '</b>' + bkTimer() + '</div>';
 function bkKelimeHtml() {
-  const L = BK.R.k.letters, used = BK.word.map(x => x.i);
+  const L = BK.R.k.letters, used = BK.word.map(x => x.i), J = BK.J, P = bkP();
   const tiles = L.map((c, i) => '<button class="bk-tile ' + (used.includes(i) ? 'used' : '') + '" data-act="bk-letter" data-i="' + i + '" ' + (BK.res ? 'disabled' : '') + '>' + UP(c) + '</button>').join('') +
-    '<button class="bk-tile joker ' + (used.includes(8) ? 'used' : '') + '" data-act="bk-joker" ' + (BK.res ? 'disabled' : '') + '>' + (BK.joker ? UP(BK.joker) : '?') + '</button>';
-  const word = BK.word.map(x => x.i === 8 ? '<span class="j">' + UP(BK.joker) + '</span>' : UP(L[x.i])).join('');
+    (P.joker ? '<button class="bk-tile joker ' + (used.includes(J) ? 'used' : '') + '" data-act="bk-joker" ' + (BK.res ? 'disabled' : '') + '>' + (BK.joker ? UP(BK.joker) : '?') + '</button>' : '');
+  const word = BK.word.map(x => x.i === J ? '<span class="j">' + UP(BK.joker) + '</span>' : UP(L[x.i])).join('');
   let h = bkHead(Lx((BK.mode === 'day' ? (BK.idx + 1) + '. tur · ' : '') + 'Kelime', (BK.mode === 'day' ? 'Round ' + (BK.idx + 1) + ' · ' : '') + 'Word')) + '<div class="bk-tiles">' + tiles + '</div>' +
     '<div class="bk-word">' + (word || '<span class="muted">' + tr('Harflere dokun') + '</span>') + '</div>';
   if (BK.pickJ) h += '<div class="bk-abc">' + TR_ABC.map(c => '<button class="bk-key" data-act="bk-jset" data-c="' + c + '">' + UP(c) + '</button>').join('') + '</div>';
@@ -132,8 +135,8 @@ function bkBest() { const t = BK.R.i.target; let b = null; BK.tiles.forEach(x =>
 function bkSubmit(timeout) {
   if (!BK || BK.res) return; clearInterval(bkIv);
   if (BK.part === 'k') {
-    const L = BK.R.k.letters, w = BK.word.map(x => x.i === 8 ? BK.joker : L[x.i]).join(''); const best = bkLongest(L);
-    const ok = Array.from(w).length >= 3 && BKW.all.has(w); const jk = BK.word.some(x => x.i === 8);
+    const L = BK.R.k.letters, J = BK.J, w = BK.word.map(x => x.i === J ? BK.joker : L[x.i]).join(''); const best = bkLongest(L, bkP().joker);
+    const ok = Array.from(w).length >= 3 && BKW.all.has(w); const jk = BK.word.some(x => x.i === J);
     const score = ok ? Array.from(w).length + (jk ? 0 : 3) : 0;
     BK.res = { ok, score, best, msg: !w ? (timeout ? tr('Süre doldu.') : tr('Kelime yazmadın.')) : ok ? Lx('“' + UP(w) + '” geçerli · ' + Array.from(w).length + ' harf' + (jk ? '' : ' · jokersiz +3'), '“' + UP(w) + '” is valid · ' + Array.from(w).length + ' letters' + (jk ? '' : ' · no joker +3')) : Lx('“' + UP(w) + '” sözlükte yok.', '“' + UP(w) + '” is not in the dictionary.') };
   } else {
@@ -144,8 +147,8 @@ function bkSubmit(timeout) {
   if (BK.mode === 'day') {
     const d = bkDay(); d.rounds[BK.idx][BK.part] = d.rounds[BK.idx][BK.part] || { score: BK.res.score }; BK.day = d; // diğer cihazın sonuçlarıyla birleştir
     const tot = d.rounds.reduce((a, r) => a + (r.k ? r.k.score : 0) + (r.i ? r.i.score : 0), 0);
-    playSave('bkbi.day', d, true);
-    if (d.rounds.every(r => r.k && r.i)) { const st = gStats('bkbi', { played: 0, best: 0, hist: [] }); if (!st.hist.some(h => h.d === d.date)) { st.played++; st.best = Math.max(st.best || 0, tot); st.hist.push({ d: d.date, s: tot }); gStatsSave('bkbi', st); } }
+    playSave(G_NS + 'bkbi.day.' + BK.lv, d, true);
+    if (d.rounds.every(r => r.k && r.i) && !d.rec) { d.rec = 1; playSave(G_NS + 'bkbi.day.' + BK.lv, d, true); gRec('bkbi', BK.lv, { won: true, v: tot, x: { note: fmtShort(d.date) } }); }
   }
   bkRender();
 }
@@ -153,11 +156,12 @@ Object.assign(ACTIONS, {
   'bk-play': el => bkStart('day', +el.dataset.i, el.dataset.p),
   'bk-free': el => bkStart('free', 0, el.dataset.p),
   'bk-home': () => { clearInterval(bkIv); BK.view = 'home'; BK.day = bkDay(); bkRender(); },
-  'bk-time': el => { tdSet('bkbi.cfg', Object.assign(bkCfg(), { time: +el.dataset.v })); bkRender(); },
+  'bk-timer': () => { tdSet(G_NS + 'bkbi.cfg', Object.assign(bkCfg(), { timer: !bkCfg().timer })); bkRender(); },
+  'bk-lv': el => { gLvSet('bkbi', el.dataset.v); BK.lv = el.dataset.v; BK.view = 'home'; BK.day = bkDay(); bkRender(); },
   'bk-letter': el => { const i = +el.dataset.i; if (BK.word.some(x => x.i === i)) return; BK.word.push({ i }); bkRender(); },
-  'bk-joker': () => { if (BK.word.some(x => x.i === 8)) return; BK.pickJ = !BK.pickJ; bkRender(); },
-  'bk-jset': el => { BK.joker = el.dataset.c; BK.pickJ = false; BK.word.push({ i: 8 }); bkRender(); },
-  'bk-back': () => { const x = BK.word.pop(); if (x && x.i === 8) BK.joker = ''; bkRender(); },
+  'bk-joker': () => { if (BK.word.some(x => x.i === BK.J)) return; BK.pickJ = !BK.pickJ; bkRender(); },
+  'bk-jset': el => { BK.joker = el.dataset.c; BK.pickJ = false; BK.word.push({ i: BK.J }); bkRender(); },
+  'bk-back': () => { const x = BK.word.pop(); if (x && x.i === BK.J) BK.joker = ''; bkRender(); },
   'bk-clear': () => { BK.word = []; BK.joker = ''; BK.pickJ = false; bkRender(); },
   'bk-submit': () => bkSubmit(false),
   'bk-num': el => {
@@ -204,10 +208,11 @@ function nnSolvable(rows, cols, n) {
   }
   return g.every(row => row.every(v => v !== -1));
 }
-function nnGen(n) {
-  const r = rngOf(Date.now() ^ (Math.random() * 1e9));
+const NN_LV = { easy: { n: 5, d: [0.52, 0.64] }, mid: { n: 10, d: [0.52, 0.64] }, hard: { n: 15, d: [0.5, 0.6] }, expert: { n: 20, d: [0.5, 0.58], noHelp: true } };
+function nnGen(n, dd) {
+  const r = rngOf(Date.now() ^ (Math.random() * 1e9)); dd = dd || [0.52, 0.64];
   for (let a = 0; a < 300; a++) {
-    const dens = 0.52 + r() * 0.12; const sol = Array.from({ length: n }, () => Array.from({ length: n }, () => r() < dens ? 1 : 0));
+    const dens = dd[0] + r() * (dd[1] - dd[0]); const sol = Array.from({ length: n }, () => Array.from({ length: n }, () => r() < dens ? 1 : 0));
     const rows = sol.map(nnClues), cols = sol[0].map((_, c) => nnClues(sol.map(row => row[c])));
     if (sol.some(row => !row.includes(1))) continue;
     if (nnSolvable(rows, cols, n)) return { n, sol: sol.map(x => x.join('')).join('/'), rows, cols };
@@ -216,15 +221,15 @@ function nnGen(n) {
 }
 let NN = null, nnIv = null;
 function openNono() {
-  const t = tdGet('nono', null); if (t && t.sol && !t.done) NN = t;
-  toolSheet(T_('Nonogram'), '<div id="nnWrap"></div>', () => { if (NN && NN._chg) { nnAcc(); NN._chg = false; playSave('nono', NN, true); } clearInterval(nnIv); });
-  if (!NN) NN = { mode: 'fill', size: 10 }; if (!NN.sol) nnNew(NN.size || 10); else { NN.start = Date.now(); nnRender(); }
+  const t = tdGet(G_NS + 'nono', null); if (t && t.sol && !t.done && NN_LV[t.lv]) NN = t;
+  toolSheet(T_('Nonogram'), '<div id="nnWrap"></div>', () => { if (NN && NN._chg) { nnAcc(); NN._chg = false; playSave(G_NS + 'nono', NN, true); } clearInterval(nnIv); });
+  if (!NN || !NN.lv) NN = { mode: 'fill', lv: gLv('nono') }; if (!NN.sol || NN.done) nnNew(NN.lv); else { NN.start = Date.now(); nnRender(); }
   clearInterval(nnIv); nnIv = setInterval(() => { const el = $('#nnTime'); if (!el) return clearInterval(nnIv); if (NN && !NN.done) el.textContent = fmtClock((NN.acc || 0) + Date.now() - NN.start); }, 1000);
 }
 function nnAcc() { if (NN && NN.start && !NN.done) { NN.acc = (NN.acc || 0) + Date.now() - NN.start; NN.start = Date.now(); } }
-function nnNew(n) {
-  const w = $('#nnWrap'); if (w) w.innerHTML = '<div class="empty">' + tr('Bulmaca hazırlanıyor…') + '</div>';
-  setTimeout(() => { const p = nnGen(n); if (!p) return toast(tr('Bulmaca üretilemedi, tekrar dene')); NN = Object.assign(p, { size: n, mode: (NN && NN.mode) || 'fill', grid: Array.from({ length: n }, () => new Array(n).fill(0)), acc: 0, start: Date.now(), hints: 0, done: false }); playSave('nono', NN); nnRender(); }, 30);
+function nnNew(lv) {
+  const L = NN_LV[lv] || NN_LV.mid, n = L.n; const w = $('#nnWrap'); if (w) w.innerHTML = '<div class="empty">' + tr('Bulmaca hazırlanıyor…') + '</div>';
+  setTimeout(() => { const p = nnGen(n, L.d); if (!p) return toast(tr('Bulmaca üretilemedi, tekrar dene')); NN = Object.assign(p, { lv, size: n, mode: (NN && NN.mode) || 'fill', grid: Array.from({ length: n }, () => new Array(n).fill(0)), acc: 0, start: Date.now(), hints: 0, done: false }); playSave(G_NS + 'nono', NN); nnRender(); }, 30);
 }
 const nnSol = () => NN.sol.split('/').map(r => Array.from(r).map(Number));
 function nnRender() {
@@ -239,19 +244,20 @@ function nnRender() {
     for (let c = 0; c < n; c++) { const v = NN.grid[r][c]; g += '<div class="nn-c ' + (v === 1 ? 'f' : v === 2 ? 'x' : '') + (NN.done && sol[r][c] ? ' win' : '') + (c % 5 === 4 && c < n - 1 ? ' br' : '') + (r % 5 === 4 && r < n - 1 ? ' bb' : '') + '" data-r="' + r + '" data-c="' + c + '"></div>'; }
   }
   g += '</div>';
-  w.innerHTML = '<div class="nn-top"><div class="chips">' + [5, 10, 15].map(s => '<button class="chip sm ' + (n === s ? 'on' : '') + '" data-act="nn-size" data-n="' + s + '">' + s + '×' + s + '</button>').join('') + '</div><b id="nnTime" class="muted">' + fmtClock((NN.acc || 0) + (NN.done ? 0 : Date.now() - NN.start)) + '</b></div>' + g +
-    (NN.done ? '<div class="card bk-res"><div class="bk-score">✓</div><p>' + Lx('Çözdün! Süre: ', 'Solved! Time: ') + fmtClock(NN.acc) + (NN.hints ? Lx(' · ' + NN.hints + ' ipucu', ' · ' + NN.hints + ' hints') : '') + '</p></div><div class="tool-actions"><button class="btn primary" data-act="nn-new">' + tr('Yeni bulmaca') + '</button></div>'
+  const help = !(NN_LV[NN.lv] || {}).noHelp;
+  w.innerHTML = gLvBar('nono', NN.lv, 'nn-lv') + '<div class="nn-top"><span class="muted sm">' + n + '×' + n + '</span><b id="nnTime" class="muted">' + fmtClock((NN.acc || 0) + (NN.done ? 0 : Date.now() - NN.start)) + '</b></div>' + g +
+    (NN.done ? '<div class="card bk-res"><div class="bk-score">' + (NN.gave ? '—' : '✓') + '</div><p>' + (NN.gave ? tr('Çözüm gösterildi') : Lx('Çözdün! Süre: ', 'Solved! Time: ') + fmtClock(NN.acc) + (NN.hints ? Lx(' · ' + NN.hints + ' ipucu', ' · ' + NN.hints + ' hints') : '')) + '</p></div><div class="tool-actions"><button class="btn primary" data-act="nn-new">' + tr('Yeni bulmaca') + '</button></div>'
       : '<div class="seg nn-mode"><button class="' + (NN.mode === 'fill' ? 'on' : '') + '" data-act="nn-mode" data-k="fill">■ ' + tr('Boya') + '</button><button class="' + (NN.mode === 'cross' ? 'on' : '') + '" data-act="nn-mode" data-k="cross">✕ ' + tr('Çarpı') + '</button></div>' +
-        '<div class="tool-actions"><button class="btn" data-act="nn-hint">' + tr('İpucu') + '</button><button class="btn" data-act="nn-check">' + tr('Kontrol') + '</button><button class="btn" data-act="nn-new">' + tr('Yeni') + '</button></div>') +
-    statsBlock('nono' + n, [[tr('Çözülen'), gStats('nono' + n).won || 0], [tr('En iyi süre'), gStats('nono' + n).best ? fmtClock(gStats('nono' + n).best) : '—']], h => '<div><span>' + fmtShort(h.d) + '</span><b>' + fmtClock(h.t) + '</b></div>') +
+        '<div class="tool-actions">' + (help ? '<button class="btn" data-act="nn-hint">' + tr('İpucu') + '</button><button class="btn" data-act="nn-check">' + tr('Kontrol') + '</button>' : '') + '<button class="btn" data-act="nn-give">' + tr('Pes et') + '</button><button class="btn" data-act="nn-new">' + tr('Yeni') + '</button></div>') +
+    gPanel('nono', NN.lv) +
     '<p class="muted sm">' + tr('Satır ve sütundaki sayılar, o hatta art arda kaç kare boyanacağını sırayla söyler. Parmağını ya da kalemi sürükleyerek birden fazla kare boyayabilirsin.') + '</p>';
   translateTree(w);
 }
 function nnCheckWin() {
   const sol = nnSol(); if (!NN.grid.every((row, r) => row.every((v, c) => (v === 1) === (sol[r][c] === 1)))) return;
   nnAcc(); NN.done = true; NN.grid = sol.map(row => row.map(v => v ? 1 : 2)); beep(2, 1200);
-  const k = 'nono' + NN.size, st = gStats(k, { played: 0, won: 0, best: null, hist: [] }); st.played++; st.won++; if (!NN.hints && (!st.best || NN.acc < st.best)) st.best = NN.acc; st.hist.push({ d: today(), t: NN.acc }); gStatsSave(k, st);
-  playSave('nono', NN, true); nnRender();
+  gRec('nono', NN.lv, { won: true, v: Math.max(1, Math.round(NN.acc / 1000)), noBest: NN.hints > 0, x: { note: NN.hints ? Lx(NN.hints + ' ipucu', NN.hints + ' hints') : '' } });
+  playSave(G_NS + 'nono', NN, true); nnRender();
 }
 /* boyama: dokun ya da sürükle (aynı satır/sütunda) */
 let nnDrag = null;
@@ -269,14 +275,15 @@ document.addEventListener('pointermove', e => {
   const [a, b] = nnDrag.axis === 'row' ? [Math.min(c, nnDrag.c), Math.max(c, nnDrag.c)] : [Math.min(r, nnDrag.r), Math.max(r, nnDrag.r)];
   for (let i = a; i <= b; i++) { const rr = nnDrag.axis === 'row' ? r : i, cc = nnDrag.axis === 'row' ? i : c; const cur = NN.grid[rr][cc]; if (nnDrag.want ? cur === 0 : cur === nnDrag.orig) nnSet(rr, cc, nnDrag.want, true); }
 });
-document.addEventListener('pointerup', () => { if (!nnDrag) return; nnDrag = null; playSave('nono', NN); nnRender(); nnCheckWin(); });
+document.addEventListener('pointerup', () => { if (!nnDrag) return; nnDrag = null; playSave(G_NS + 'nono', NN); nnRender(); nnCheckWin(); });
 document.addEventListener('pointercancel', () => { if (nnDrag) { nnDrag = null; nnRender(); } });
 function nnSet(r, c, v, quiet) { NN.grid[r][c] = v; NN._chg = true; const el = $('#nnGrid .nn-c[data-r="' + r + '"][data-c="' + c + '"]'); if (el) { el.classList.toggle('f', v === 1); el.classList.toggle('x', v === 2); } if (!quiet && navigator.vibrate) navigator.vibrate(8); }
 Object.assign(ACTIONS, {
   'nn-mode': el => { NN.mode = el.dataset.k; nnRender(); },
-  'nn-size': el => { const n = +el.dataset.n; if (NN && NN.sol && !NN.done && NN.grid.some(r => r.some(v => v)) && !confirm(tr('Yarım kalan bulmaca silinsin mi?'))) return; nnNew(n); },
-  'nn-new': () => { if (NN && NN.sol && !NN.done && NN.grid.some(r => r.some(v => v)) && !confirm(tr('Yarım kalan bulmaca silinsin mi?'))) return; nnNew(NN.size || 10); },
-  'nn-hint': () => { const sol = nnSol(); const cells = []; NN.grid.forEach((row, r) => row.forEach((v, c) => { if ((v === 1) !== (sol[r][c] === 1) || (v === 0 && !sol[r][c])) cells.push([r, c]); })); const wrong = cells.filter(([r, c]) => NN.grid[r][c] === 1 && !sol[r][c]); const p = (wrong.length ? wrong : cells.filter(([r, c]) => sol[r][c]))[0] || cells[0]; if (!p) return; NN.grid[p[0]][p[1]] = sol[p[0]][p[1]] ? 1 : 2; NN.hints = (NN.hints || 0) + 1; playSave('nono', NN); nnRender(); nnCheckWin(); },
+  'nn-lv': el => { const lv = el.dataset.v; if (NN && NN.sol && !NN.done && NN.grid.some(r => r.some(v => v)) && !ask(tr('Yarım kalan bulmaca silinsin mi?'))) return; gLvSet('nono', lv); nnNew(lv); },
+  'nn-new': () => { if (NN && NN.sol && !NN.done && NN.grid.some(r => r.some(v => v)) && !ask(tr('Yarım kalan bulmaca silinsin mi?'))) return; nnNew(NN.lv || gLv('nono')); },
+  'nn-give': () => { if (!NN || NN.done || !ask(tr('Pes edip çözümü görmek istiyor musun? Kayıp sayılır.'))) return; nnAcc(); NN.done = true; NN.gave = true; NN.grid = nnSol().map(row => row.map(v => v ? 1 : 2)); gRec('nono', NN.lv, { won: false, x: { gave: 1 } }); playSave(G_NS + 'nono', NN, true); nnRender(); },
+  'nn-hint': () => { const sol = nnSol(); const cells = []; NN.grid.forEach((row, r) => row.forEach((v, c) => { if ((v === 1) !== (sol[r][c] === 1) || (v === 0 && !sol[r][c])) cells.push([r, c]); })); const wrong = cells.filter(([r, c]) => NN.grid[r][c] === 1 && !sol[r][c]); const p = (wrong.length ? wrong : cells.filter(([r, c]) => sol[r][c]))[0] || cells[0]; if (!p) return; NN.grid[p[0]][p[1]] = sol[p[0]][p[1]] ? 1 : 2; NN.hints = (NN.hints || 0) + 1; playSave(G_NS + 'nono', NN); nnRender(); nnCheckWin(); },
   'nn-check': () => { const sol = nnSol(); let bad = 0; NN.grid.forEach((row, r) => row.forEach((v, c) => { if ((v === 1 && !sol[r][c]) || (v === 2 && sol[r][c])) { bad++; const el = $('#nnGrid .nn-c[data-r="' + r + '"][data-c="' + c + '"]'); if (el) el.classList.add('bad'); } })); toast(bad ? Lx(bad + ' hatalı kare (kırmızı)', bad + ' wrong cells (red)') : tr('Şimdiye kadar hata yok')); }
 });
 

@@ -1,6 +1,6 @@
 'use strict';
 /* PUSULA — kişisel planlama ve bilgi pusulası */
-const VERSION = '1.24.0';
+const VERSION = '1.25.0';
 // Google Cloud OAuth istemci kimliği (herkese açık bir kimliktir, gizli değildir). Boşsa Ayarlar'dan girilir.
 const DRIVE_CLIENT_ID = '723542278040-0hso9u3j7q5og7htu6dradpgaaudpp4m.apps.googleusercontent.com';
 
@@ -1061,11 +1061,11 @@ function render() {
   if ((Drive.on() || Cal.on()) && S.tab !== 'settings') actions += '<button id="syncBtn" class="icon-btn ' + (Drive.status === 'syncing' ? 'spin ' : '') + (Drive.status === 'needauth' || Drive.status === 'error' ? 'warn' : '') + '" data-act="sync-now" aria-label="Eşitle">' + icon('sync') + '</button>';
   if (S.tab !== 'settings' && typeof searchTopButton === 'function') actions += searchTopButton();
   if (S.tab !== 'settings' && typeof dnTopButton === 'function') actions += dnTopButton();
-  if (S.tab !== 'settings') { const n = computeAlerts().length; actions += '<button class="icon-btn bell ' + (n ? 'has' : '') + '" data-act="alerts" aria-label="Uyarılar">' + icon('bell') + (n ? '<b class="badge">' + (n > 9 ? '9+' : n) + '</b>' : '') + '</button>'; }
+  if (S.tab !== 'settings') { const n = computeAlerts().filter(a => a.lvl !== 'info').length; actions += '<button class="icon-btn bell ' + (n ? 'has' : '') + '" data-act="alerts" aria-label="Uyarılar">' + icon('bell') + (n ? '<b class="badge">' + (n > 9 ? '9+' : n) + '</b>' : '') + '</button>'; }
   actions += S.tab === 'settings'
     ? '<button class="icon-btn" data-act="close-settings" aria-label="Kapat">' + icon('x') + '</button>'
     : '<button class="icon-btn" data-act="open-settings" aria-label="Ayarlar">' + icon('settings') + '</button>';
-  $('#pageTitle').textContent = title;
+  $('#pageTitle').textContent = title; $('#pageTitle').classList.toggle('long', String(title).length > 10); // uzun başlık iki satıra bölünmesin
   $('#topActions').innerHTML = actions;
   $('#view').innerHTML = body;
   $('#fab').hidden = S.tab === 'settings' || S.tab === 'tools' || S.tab === 'mail';
@@ -1107,7 +1107,7 @@ function computeAlerts() {
 function alertBanner() {
   const st = settings(); if ((st.alerts || {}).banner === false || lsGet('pusula.bannerDay', '') === today()) return '';
   const al = computeAlerts().filter(a => a.lvl !== 'info'); if (!al.length) return '';
-  return '<div class="alert-banner ' + (al.some(a => a.lvl === 'danger') ? 'danger' : 'warn') + '"><button class="ab-main" data-act="alerts">' + icon('bell') + (al.length > 1 ? '<b class="ab-n">' + al.length + '</b>' : '') + '<span class="u">' + esc(al[0].text) + '</span>' + (al.length > 1 ? '<span class="ab-more">' + Lx('+' + (al.length - 1) + ' uyarı', '+' + (al.length - 1) + ' more') + '</span>' : '') + '</button><button class="icon-btn" data-act="banner-hide" aria-label="Bugün gizle">' + icon('x', 'sm') + '</button></div>';
+  return '<div class="alert-banner ' + (al.some(a => a.lvl === 'danger') ? 'danger' : 'warn') + '"><button class="ab-main" data-act="alerts">' + icon('bell') + '<span class="u">' + esc(al[0].text) + '</span>' + (al.length > 1 ? '<span class="ab-more">' + Lx('+' + (al.length - 1) + ' uyarı', '+' + (al.length - 1) + ' more') + '</span>' : '') + '</button><button class="icon-btn" data-act="banner-hide" aria-label="Bugün gizle">' + icon('x', 'sm') + '</button></div>';
 }
 function openAlerts() {
   const al = computeAlerts();
@@ -1254,9 +1254,11 @@ const TODAY_CARDS = {
     const flowOn = settings().today.some(c => c.k === 'flow' && c.on);
     const tasks = all.filter(t => !t.done && t.due && t.due <= t0 && !(flowOn && t.due === t0 && t.time)).sort(taskSort);
     const undated = all.filter(t => !t.done && !t.due).length;
+    const inFlow = flowOn ? all.filter(t => !t.done && t.due === t0 && t.time).length : 0;
+    const flowNote = inFlow ? '<div class="more muted sm">' + Lx('+' + inFlow + ' saatli görev günün akışında', '+' + inFlow + ' timed tasks in the day flow') + '</div>' : '';
     const body = tasks.length
-      ? '<div class="list">' + tasks.slice(0, 8).map(taskRow).join('') + '</div>' + (tasks.length > 8 ? '<div class="more">+' + (tasks.length - 8) + ' görev daha</div>' : '')
-      : '<div class="empty">Bugün için görev yok.' + (undated ? ' Tarihsiz ' + undated + ' görevin var.' : '') + '</div>';
+      ? '<div class="list">' + tasks.slice(0, 8).map(taskRow).join('') + '</div>' + (tasks.length > 8 ? '<div class="more">+' + (tasks.length - 8) + ' görev daha</div>' : '') + flowNote
+      : (inFlow ? flowNote : '<div class="empty">Bugün için görev yok.' + (undated ? ' Tarihsiz ' + undated + ' görevin var.' : '') + '</div>');
     return card('task', T('tasks'), body, 'tasks');
   },
   events() {
@@ -1284,7 +1286,7 @@ const TODAY_CARDS = {
     if (!gs.length) return '';
     return card('goal', T('goals'), gs.map(g => {
       const pct = goalPct(g);
-      return '<div class="mini-goal" data-act="edit-goal" data-id="' + g.id + '"><div class="mini-goal-top"><span class="u">' + esc(g.title) + '</span><span class="muted sm">' + pct + '%</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+      return '<div class="mini-goal" data-act="edit-goal" data-id="' + g.id + '"><div class="mini-goal-top"><span class="u">' + esc(g.title) + '</span><span class="muted sm">' + (+(g.current || 0)).toLocaleString(TR) + ' / ' + (+g.target).toLocaleString(TR) + (g.unit ? ' ' + esc(g.unit) : '') + ' · %' + pct + '</span><button class="icon-btn mg-plus" data-act="goal-step" data-id="' + g.id + '" data-dir="1" aria-label="' + esc(Lx('+' + (g.step || 1) + ' ekle', 'Add ' + (g.step || 1))) + '">' + icon('plus', 'sm') + '</button></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
     }).join(''), 'habits');
   },
   pinned() {
@@ -1937,7 +1939,7 @@ const ACTIONS = {
     if (sub && sub.startsWith('c:')) return editCItem(null, sub.slice(2));
     if (S.tab === 'plan') { if (S.planSub === 'routines') return editRoutine(); if (S.planSub === 'tasks') return editTask(); if (S.planSub === 'calendar') return editEvent(null, S.calSel); return openQuick(['habit', 'goal']); }
     if (S.tab === 'info') return openQuick(['note', 'list', 'ink', 'tpl']);
-    if (S.tab === 'money') return S.moneySub === 'regular' ? editReg() : S.moneySub === 'accounts' ? editAcct() : editTx(null, S.moneySub === 'moves' && S.mDir === 'in' ? { dir: 'in' } : null);
+    if (S.tab === 'money') return S.moneySub === 'regular' || S.moneySub === 'pay' ? editReg() : S.moneySub === 'accounts' ? editAcct() : editTx(null, S.moneySub === 'moves' && S.mDir === 'in' ? { dir: 'in' } : null);
     openQuick();
   },
   'quick': el => { const k = el.dataset.k; ({ task: () => editTask(), event: () => editEvent(null, S.tab === 'plan' ? S.calSel : today()), note: () => openNote(), list: () => openNote(null, { kind: 'list' }), tpl: () => openTplPicker(), ink: () => openInk(), habit: () => editHabit(), goal: () => editGoal(), routine: () => editRoutine(), tx: () => editTx() })[k](); },

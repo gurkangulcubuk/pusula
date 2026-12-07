@@ -80,7 +80,7 @@ TODAY_CARDS.pinned = function () {
   const ns = list('note').filter(n => n.pinned).sort((a, b) => b.updated - a.updated).slice(0, 4);
   if (!ns.length) return '';
   return card('pin', T('pinned'), ns.map(n => { const it = n.items || [];
-    const sub = n.kind === 'list' ? it.filter(x => !x.done).slice(0, 3).map(x => x.t).join(' · ') + (it.length ? ' (' + it.filter(x => x.done).length + '/' + it.length + ')' : '') : n.kind !== 'ink' ? (n.body || '').slice(0, 90) : '';
+    const sub = n.kind === 'list' ? it.filter(x => !x.done).slice(0, 3).map(x => x.t).join(' · ') + (it.length ? ' (' + it.filter(x => x.done).length + '/' + it.length + ')' : '') : n.kind !== 'ink' ? (n.body || '').trim().replace(/\s*\n+\s*/g, ' · ').slice(0, 90) : '';
     return '<div class="row" data-act="open-note" data-id="' + n.id + '"><div class="row-main"><div class="row-title">' + icon(NOTE_KINDS[n.kind || 'text'] ? NOTE_KINDS[n.kind || 'text'][1] : 'note', 'xs') + ' ' + esc(noteTitle(n)) + '</div>' + (sub ? '<div class="row-meta u">' + esc(sub) + '</div>' : '') + '</div></div>'; }).join(''), 'notes');
 };
 

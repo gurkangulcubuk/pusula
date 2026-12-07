@@ -109,11 +109,11 @@ function openWeekly() {
 const weeklyShow = () => { const d = new Date(); return (d.getDay() === 0 && d.getHours() >= 17) || d.getDay() === 1; };
 TODAY_CARDS.weekly = function () {
   if (!weeklyShow()) return ''; const w = weekData();
-  return card('goal', T('weekly'), '<div class="m-mini wk-mini"><span>' + tr('Geçen 7 gün') + '</span><b>' + Lx(w.done + ' görev', w.done + ' tasks') + '</b><b>' + fmtMin(w.fm) + '</b><b class="neg">' + fmtTL(-w.exp, true) + '</b></div><button class="btn block" data-act="weekly">' + tr('Özeti aç') + '</button>');
+  return card('goal', T('weekly'), '<p class="muted sm" style="margin:0 0 6px">' + tr('Geçen 7 gün') + '</p><div class="w-trio t-mini"><div><span>' + tr('Biten görev') + '</span><b>' + w.done + '</b></div><div><span>' + tr('Odak') + '</span><b>' + fmtMin(w.fm) + '</b></div><div><span>' + tr('Harcama') + '</span><b class="neg">' + fmtTL(w.exp) + '</b></div></div><button class="btn block" data-act="weekly" style="margin-top:10px">' + tr('Özeti aç') + '</button>');
 };
 (function () {
   const orig = viewToday;
-  window.viewToday = function () { return orig() + '<button class="link week-link" data-act="weekly">' + icon('goal', 'sm') + ' <span class="u">' + esc(T('weekly')) + '</span></button>'; };
+  window.viewToday = function () { const cardOn = weeklyShow() && (settings().today || []).some(c => c.k === 'weekly' && c.on); return orig() + (cardOn ? '' : '<button class="link week-link" data-act="weekly">' + icon('goal', 'sm') + ' <span class="u">' + esc(T('weekly')) + '</span></button>'); };
 })();
 // Bugün kartı listesi ve etiketi
 CARD_LABELS.weekly = 'Haftalık özet (pazar akşamı ve pazartesi)';

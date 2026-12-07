@@ -67,7 +67,7 @@ function qaPreview(p) {
 }
 function smartAddHtml() {
   if (!planOn('tasks')) return '';
-  return '<form class="smart-add" id="smartAdd"><span class="sa-ico">' + icon('plus', 'sm') + '</span><input name="q" placeholder="' + esc(tr('Ne yapacaksın? örn. yarın 18:00 spor')) + '" autocomplete="off" enterkeyhint="done"><button class="icon-btn" type="submit" aria-label="Ekle">' + icon('check', 'sm') + '</button></form><div class="sa-prev" id="saPrev"></div>';
+  return '<form class="smart-add" id="smartAdd"><span class="sa-ico">' + icon('plus', 'sm') + '</span><input name="q" placeholder="' + esc(tr('Ekle… örn. yarın 18:00 spor')) + '" autocomplete="off" enterkeyhint="done"><button class="icon-btn" type="submit" aria-label="Ekle">' + icon('check', 'sm') + '</button></form><div class="sa-prev" id="saPrev"></div>';
 }
 (function () { const vt = viewToday; viewToday = function () { const h = vt(); const i = h.indexOf('<div class="grid-card'); return i < 0 ? smartAddHtml() + h : h.slice(0, i) + smartAddHtml() + h.slice(i); }; })();
 document.addEventListener('input', e => {
@@ -139,7 +139,7 @@ Object.assign(ACTIONS, { 'gsearch': () => openSearch() });
 
 (function () {
   const add = {
-    'Günün akışı': 'Day flow', 'Bugün için saatli bir şey yok.': 'Nothing scheduled with a time today.', 'Ne yapacaksın? örn. yarın 18:00 spor': 'What’s next? e.g. tomorrow 6pm gym',
+    'Günün akışı': 'Day flow', 'Bugün için saatli bir şey yok.': 'Nothing scheduled with a time today.', 'Ekle… örn. yarın 18:00 spor': 'Add… e.g. tomorrow 6pm gym',
     'Tarih ya da saat yazarsan anlarım: “yarın 18:00”, “her salı”, “5 kasım”': 'I understand dates and times: “tomorrow 18:00”, “every tuesday”, “5 november”', 'Ne yapacağını da yaz': 'Write what to do too',
     'En az 2 harf yaz.': 'Type at least 2 letters.', 'Görevler': 'Tasks', 'Tamamlandı': 'Done', 'Etkinlikler': 'Events', 'Notlar': 'Notes', 'Alışkanlıklar ve hedefler': 'Habits & goals', 'Kendi bölümlerin': 'Your sections',
     'Görev, not, etkinlik ara…': 'Search tasks, notes, events…', 'Görevlerde, notlarda, etkinliklerde, tekrarlı işlerde ve kendi bölümlerinde arar.': 'Searches tasks, notes, events, recurring tasks and your sections.', 'Ara': 'Search'

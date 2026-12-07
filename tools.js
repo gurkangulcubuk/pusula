@@ -103,7 +103,6 @@ const TOOLS = [
   ['decide', 'Karar verici', 'Zar, yazı-tura, rastgele seç', 'dice']
 ];
 const GAMES = [
-  ['g2048', '2048', 'Sayıları birleştir', 'grid'],
   ['mines', 'Mayın tarlası', 'Mayınlara basma', 'flag'],
   ['sudoku', 'Sudoku', '1’den 9’a, tekrar yok', 'grid'],
   ['wordtr', 'Kelime', 'Türkçe 5 harfli kelime bul', 'text'],
@@ -122,14 +121,14 @@ Object.assign(ICONS, {
 function viewTools() {
   tdMigrate();
   S.toolsSub = S.toolsSub || lsGet('pusula.toolsSub', 'tools');
-  const tile = (x, act) => '<button class="tool-tile" data-act="' + act + '" data-k="' + x[0] + '">' + icon(x[3]) + '<span class="tt-name">' + x[1] + '</span><span class="tt-desc">' + x[2] + '</span></button>';
+  const tile = (x, act) => '<button class="tool-tile" data-act="' + act + '" data-k="' + x[0] + '">' + icon(x[3]) + '<span class="tt-name">' + x[1] + '</span><span class="tt-desc">' + x[2] + '</span>' + (act === 'game-open' ? gTileInfo(x[0]) : '') + '</button>';
   return '<div class="seg plan-seg"><button class="' + (S.toolsSub === 'tools' ? 'on' : '') + '" data-act="tools-sub" data-k="tools">Araçlar</button><button class="' + (S.toolsSub === 'games' ? 'on' : '') + '" data-act="tools-sub" data-k="games">Oyunlar</button></div>' +
     (S.toolsSub === 'games' ? '<div class="tool-grid">' + GAMES.map(x => tile(x, 'game-open')).join('') + '</div>' : '<div class="tool-grid">' + TOOLS.map(x => tile(x, 'tool-open')).join('') + '</div>');
 }
 Object.assign(ACTIONS, {
   'tools-sub': el => { S.toolsSub = el.dataset.k; lsSet('pusula.toolsSub', S.toolsSub); render(); },
   'tool-open': el => { unlockAudio(); ({ calc: openCalc, timer: openTimer, pomo: openPomo, loan: openLoan, dates: openDates, units: openUnits, decide: openDecide })[el.dataset.k](); },
-  'game-open': el => { unlockAudio(); ({ g2048: open2048, mines: openMines, sudoku: openSudoku, wordtr: () => openWord('tr'), worden: () => openWord('en') })[el.dataset.k](); }
+  'game-open': el => { unlockAudio(); ({ mines: openMines, sudoku: openSudoku, wordtr: () => openWord('tr'), worden: () => openWord('en') })[el.dataset.k](); }
 });
 
 /* ===================== Hesap makinesi ===================== */
@@ -465,80 +464,100 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('click', e => { const b = e.target.closest('.seg[data-name=lnKind] button'); if (b) setTimeout(loanCalc, 0); });
 
-/* ===================== Oyun istatistikleri (ortak) ===================== */
-function gStats(key, def) { return tdGet('gs.' + key, def || { played: 0, won: 0, best: null, hist: [] }); }
-function gStatsSave(key, s) { s.hist = (s.hist || []).slice(-30); tdSet('gs.' + key, s); }
-function statsBlock(key, rows, histRow) {
-  const s = gStats(key);
-  return '<div class="g-stats"><div class="g-stat-row">' + rows.map(r => '<div><b>' + r[1] + '</b><span>' + r[0] + '</span></div>').join('') + '</div>' +
-    (s.hist && s.hist.length ? '<details class="g-hist"><summary>Geçmiş</summary><div>' + s.hist.slice().reverse().slice(0, 15).map(histRow).join('') + '</div></details>' : '') +
-    '<button class="link danger" data-act="g-clear" data-k="' + key.split('.')[0] + '">Geçmişi ve istatistikleri sil</button></div>';
+/* ===================== Oyun istatistikleri (ortak) =====================
+   1.25: oyunlar sıfırlandı; yeni kayıtlar 'g2.' ön ekiyle tutulur (eski 'gs.*', 'mines', 'sudoku', 'word.*', 'bkbi.*', 'nono', 'g2048' ilk eşitlemeden sonra silinir).
+   Her oyunun zorluk seviyeleri var; istatistik seviye başına tutulur. */
+const G_NS = 'g2.';
+const GDEF = {
+  mines: { name: 'Mayın tarlası', unit: 'time', lv: [['easy', 'Kolay', '9×9 · 10 mayın'], ['mid', 'Orta', '12×12 · 24 mayın'], ['hard', 'Zor', '16×16 · 40 mayın'], ['expert', 'Uzman', '16×16 · 56 mayın']], def: 'easy' },
+  sudoku: { name: 'Sudoku', unit: 'time', lv: [['easy', 'Kolay', 'Bol ipucu, hatalar kırmızı'], ['mid', 'Orta', 'Hatalar kırmızı'], ['hard', 'Zor', 'Hatalar gösterilmez'], ['expert', 'Uzman', 'En az ipucu, yardım yok']], def: 'easy' },
+  wordtr: { name: 'Kelime', unit: 'tries', lv: [['easy', 'Kolay', '7 hak'], ['normal', 'Normal', '6 hak'], ['hard', 'Zor', '6 hak · bulunan harfleri kullanmak zorunlu'], ['expert', 'Uzman', '5 hak · bulunan harfleri kullanmak zorunlu']], def: 'normal' },
+  worden: { name: 'Wordle', unit: 'tries', lv: [['easy', 'Kolay', '7 hak'], ['normal', 'Normal', '6 hak'], ['hard', 'Zor', '6 hak · bulunan harfleri kullanmak zorunlu'], ['expert', 'Uzman', '5 hak · bulunan harfleri kullanmak zorunlu']], def: 'normal' },
+  bkbi: { name: 'Bir Kelime Bir İşlem', unit: 'score', lv: [['easy', 'Kolay', '9 harf + joker · 90 sn · küçük hedef'], ['normal', 'Normal', '8 harf + joker · 60 sn'], ['hard', 'Zor', '8 harf, jokersiz · 45 sn · büyük hedef']], def: 'normal' },
+  nono: { name: 'Nonogram', unit: 'time', lv: [['easy', 'Kolay', '5×5'], ['mid', 'Orta', '10×10'], ['hard', 'Zor', '15×15'], ['expert', 'Uzman', '20×20 · ipucu ve kontrol yok']], def: 'mid' }
+};
+const gCfg = () => tdGet(G_NS + 'cfg', {});
+const gLv = g => { const v = gCfg()[g]; return GDEF[g].lv.some(x => x[0] === v) ? v : GDEF[g].def; };
+const gLvSet = (g, lv) => { const c = gCfg(); if (c[g] === lv) return; c[g] = lv; tdSet(G_NS + 'cfg', c); };
+const gLvName = (g, lv) => tr((GDEF[g].lv.find(x => x[0] === lv) || [0, lv])[1]);
+const gBlank = () => ({ played: 0, won: 0, best: null, sum: 0, n: 0, streak: 0, maxStreak: 0, dist: {}, hist: [] });
+const gS = (g, lv) => Object.assign(gBlank(), tdGet(G_NS + 'st.' + g + '.' + lv, null) || {});
+/* sonuç kaydet: r = { won, v (süre sn / deneme / puan), noBest, x: ek bilgi } → { s, rec: yeni rekor mu } */
+function gRec(g, lv, r) {
+  const s = gS(g, lv), lowBetter = GDEF[g].unit !== 'score'; let rec = false;
+  s.played++;
+  if (r.won) {
+    s.won++; s.streak++; s.maxStreak = Math.max(s.maxStreak, s.streak);
+    if (r.v != null) {
+      s.sum += r.v; s.n++; if (GDEF[g].unit === 'tries') s.dist[r.v] = (s.dist[r.v] || 0) + 1;
+      const prev = s.best; if (!r.noBest && (prev == null || (lowBetter ? r.v < prev : r.v > prev))) { s.best = r.v; rec = prev != null; }
+    }
+  } else s.streak = 0;
+  s.hist.push(Object.assign({ t: Date.now(), won: !!r.won, v: r.v == null ? null : r.v }, r.x || {})); s.hist = s.hist.slice(-60);
+  tdSet(G_NS + 'st.' + g + '.' + lv, s);
+  if (rec) setTimeout(() => toast('🏆 ' + Lx('Yeni rekor: ', 'New record: ') + gFmt(g, s.best) + ' · ' + gLvName(g, lv)), 600);
+  return { s, rec };
+}
+function gFmt(g, v) {
+  if (v == null) return '—'; const u = GDEF[g].unit;
+  return u === 'time' ? fmtClock(v * 1000) : u === 'tries' ? Lx(v + '. denemede', 'in ' + v) : Lx(v + ' puan', v + ' pts');
+}
+/* seviye seçici: her seviye adı + kısa açıklama */
+function gLvBar(g, cur, act, locked) {
+  const L = GDEF[g].lv, d = L.find(x => x[0] === cur) || L[0];
+  return '<div class="seg tool-seg g-lv">' + L.map(x => '<button class="' + (x[0] === cur ? 'on' : '') + '" data-act="' + act + '" data-v="' + x[0] + '"' + (locked && x[0] !== cur ? ' disabled' : '') + '>' + tr(x[1]) + '</button>').join('') + '</div>' +
+    '<p class="muted sm g-lv-d">' + esc(tr(d[2])) + (locked ? ' · ' + esc(tr('oyun bitince değiştirebilirsin')) : '') + '</p>';
+}
+/* ayrıntılı istatistik paneli */
+function gPanel(g, lv) {
+  const s = gS(g, lv), D = GDEF[g], u = D.unit, pct = s.played ? Math.round(s.won / s.played * 100) : 0;
+  const avg = s.n ? (u === 'tries' ? Math.round(s.sum / s.n * 10) / 10 : Math.round(s.sum / s.n)) : null;
+  const tiles = u === 'score'
+    ? [[tr('Oynanan gün'), s.played], [tr('En iyi'), s.best == null ? '—' : s.best], [tr('Ortalama'), avg == null ? '—' : avg], [tr('Son'), s.hist.length ? s.hist[s.hist.length - 1].v : '—']]
+    : [[tr('Oyun'), s.played], [tr('Kazanma'), '%' + pct], [tr('En iyi'), u === 'time' ? (s.best == null ? '—' : fmtClock(s.best * 1000)) : (s.best == null ? '—' : s.best + '/' + wTries(lv))], [tr('Ortalama'), avg == null ? '—' : u === 'time' ? fmtClock(avg * 1000) : avg], [tr('Seri'), s.streak], [tr('En uzun seri'), s.maxStreak]];
+  let h = '<div class="g-stats g2"><div class="g-sh"><b>' + tr('İstatistikler') + '</b><span class="muted sm">' + gLvName(g, lv) + '</span></div><div class="g-tiles' + (tiles.length === 4 ? ' n4' : '') + '">' + tiles.map(t => '<div><b>' + t[1] + '</b><span>' + t[0] + '</span></div>').join('') + '</div>';
+  const last = s.hist.slice(-20);
+  if (last.length >= 2) { // son oyunlar grafiği: süre/deneme için kısa çubuk daha iyi, puanda uzun
+    const vals = last.filter(x => x.won && x.v != null).map(x => x.v), mx = Math.max(1, ...vals);
+    h += '<div class="g-chart" aria-label="' + esc(tr('Son oyunlar')) + '">' + last.map(x => { const ok = x.won && x.v != null; const ht = ok ? Math.max(8, Math.round(x.v / mx * 100)) : 100; return '<i class="' + (ok ? (s.best != null && x.v === s.best ? 'best' : '') : 'lost') + '" style="height:' + ht + '%" title="' + esc(shortDate(x.t) + ' · ' + (ok ? gFmt(g, x.v) : tr('kaybedildi'))) + '"></i>'; }).join('') + '</div><div class="g-chart-l muted sm"><span>' + Lx('Son ' + last.length + ' oyun', 'Last ' + last.length + ' games') + '</span><span>' + (u === 'score' ? tr('uzun = iyi') : tr('kısa = iyi')) + ' · <span class="lost-k">■</span> ' + tr('kayıp') + '</span></div>';
+  }
+  if (u === 'tries' && s.won) { const T = wTries(lv), mx = Math.max(1, ...Object.values(s.dist)); h += '<div class="w-dist">' + Array.from({ length: T }, (_, i) => { const n = s.dist[i + 1] || 0; return '<div><span>' + (i + 1) + '</span><i style="width:' + Math.max(6, n / mx * 100) + '%">' + n + '</i></div>'; }).join('') + '</div>'; }
+  // tüm seviyeler
+  const rows = D.lv.map(x => { const t = gS(g, x[0]); return t.played ? '<div class="g-lvrow ' + (x[0] === lv ? 'on' : '') + '"><span>' + tr(x[1]) + '</span><span>' + t.played + '</span><span>' + (u === 'score' ? (t.n ? Math.round(t.sum / t.n) : '—') : '%' + Math.round(t.won / t.played * 100)) + '</span><b>' + (u === 'tries' ? (t.best == null ? '—' : t.best + '/' + wTries(x[0])) : u === 'time' ? (t.best == null ? '—' : fmtClock(t.best * 1000)) : (t.best == null ? '—' : t.best)) + '</b></div>' : ''; }).join('');
+  if (rows) h += '<div class="g-lvtab"><div class="g-lvrow head"><span>' + tr('Seviye') + '</span><span>' + tr(u === 'score' ? 'Gün' : 'Oyun') + '</span><span>' + tr(u === 'score' ? 'Ort.' : 'Kazanma') + '</span><span>' + tr('Rekor') + '</span></div>' + rows + '</div>';
+  if (s.hist.length) h += '<details class="g-hist"><summary>' + tr('Son oyunlar') + '</summary><div>' + s.hist.slice().reverse().slice(0, 20).map(x => '<div class="gh-row"><span>' + shortDate(x.t) + '</span><b>' + (x.won ? (x.v != null ? gFmt(g, x.v) : '✓') : (x.gave ? tr('pes edildi') : '✗')) + '</b><span class="muted">' + esc(x.note || '') + '</span></div>').join('') + '</div></details>';
+  return h + '<button class="link danger" data-act="g-clear" data-g="' + g + '" data-lv="' + lv + '">' + tr('Bu seviyenin istatistiklerini sıfırla') + '</button></div>';
+}
+/* Oyunlar sekmesindeki kutucuk için kısa özet */
+function gTileInfo(g) {
+  if (!GDEF[g]) return ''; let pl = 0, bestTxt = '';
+  GDEF[g].lv.slice().reverse().forEach(x => { const s = gS(g, x[0]); pl += s.played; if (!bestTxt && s.best != null) bestTxt = (GDEF[g].unit === 'time' ? fmtClock(s.best * 1000) : GDEF[g].unit === 'tries' ? s.best + '/' + wTries(x[0]) : s.best) + ' · ' + tr(x[1]); });
+  return pl ? '<span class="tt-rec">' + (bestTxt ? '🏆 ' + esc(bestTxt) + ' · ' : '') + Lx(pl + ' oyun', pl + ' played') + '</span>' : '';
 }
 const shortDate = t => new Date(t).toLocaleDateString(TR, { day: 'numeric', month: 'short' });
+const gRerender = g => ({ mines: minesRender, sudoku: sudokuRender, wordtr: wordRender, worden: wordRender, bkbi: () => typeof bkRender === 'function' && bkRender(), nono: () => typeof nnRender === 'function' && nnRender() })[g]();
 Object.assign(ACTIONS, {
   'g-clear': el => {
-    const k = el.dataset.k; if (!ask('Bu oyunun geçmişi ve istatistikleri silinsin mi?')) return;
-    tdDelPrefix('gs.' + k); try { Object.keys(localStorage).filter(x => x === 'pusula.gs.' + k || x.startsWith('pusula.gs.' + k + '.')).forEach(x => localStorage.removeItem(x)); } catch (e) { /* yok */ }
-    toast(tr('Geçmiş silindi'));
-    ({ g2048: g2048Render, mines: minesRender, sudoku: sudokuRender, wordtr: wordRender, worden: wordRender })[k.split('.')[0]]();
+    const g = el.dataset.g, lv = el.dataset.lv; if (!ask(Lx(GDEF[g].name + ' · ' + gLvName(g, lv) + ' istatistikleri sıfırlansın mı?', 'Reset ' + GDEF[g].name + ' · ' + gLvName(g, lv) + ' stats?'))) return;
+    tdDelPrefix(G_NS + 'st.' + g + '.' + lv); toast(tr('İstatistikler sıfırlandı')); gRerender(g);
   }
 });
-
-/* ===================== 2048 ===================== */
-let G48 = null;
-function g48New() { G48 = { grid: Array(16).fill(0), score: 0, over: false, won: false, keep: false }; g48Spawn(); g48Spawn(); playSave('g2048', G48); }
-function g48Spawn() { const e = G48.grid.map((v, i) => v ? -1 : i).filter(i => i >= 0); if (!e.length) return; G48.grid[e[rnd(e.length)]] = rnd(10) ? 2 : 4; }
-function g48Move(dir) {
-  if (G48.over) return;
-  const g = G48.grid, before = g.join(',');
-  const line = i => dir === 'left' ? [0, 1, 2, 3].map(j => i * 4 + j) : dir === 'right' ? [3, 2, 1, 0].map(j => i * 4 + j) : dir === 'up' ? [0, 1, 2, 3].map(j => j * 4 + i) : [3, 2, 1, 0].map(j => j * 4 + i);
-  for (let i = 0; i < 4; i++) {
-    const idx = line(i); const vals = idx.map(k => g[k]).filter(Boolean); const out = [];
-    for (let j = 0; j < vals.length; j++) { if (vals[j] === vals[j + 1]) { out.push(vals[j] * 2); G48.score += vals[j] * 2; j++; } else out.push(vals[j]); }
-    while (out.length < 4) out.push(0); idx.forEach((k, j) => { g[k] = out[j]; });
-  }
-  if (g.join(',') === before) return;
-  g48Spawn();
-  const max = Math.max(...g);
-  if (max >= 2048 && !G48.won && !G48.keep) { G48.won = true; g48End(true); }
-  const canMove = g.some(v => !v) || g.some((v, i) => (i % 4 < 3 && v === g[i + 1]) || (i < 12 && v === g[i + 4]));
-  if (!canMove) { G48.over = true; g48End(false); }
-  playSave('g2048', G48); g48Board();
+/* 1.25 sıfırlama: eski oyun kayıtlarını bir kez sil (ilk Drive eşitlemesinden sonra, cihaz başına) */
+function gResetOld() {
+  try { if (localStorage.getItem('pusula.gReset125')) return; } catch (e) { return; }
+  if (typeof Drive !== 'undefined' && Drive.on() && !Drive.sessOk) return;
+  const old = k => k === 'g2048' || k === 'mines' || k === 'sudoku' || k === 'nono' || /^(gs|word|bkbi)\./.test(k);
+  S.items.forEach(it => { if (it.type === 'tooldata' && !it.deleted && old(String(it.key))) remove(it, { silent: true }); });
+  try { Object.keys(localStorage).filter(k => /^pusula\.gs\./.test(k)).forEach(k => localStorage.removeItem(k)); localStorage.setItem('pusula.gReset125', '1'); } catch (e) { /* yok */ }
 }
-function g48End(won) {
-  const s = gStats('g2048'); s.played++; if (won) s.won++; const max = Math.max(...G48.grid);
-  s.best = Math.max(s.best || 0, G48.score); s.maxTile = Math.max(s.maxTile || 0, max); s.hist.push({ t: Date.now(), score: G48.score, max }); gStatsSave('g2048', s);
-  toast(won ? tr('2048’e ulaştın!') : tr('Oyun bitti'));
-}
-function open2048() { G48 = tdGet('g2048', null) || G48; if (!G48) g48New(); toolSheet('2048', '<div id="g48Wrap"></div>', () => playFlush('g2048')); g2048Render(); }
-function g2048Render() {
-  const w = $('#g48Wrap'); if (!w) return; const s = gStats('g2048');
-  w.innerHTML = '<div class="g-top"><div class="g-score"><span>Skor</span><b id="g48Score">' + G48.score + '</b></div><div class="g-score"><span>En iyi</span><b>' + (s.best || 0) + '</b></div><button class="btn" data-act="g48-new">Yeni oyun</button></div>' +
-    '<div class="g48" id="g48Board"></div><p class="muted sm center">Kaydırarak oyna. Aynı sayılar birleşir.</p>' +
-    statsBlock('g2048', [['Oyun', s.played], ['En iyi', s.best || 0], ['En büyük', s.maxTile || 0]], h => '<div class="gh-row"><span>' + shortDate(h.t) + '</span><b>' + h.score + '</b><span class="muted">' + h.max + '</span></div>');
-  g48Board(); g48Bind(); translateTree(w);
-}
-function g48Board() {
-  const b = $('#g48Board'); if (!b) return;
-  b.innerHTML = G48.grid.map(v => '<div class="t48 ' + (v ? 'v' + Math.min(v, 4096) : '') + '">' + (v || '') + '</div>').join('') + (G48.over ? '<div class="g-over">' + tr('Oyun bitti') + '</div>' : '');
-  const sc = $('#g48Score'); if (sc) sc.textContent = G48.score;
-}
-function g48Bind() {
-  const b = $('#g48Board'); if (!b || b.dataset.bound) return; b.dataset.bound = 1; let sx = 0, sy = 0, act = false;
-  b.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; act = true; b.setPointerCapture(e.pointerId); });
-  b.addEventListener('pointerup', e => { if (!act) return; act = false; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; g48Move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); });
-}
-document.addEventListener('keydown', e => {
-  if (!$('#g48Board')) return; const m = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key]; if (m) { e.preventDefault(); g48Move(m); }
-});
-Object.assign(ACTIONS, { 'g48-new': () => { if (!G48.over && G48.score > 0 && !ask('Yeni oyun başlasın mı? Bu oyun kaydedilmez.')) return; g48New(); g2048Render(); } });
+setInterval(gResetOld, 20000); setTimeout(gResetOld, 4000);
 
 /* ===================== Mayın tarlası ===================== */
-const MS_LV = { easy: [9, 9, 10, 'Kolay'], mid: [12, 12, 24, 'Orta'], hard: [16, 16, 40, 'Zor'] };
+const MS_LV = { easy: [9, 9, 10, 'Kolay'], mid: [12, 12, 24, 'Orta'], hard: [16, 16, 40, 'Zor'], expert: [16, 16, 56, 'Uzman'] };
 let MS = null;
 function msNew(lv) { const L = MS_LV[lv]; MS = { lv, w: L[0], h: L[1], n: L[2], cells: Array(L[0] * L[1]).fill(0).map(() => ({ m: 0, o: 0, f: 0, c: 0 })), started: 0, ended: 0, dead: false, won: false, flagMode: false, first: true }; }
 function msNearF(i) { const W = MS.w, H = MS.h, out = []; const x = i % W, y = Math.floor(i / W); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < W && ny < H) out.push(ny * W + nx); } return out; }
-function msSave(now) { const snap = Object.assign({}, MS, { near: null, el: MS.started && !MS.ended ? Date.now() - MS.started : 0 }); playSave('mines', snap, now); }
+function msSave(now) { const snap = Object.assign({}, MS, { near: null, el: MS.started && !MS.ended ? Date.now() - MS.started : 0 }); playSave(G_NS + 'mines', snap, now); }
 function msPlace(safe) {
   const W = MS.w, H = MS.h, near = msNearF;
   MS.near = near; const ban = new Set([safe].concat(near(safe))); let k = 0;
@@ -553,29 +572,28 @@ function msOpen(i) {
   if (MS.cells.every(x => x.m || x.o)) { MS.won = true; MS.ended = Date.now(); MS.cells.forEach(x => { if (x.m) x.f = 1; }); msEnd(true); }
 }
 function msEnd(won) {
-  const key = 'mines.' + MS.lv; const s = gStats(key); s.played++; const secs = Math.round((MS.ended - MS.started) / 1000);
-  if (won) { s.won++; s.best = s.best == null ? secs : Math.min(s.best, secs); }
-  s.hist.push({ t: Date.now(), won, secs }); gStatsSave(key, s);
-  toast(won ? Lx('Kazandın! ' + secs + ' sn', 'You won! ' + secs + ' s') : tr('Mayına bastın'));
+  const secs = Math.max(1, Math.round((MS.ended - MS.started) / 1000));
+  gRec('mines', MS.lv, { won, v: won ? secs : null });
+  toast(won ? Lx('Kazandın! ' + fmtClock(secs * 1000), 'You won! ' + fmtClock(secs * 1000)) : tr('Mayına bastın'));
   if (navigator.vibrate) navigator.vibrate(won ? [60, 60, 60] : 300);
 }
 let msIv = null;
 function msTimer() { clearInterval(msIv); msIv = setInterval(() => { const t = $('#msTime'); if (!t || MS.ended) { clearInterval(msIv); return; } t.textContent = Math.floor((Date.now() - MS.started) / 1000); }, 500); }
 function openMines() {
-  const t = tdGet('mines', null);
-  if (t && t.cells) { MS = t; MS.near = msNearF; if (MS.started && !MS.ended) { MS.started = Date.now() - (t.el || 0); msTimer(); } }
-  if (!MS) msNew('easy');
+  const t = tdGet(G_NS + 'mines', null);
+  if (t && t.cells && MS_LV[t.lv]) { MS = t; MS.near = msNearF; if (MS.started && !MS.ended) { MS.started = Date.now() - (t.el || 0); msTimer(); } }
+  if (!MS) msNew(gLv('mines'));
   toolSheet(T_('Mayın tarlası'), '<div id="msWrap"></div>', () => msSave(true)); minesRender();
 }
 function minesRender() {
-  const w = $('#msWrap'); if (!w) return; msSave(); const s = gStats('mines.' + MS.lv);
+  const w = $('#msWrap'); if (!w) return; msSave();
   const flags = MS.cells.filter(c => c.f).length;
-  w.innerHTML = '<div class="seg tool-seg">' + Object.keys(MS_LV).map(k => '<button class="' + (MS.lv === k ? 'on' : '') + '" data-act="ms-lv" data-v="' + k + '">' + MS_LV[k][3] + '</button>').join('') + '</div>' +
+  w.innerHTML = gLvBar('mines', MS.lv, 'ms-lv') +
     '<div class="g-top"><div class="g-score"><span>Mayın</span><b>' + (MS.n - flags) + '</b></div><div class="g-score"><span>Süre</span><b id="msTime">' + (MS.started ? Math.floor(((MS.ended || Date.now()) - MS.started) / 1000) : 0) + '</b></div>' +
     '<button class="btn ' + (MS.flagMode ? 'primary' : '') + '" data-act="ms-flag">' + icon('flag', 'sm') + ' <span>Bayrak</span></button><button class="btn" data-act="ms-new">Yeni</button></div>' +
-    '<div class="ms" id="msBoard" style="grid-template-columns:repeat(' + MS.w + ',1fr)">' + MS.cells.map((c, i) => '<button class="mc ' + (c.o ? 'o ' : '') + (c.o && c.m ? 'boom ' : '') + (c.f ? 'fl ' : '') + (c.o && c.c ? 'n' + c.c : '') + '" data-act="ms-cell" data-i="' + i + '">' + (c.f && !c.o ? '⚑' : c.o ? (c.m ? '✹' : (c.c || '')) : '') + '</button>').join('') + '</div>' +
+    '<div class="ms ' + (MS.w > 12 ? 'wide' : '') + '" id="msBoard" style="grid-template-columns:repeat(' + MS.w + ',1fr)">' + MS.cells.map((c, i) => '<button class="mc ' + (c.o ? 'o ' : '') + (c.o && c.m ? 'boom ' : '') + (c.f ? 'fl ' : '') + (c.o && c.c ? 'n' + c.c : '') + '" data-act="ms-cell" data-i="' + i + '">' + (c.f && !c.o ? '⚑' : c.o ? (c.m ? '✹' : (c.c || '')) : '') + '</button>').join('') + '</div>' +
     '<p class="muted sm center">Açmak için dokun. Bayrak koymak için basılı tut ya da “Bayrak” modunu aç.</p>' +
-    statsBlock('mines.' + MS.lv, [['Oyun', s.played], ['Kazanılan', s.won], ['En iyi süre', s.best == null ? '—' : s.best + ' sn']], h => '<div class="gh-row"><span>' + shortDate(h.t) + '</span><b>' + (h.won ? '✓' : '✗') + '</b><span class="muted">' + h.secs + ' sn</span></div>');
+    gPanel('mines', MS.lv);
   translateTree(w); msBindLong();
 }
 let msLongAt = 0, msTmr = null;
@@ -588,11 +606,13 @@ Object.assign(ACTIONS, {
   'ms-cell': el => { if (Date.now() - msLongAt < 700) return; const i = +el.dataset.i; if (MS.flagMode) msFlag(i); else { msOpen(i); minesRender(); } },
   'ms-flag': () => { MS.flagMode = !MS.flagMode; minesRender(); },
   'ms-new': () => { msNew(MS.lv); minesRender(); },
-  'ms-lv': el => { msNew(el.dataset.v); minesRender(); }
+  'ms-lv': el => { if (MS.started && !MS.ended && !ask(tr('Zorluk değişsin mi? Bu oyun kaydedilmez.'))) return; gLvSet('mines', el.dataset.v); msNew(el.dataset.v); minesRender(); }
 });
 
 /* ===================== Sudoku ===================== */
-const SD_LV = { easy: [42, 'Kolay'], mid: [33, 'Orta'], hard: [27, 'Zor'] };
+const SD_LV = { easy: [40, 'Kolay'], mid: [32, 'Orta'], hard: [27, 'Zor'], expert: [23, 'Uzman'] };
+const sdShowErr = () => SD.lv === 'easy' || SD.lv === 'mid'; // zor ve uzmanda hatalar gösterilmez
+const sdHelp = () => SD.lv !== 'expert'; // uzmanda ipucu yok
 let SD = null;
 const sdSnap = () => Object.assign({}, SD, { acc: SD.done ? SD.acc : SD.acc + Date.now() - SD.start });
 let sdSel = -1, sdNotes = false;
@@ -619,57 +639,64 @@ function sdNew(lv) {
   const sol = Array(81).fill(0); sdSolve(sol, 1);
   const puz = sol.slice(); const order = Array.from({ length: 81 }, (_, i) => i).sort(() => rnd(3) - 1); let givens = 81;
   for (const i of order) { if (givens <= SD_LV[lv][0]) break; const keep = puz[i]; puz[i] = 0; if (sdSolve(puz.slice(), 2) !== 1) puz[i] = keep; else givens--; }
-  SD = { lv, sol, puz, cur: puz.slice(), notes: Array(81).fill(0), mist: 0, start: Date.now(), acc: 0, done: false };
-  sdSel = -1; SD.start = Date.now(); playSave('sudoku', sdSnap());
+  SD = { lv, sol, puz, cur: puz.slice(), notes: Array(81).fill(0), mist: 0, hints: 0, start: Date.now(), acc: 0, done: false };
+  sdSel = -1; SD.start = Date.now(); playSave(G_NS + 'sudoku', sdSnap());
 }
 let sdIv = null;
-function openSudoku() { const t = tdGet('sudoku', null); if (t && t.sol) SD = t; if (!SD) sdNew('easy'); SD.start = Date.now(); toolSheet(T_('Sudoku'), '<div id="sdWrap"></div>', () => { if (SD) playSave('sudoku', sdSnap(), true); clearInterval(sdIv); }); sudokuRender(); clearInterval(sdIv); sdIv = setInterval(() => { const t = $('#sdTime'); if (!t) { clearInterval(sdIv); return; } if (!SD.done) t.textContent = fmtClock(SD.acc + Date.now() - SD.start); }, 1000); }
+function openSudoku() { const t = tdGet(G_NS + 'sudoku', null); if (t && t.sol && SD_LV[t.lv]) SD = t; if (!SD) sdNew(gLv('sudoku')); SD.start = Date.now(); toolSheet(T_('Sudoku'), '<div id="sdWrap"></div>', () => { if (SD) playSave(G_NS + 'sudoku', sdSnap(), true); clearInterval(sdIv); }); sudokuRender(); clearInterval(sdIv); sdIv = setInterval(() => { const t = $('#sdTime'); if (!t) { clearInterval(sdIv); return; } if (!SD.done) t.textContent = fmtClock(SD.acc + Date.now() - SD.start); }, 1000); }
 function sudokuRender() {
-  const w = $('#sdWrap'); if (!w) return; const s = gStats('sudoku.' + SD.lv);
+  const w = $('#sdWrap'); if (!w) return; const showErr = sdShowErr();
   const selV = sdSel >= 0 ? SD.cur[sdSel] : 0;
   const cell = i => {
     const v = SD.cur[i], given = SD.puz[i], r = (i / 9) | 0, c = i % 9;
     const same = sdSel >= 0 && (((sdSel / 9) | 0) === r || sdSel % 9 === c || (((sdSel / 27) | 0) === ((i / 27) | 0) && (((sdSel % 9) / 3) | 0) === ((c / 3) | 0)));
-    const wrong = v && !given && v !== SD.sol[i];
+    const wrong = v && !given && v !== SD.sol[i] && (showErr || SD.done);
     let inner = v ? v : (SD.notes[i] ? '<span class="nt">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => '<i>' + (SD.notes[i] & (1 << n) ? n : '') + '</i>').join('') + '</span>' : '');
     return '<button class="sc ' + (given ? 'g ' : '') + (i === sdSel ? 'sel ' : same ? 'hl ' : '') + (selV && v === selV ? 'same ' : '') + (wrong ? 'bad ' : '') + 'r' + r + ' c' + c + '" data-act="sd-cell" data-i="' + i + '">' + inner + '</button>';
   };
-  w.innerHTML = '<div class="seg tool-seg">' + Object.keys(SD_LV).map(k => '<button class="' + (SD.lv === k ? 'on' : '') + '" data-act="sd-lv" data-v="' + k + '">' + SD_LV[k][1] + '</button>').join('') + '</div>' +
-    '<div class="g-top"><div class="g-score"><span>Süre</span><b id="sdTime">' + fmtClock(SD.done ? SD.acc : SD.acc + Date.now() - SD.start) + '</b></div><div class="g-score"><span>Hata</span><b>' + SD.mist + '</b></div><button class="btn" data-act="sd-new">Yeni</button></div>' +
+  const empty = SD.cur.filter(v => !v).length;
+  w.innerHTML = gLvBar('sudoku', SD.lv, 'sd-lv') +
+    '<div class="g-top"><div class="g-score"><span>Süre</span><b id="sdTime">' + fmtClock(SD.done ? SD.acc : SD.acc + Date.now() - SD.start) + '</b></div>' + (showErr || SD.done ? '<div class="g-score"><span>Hata</span><b>' + SD.mist + '</b></div>' : '<div class="g-score"><span>Boş</span><b>' + empty + '</b></div>') + '<button class="btn" data-act="sd-new">Yeni</button></div>' +
+    (SD.done && SD.gave ? '<div class="w-end">' + tr('Çözüm gösterildi') + '</div>' : '') +
     '<div class="sd">' + Array.from({ length: 81 }, (_, i) => cell(i)).join('') + '</div>' +
     '<div class="sd-pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => '<button class="sp" data-act="sd-num" data-n="' + n + '">' + n + '<small>' + (9 - SD.cur.filter(v => v === n).length || '') + '</small></button>').join('') + '</div>' +
-    '<div class="tool-actions"><button class="btn ' + (sdNotes ? 'primary' : '') + '" data-act="sd-notes">' + icon('pen', 'sm') + ' <span>Not</span></button><button class="btn" data-act="sd-erase">Sil</button><button class="btn" data-act="sd-hint">İpucu</button></div>' +
-    statsBlock('sudoku.' + SD.lv, [['Çözülen', s.won], ['En iyi süre', s.best == null ? '—' : fmtClock(s.best * 1000)], ['Oyun', s.played]], h => '<div class="gh-row"><span>' + shortDate(h.t) + '</span><b>' + fmtClock(h.secs * 1000) + '</b><span class="muted">' + h.mist + ' <span>hata</span></span></div>');
+    '<div class="tool-actions"><button class="btn ' + (sdNotes ? 'primary' : '') + '" data-act="sd-notes">' + icon('pen', 'sm') + ' <span>Not</span></button><button class="btn" data-act="sd-erase">Sil</button>' + (sdHelp() ? '<button class="btn" data-act="sd-hint">İpucu</button>' : '') + (SD.done ? '' : '<button class="btn" data-act="sd-give">' + tr('Pes et') + '</button>') + '</div>' +
+    gPanel('sudoku', SD.lv);
   translateTree(w);
 }
 function sdCheckDone() {
   if (SD.cur.every((v, i) => v === SD.sol[i])) {
     SD.done = true; SD.acc += Date.now() - SD.start; const secs = Math.round(SD.acc / 1000);
-    const key = 'sudoku.' + SD.lv, s = gStats(key); s.played++; s.won++; s.best = s.best == null ? secs : Math.min(s.best, secs); s.hist.push({ t: Date.now(), secs, mist: SD.mist }); gStatsSave(key, s);
+    gRec('sudoku', SD.lv, { won: true, v: secs, noBest: SD.hints > 0, x: { note: (SD.mist ? Lx(SD.mist + ' hata', SD.mist + ' mistakes') : '') + (SD.hints ? Lx(' · ' + SD.hints + ' ipucu', ' · ' + SD.hints + ' hints') : '') } });
     toast(Lx('Tebrikler! ' + fmtClock(SD.acc), 'Well done! ' + fmtClock(SD.acc)));
-  }
+  } else if (SD.cur.every(v => v) && !sdShowErr()) toast(tr('Tahta doldu ama bir yerde hata var'));
 }
 Object.assign(ACTIONS, {
   'sd-cell': el => { sdSel = +el.dataset.i; sudokuRender(); },
   'sd-num': el => {
     if (sdSel < 0 || SD.done || SD.puz[sdSel]) return; const n = +el.dataset.n;
     if (sdNotes) { SD.notes[sdSel] ^= (1 << n); }
-    else { SD.cur[sdSel] = n; SD.notes[sdSel] = 0; if (n !== SD.sol[sdSel]) { SD.mist++; if (navigator.vibrate) navigator.vibrate(80); } sdCheckDone(); }
-    playSave('sudoku', sdSnap()); sudokuRender();
+    else { SD.cur[sdSel] = n; SD.notes[sdSel] = 0; if (n !== SD.sol[sdSel]) { SD.mist++; if (sdShowErr() && navigator.vibrate) navigator.vibrate(80); } sdCheckDone(); }
+    playSave(G_NS + 'sudoku', sdSnap()); sudokuRender();
   },
-  'sd-erase': () => { if (sdSel < 0 || SD.puz[sdSel] || SD.done) return; SD.cur[sdSel] = 0; SD.notes[sdSel] = 0; playSave('sudoku', sdSnap()); sudokuRender(); },
+  'sd-erase': () => { if (sdSel < 0 || SD.puz[sdSel] || SD.done) return; SD.cur[sdSel] = 0; SD.notes[sdSel] = 0; playSave(G_NS + 'sudoku', sdSnap()); sudokuRender(); },
+  'sd-give': () => { if (SD.done || !ask(tr('Pes edip çözümü görmek istiyor musun? Kayıp sayılır.'))) return; SD.acc += Date.now() - SD.start; SD.done = true; SD.gave = true; SD.cur = SD.sol.slice(); gRec('sudoku', SD.lv, { won: false, x: { gave: 1 } }); playSave(G_NS + 'sudoku', sdSnap(), true); sudokuRender(); },
   'sd-notes': () => { sdNotes = !sdNotes; sudokuRender(); },
-  'sd-hint': () => { if (SD.done) return; let i = sdSel >= 0 && SD.cur[sdSel] !== SD.sol[sdSel] ? sdSel : SD.cur.findIndex((v, k) => v !== SD.sol[k]); if (i < 0) return; SD.cur[i] = SD.sol[i]; SD.notes[i] = 0; sdSel = i; sdCheckDone(); playSave('sudoku', sdSnap()); sudokuRender(); },
+  'sd-hint': () => { if (SD.done || !sdHelp()) return; let i = sdSel >= 0 && SD.cur[sdSel] !== SD.sol[sdSel] ? sdSel : SD.cur.findIndex((v, k) => v !== SD.sol[k]); if (i < 0) return; SD.cur[i] = SD.sol[i]; SD.notes[i] = 0; sdSel = i; SD.hints = (SD.hints || 0) + 1; sdCheckDone(); playSave(G_NS + 'sudoku', sdSnap()); sudokuRender(); },
   'sd-new': () => { if (!SD.done && SD.cur.some((v, i) => v && !SD.puz[i]) && !ask('Yeni bulmaca başlasın mı? Bu oyun kaydedilmez.')) return; sdNew(SD.lv); sudokuRender(); },
-  'sd-lv': el => { if (!SD.done && SD.cur.some((v, i) => v && !SD.puz[i]) && !ask('Zorluk değişsin mi? Bu oyun kaydedilmez.')) return; sdNew(el.dataset.v); sudokuRender(); }
+  'sd-lv': el => { if (!SD.done && SD.cur.some((v, i) => v && !SD.puz[i]) && !ask('Zorluk değişsin mi? Bu oyun kaydedilmez.')) return; gLvSet('sudoku', el.dataset.v); sdNew(el.dataset.v); sudokuRender(); }
 });
 
-/* ===================== Kelime oyunu (Türkçe) ve Wordle (İngilizce) ===================== */
+/* ===================== Kelime oyunu (Türkçe) ve Wordle (İngilizce) =====================
+   1.25: zorluk seviyeleri (hak sayısı, zor kural) ve "Pes et". Günün kelimesi her seviyede aynı; seviye ilk tahminden sonra kilitlenir. */
 const WD = { tr: null, en: null };
 const WCFG = {
   tr: { file: 'words-tr.txt', title: 'Kelime', rows: [['e', 'r', 't', 'y', 'u', 'ı', 'o', 'p', 'ğ', 'ü'], ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ş', 'i'], ['ENTER', 'z', 'c', 'v', 'b', 'n', 'm', 'ö', 'ç', 'DEL']], up: s => s.toLocaleUpperCase('tr-TR'), alpha: /^[abcçdefgğhıijklmnoöprsştuüvyz]$/ },
   en: { file: 'words-en.txt', title: 'Wordle', rows: [['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'], ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'], ['ENTER', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'DEL']], up: s => s.toUpperCase(), alpha: /^[a-z]$/ }
 };
+const W_TRIES = { easy: 7, normal: 6, hard: 6, expert: 5 };
+function wTries(lv) { return W_TRIES[lv] || 6; }
+const wHardRule = lv => lv === 'hard' || lv === 'expert';
 let WG = { lang: 'tr', mode: 'daily' };
 async function wordsLoad(lang) {
   if (WD[lang]) return WD[lang];
@@ -682,15 +709,18 @@ function wordFor(lang, mode) {
   const ans = WD[lang].answers; if (mode === 'daily') { let x = (dayIndex() * 2654435761) >>> 0; return ans[x % ans.length]; }
   return ans[rnd(ans.length)];
 }
+const wGame = () => 'word' + WG.lang;
 function wState(lang, mode) {
-  let s = tdGet('word.' + lang + '.' + mode, null);
-  if (mode === 'daily' && (!s || s.day !== today())) s = { day: today(), target: wordFor(lang, 'daily'), guesses: [], cur: '', done: false, won: false };
-  if (mode === 'free' && !s) s = { target: wordFor(lang, 'free'), guesses: [], cur: '', done: false, won: false };
+  let s = tdGet(G_NS + 'word.' + lang + '.' + mode, null); const lv = gLv('word' + lang);
+  if (mode === 'daily' && (!s || s.day !== today())) s = { day: today(), target: wordFor(lang, 'daily'), guesses: [], cur: '', done: false, won: false, lv };
+  if (mode === 'free' && !s) s = { target: wordFor(lang, 'free'), guesses: [], cur: '', done: false, won: false, lv };
+  if (!s.guesses.length && !s.done) s.lv = lv; // başlamamış oyunda seçili seviye geçerli
+  if (!W_TRIES[s.lv]) s.lv = lv;
   return s;
 }
 function wSave(lang, mode, s) {
-  const key = 'word.' + lang + '.' + mode; const prev = tdGet(key, null); // cihazlar arası eşitlenir, sadece tahmin girilince yazılır
-  if (!prev || prev.day !== s.day || prev.target !== s.target || prev.guesses.length !== s.guesses.length) tdSet(key, Object.assign({}, s, { cur: '' }));
+  const key = G_NS + 'word.' + lang + '.' + mode; const prev = tdGet(key, null); // cihazlar arası eşitlenir, sadece tahmin girilince yazılır
+  if (!prev || prev.day !== s.day || prev.target !== s.target || prev.guesses.length !== s.guesses.length || prev.done !== s.done || prev.lv !== s.lv) tdSet(key, Object.assign({}, s, { cur: '' }));
 }
 function wScore(guess, target) {
   const g = Array.from(guess), t = Array.from(target), res = Array(5).fill('b'), left = {};
@@ -698,48 +728,61 @@ function wScore(guess, target) {
   for (let i = 0; i < 5; i++) { if (res[i] !== 'g' && left[g[i]]) { res[i] = 'y'; left[g[i]]--; } }
   return res;
 }
+/* zor kural: yeşiller yerinde kalmalı, sarılar tahminde geçmeli */
+function wHardCheck(s, guess) {
+  const C = WCFG[WG.lang], g = Array.from(guess);
+  for (const prev of s.guesses) {
+    const sc = wScore(prev, s.target), p = Array.from(prev), need = {};
+    for (let i = 0; i < 5; i++) if (sc[i] === 'g' && g[i] !== p[i]) return Lx((i + 1) + '. harf ' + C.up(p[i]) + ' olmalı', 'Letter ' + (i + 1) + ' must be ' + C.up(p[i]));
+    for (let i = 0; i < 5; i++) if (sc[i] !== 'b') need[p[i]] = (need[p[i]] || 0) + 1;
+    for (const L in need) if (g.filter(x => x === L).length < need[L]) return Lx('Tahminde ' + C.up(L) + ' olmalı', 'Guess must contain ' + C.up(L));
+  }
+  return '';
+}
 async function openWord(lang) {
-  WG.lang = lang; toolSheet(WCFG[lang].title, '<div id="wdWrap"><div class="empty">' + tr('Kelimeler yükleniyor…') + '</div></div>');
+  WG.lang = lang; WG.s = null; toolSheet(WCFG[lang].title, '<div id="wdWrap"><div class="empty">' + tr('Kelimeler yükleniyor…') + '</div></div>');
   try { await wordsLoad(lang); } catch (e) { const w = $('#wdWrap'); if (w) w.innerHTML = '<div class="empty">' + tr('Kelime listesi yüklenemedi.') + '</div>'; return; }
   WG.s = wState(lang, WG.mode); wordRender();
 }
+function wDailyStreak() { return Object.assign({ streak: 0, max: 0, last: '' }, tdGet(G_NS + 'wday.' + WG.lang, {})); }
 function wordRender() {
   const w = $('#wdWrap'); if (!w || !WD[WG.lang]) return; const C = WCFG[WG.lang]; const s = WG.s = WG.s || wState(WG.lang, WG.mode);
-  const key = 'word' + WG.lang + '.' + WG.mode; const st = gStats(key, { played: 0, won: 0, streak: 0, maxStreak: 0, dist: [0, 0, 0, 0, 0, 0], hist: [] });
+  const T = wTries(s.lv), started = s.guesses.length > 0 && !s.done;
   const letterState = {}; s.guesses.forEach(g => wScore(g, s.target).forEach((r, i) => { const L = Array.from(g)[i]; const p = letterState[L]; if (r === 'g' || (r === 'y' && p !== 'g') || (!p)) letterState[L] = r === 'b' && p ? p : r; }));
   let rows = '';
-  for (let r = 0; r < 6; r++) {
-    const g = s.guesses[r]; const sc = g ? wScore(g, s.target) : null; const letters = g ? Array.from(g) : (r === s.guesses.length ? Array.from(s.cur) : []);
+  for (let r = 0; r < T; r++) {
+    const g = s.guesses[r]; const sc = g ? wScore(g, s.target) : null; const letters = g ? Array.from(g) : (r === s.guesses.length && !s.done ? Array.from(s.cur) : []);
     rows += '<div class="wr ' + (r === s.guesses.length && !s.done ? 'cur' : '') + '">' + [0, 1, 2, 3, 4].map(i => '<div class="wt ' + (sc ? sc[i] : letters[i] ? 'f' : '') + '">' + (letters[i] ? C.up(letters[i]) : '') + '</div>').join('') + '</div>';
   }
   const kb = C.rows.map(row => '<div class="kr">' + row.map(k => '<button class="kk ' + (k.length > 1 ? 'wide ' : '') + (letterState[k] || '') + '" data-act="wd-key" data-k="' + k + '">' + (k === 'ENTER' ? tr('Gir') : k === 'DEL' ? '⌫' : C.up(k)) + '</button>').join('') + '</div>').join('');
-  const max = Math.max(1, ...st.dist);
+  const ds = wDailyStreak();
   w.innerHTML = '<div class="seg tool-seg"><button class="' + (WG.mode === 'daily' ? 'on' : '') + '" data-act="wd-mode" data-v="daily">Günün kelimesi</button><button class="' + (WG.mode === 'free' ? 'on' : '') + '" data-act="wd-mode" data-v="free">Serbest</button></div>' +
-    '<div class="wgrid" id="wGrid">' + rows + '</div>' +
-    (s.done ? '<div class="w-end">' + (s.won ? tr('Bildin!') : Lx('Kelime: ', 'Word: ')) + ' <b>' + C.up(s.target) + '</b>' + (WG.mode === 'free' ? ' <button class="btn" data-act="wd-next">' + tr('Yeni kelime') + '</button>' : '<span class="muted sm"> · ' + tr('Yarın yeni kelime') + '</span>') + '</div>' : '') +
+    gLvBar(wGame(), s.lv, 'wd-lv', started) +
+    '<div class="wgrid ' + (T > 6 ? 't7' : '') + '" id="wGrid">' + rows + '</div>' +
+    (s.done ? '<div class="w-end">' + (s.won ? tr('Bildin!') : s.gave ? Lx('Pes ettin. Kelime: ', 'You gave up. Word: ') : Lx('Kelime: ', 'Word: ')) + ' <b>' + C.up(s.target) + '</b>' + (WG.mode === 'free' ? ' <button class="btn" data-act="wd-next">' + tr('Yeni kelime') + '</button>' : '<span class="muted sm"> · ' + tr('Yarın yeni kelime') + '</span>') + '</div>'
+      : '<div class="w-acts"><span class="muted sm">' + Lx((T - s.guesses.length) + ' hakkın kaldı', (T - s.guesses.length) + ' tries left') + (WG.mode === 'daily' && ds.streak ? ' · ' + Lx('günlük seri ' + ds.streak, 'daily streak ' + ds.streak) : '') + '</span><button class="link" data-act="wd-give">' + tr('Pes et, kelimeyi göster') + '</button></div>') +
     '<div class="wkb">' + kb + '</div>' +
-    '<div class="g-stats"><div class="g-stat-row"><div><b>' + st.played + '</b><span>Oyun</span></div><div><b>' + (st.played ? Math.round(st.won / st.played * 100) : 0) + '%</b><span>Kazanma</span></div>' + (WG.mode === 'daily' ? '<div><b>' + st.streak + '</b><span>Seri</span></div><div><b>' + st.maxStreak + '</b><span>En uzun</span></div>' : '') + '</div>' +
-    '<div class="w-dist">' + st.dist.map((n, i) => '<div><span>' + (i + 1) + '</span><i style="width:' + Math.max(6, n / max * 100) + '%">' + n + '</i></div>').join('') + '</div>' +
-    (st.hist.length ? '<details class="g-hist"><summary>Geçmiş</summary><div>' + st.hist.slice().reverse().slice(0, 15).map(h => '<div class="gh-row"><span>' + shortDate(h.t) + '</span><b class="u">' + C.up(h.w) + '</b><span class="muted">' + (h.won ? h.n + '/6' : '✗') + '</span></div>').join('') + '</div></details>' : '') +
-    '<button class="link danger" data-act="g-clear" data-k="' + 'word' + WG.lang + '">Geçmişi ve istatistikleri sil</button></div>';
+    (WG.mode === 'daily' && (ds.max || ds.streak) ? '<p class="muted sm">' + Lx('Günün kelimesi serisi: ' + ds.streak + ' · en uzun ' + ds.max, 'Daily streak: ' + ds.streak + ' · longest ' + ds.max) + '</p>' : '') +
+    gPanel(wGame(), s.lv);
   translateTree(w);
 }
+function wFinish(s, won, gave) {
+  s.done = true; s.won = won; if (gave) s.gave = true;
+  gRec(wGame(), s.lv, { won, v: won ? s.guesses.length : null, x: { note: C_up(s.target) + (WG.mode === 'daily' ? ' · ' + tr('günün') : ''), gave: gave ? 1 : 0 } });
+  if (WG.mode === 'daily') { const d = wDailyStreak(), yest = addDays(today(), -1); if (d.last !== today()) { d.streak = won ? (d.last === yest ? d.streak + 1 : 1) : 0; d.max = Math.max(d.max, d.streak); d.last = won ? today() : d.last; tdSet(G_NS + 'wday.' + WG.lang, d); } }
+  if (navigator.vibrate) navigator.vibrate(won ? [50, 50, 50] : 200);
+}
+const C_up = w => WCFG[WG.lang].up(w);
 function wordKey(k) {
   const s = WG.s; if (!s || s.done) return; const C = WCFG[WG.lang]; const cur = Array.from(s.cur);
   if (k === 'DEL') { cur.pop(); s.cur = cur.join(''); }
   else if (k === 'ENTER') {
     if (cur.length < 5) { wShake(); return toast(tr('5 harf gerekli')); }
     if (!WD[WG.lang].valid.has(s.cur)) { wShake(); return toast(tr('Listede yok')); }
+    if (wHardRule(s.lv)) { const m = wHardCheck(s, s.cur); if (m) { wShake(); return toast(m); } }
     s.guesses.push(s.cur); s.cur = '';
     const won = s.guesses[s.guesses.length - 1] === s.target;
-    if (won || s.guesses.length >= 6) {
-      s.done = true; s.won = won;
-      const key = 'word' + WG.lang + '.' + WG.mode; const st = gStats(key, { played: 0, won: 0, streak: 0, maxStreak: 0, dist: [0, 0, 0, 0, 0, 0], hist: [] });
-      st.played++; if (won) { st.won++; st.dist[s.guesses.length - 1]++; }
-      if (WG.mode === 'daily') { const yest = addDays(today(), -1); st.streak = won ? (st.lastWin === yest ? st.streak + 1 : 1) : 0; if (won) st.lastWin = today(); st.maxStreak = Math.max(st.maxStreak || 0, st.streak); }
-      st.hist.push({ t: Date.now(), w: s.target, won, n: s.guesses.length }); gStatsSave(key, st);
-      if (navigator.vibrate) navigator.vibrate(won ? [50, 50, 50] : 200);
-    }
+    if (won || s.guesses.length >= wTries(s.lv)) wFinish(s, won, false);
   } else if (C.alpha.test(k) && cur.length < 5) { cur.push(k); s.cur = cur.join(''); }
   wSave(WG.lang, WG.mode, s); wordRender();
 }
@@ -747,7 +790,9 @@ function wShake() { const r = $('#wGrid .wr.cur'); if (r) { r.classList.remove('
 Object.assign(ACTIONS, {
   'wd-key': el => wordKey(el.dataset.k),
   'wd-mode': el => { WG.mode = el.dataset.v; WG.s = wState(WG.lang, WG.mode); wordRender(); },
-  'wd-next': () => { WG.s = { target: wordFor(WG.lang, 'free'), guesses: [], cur: '', done: false, won: false }; wSave(WG.lang, 'free', WG.s); wordRender(); }
+  'wd-lv': el => { const s = WG.s; if (s && s.guesses.length && !s.done) return; gLvSet(wGame(), el.dataset.v); if (s && s.done && WG.mode === 'free') WG.s = { target: wordFor(WG.lang, 'free'), guesses: [], cur: '', done: false, won: false, lv: el.dataset.v }; else if (s && !s.done) s.lv = el.dataset.v; wordRender(); },
+  'wd-give': () => { const s = WG.s; if (!s || s.done || !ask(tr('Pes edip kelimeyi görmek istiyor musun? Kayıp sayılır.'))) return; s.cur = ''; wFinish(s, false, true); wSave(WG.lang, WG.mode, s); wordRender(); },
+  'wd-next': () => { WG.s = { target: wordFor(WG.lang, 'free'), guesses: [], cur: '', done: false, won: false, lv: gLv(wGame()) }; wSave(WG.lang, 'free', WG.s); wordRender(); }
 });
 document.addEventListener('keydown', e => {
   if (!$('#wdWrap') || !WG.s || e.ctrlKey || e.metaKey || e.altKey) return; if (e.target && /input|textarea/i.test(e.target.tagName)) return;
@@ -759,5 +804,19 @@ document.addEventListener('keydown', e => {
 (function () {
   const add = { 'Değerli maden': 'Precious metals', 'Kripto': 'Crypto', 'Gram altın (24 ayar)': 'Gold, gram (24k)', 'Gram altın (22 ayar)': 'Gold, gram (22k)', 'Çeyrek altın': 'Quarter gold coin', 'Yarım altın': 'Half gold coin', 'Tam altın': 'Full gold coin', 'Cumhuriyet altını': 'Republic gold coin', 'Ons altın': 'Gold, ounce', 'Gram gümüş': 'Silver, gram', 'Ons gümüş': 'Silver, ounce', 'Ons platin': 'Platinum, ounce', 'Ons paladyum': 'Palladium, ounce',
     'Tarihi belli değil': 'No date yet', 'Tarih (boş bırakılabilir)': 'Date (optional)', 'borç · tarihsiz': 'owe · no date', 'alacak · tarihsiz': 'owed · no date', 'Tarihsiz kaydedilecek; Planlı’da ayrı durur': 'Saved without a date; listed separately in Planned', 'Döviz, altın, kripto, uzunluk…': 'Currency, gold, crypto, length…' };
+  for (const k in add) if (!(k in EN)) EN[k] = add[k];
+})();
+
+/* 1.25: oyun seviyeleri ve istatistik için İngilizce karşılıklar */
+(function () {
+  const add = { 'Kolay': 'Easy', 'Orta': 'Medium', 'Zor': 'Hard', 'Uzman': 'Expert', 'Normal': 'Normal', '9×9 · 10 mayın': '9×9 · 10 mines', '12×12 · 24 mayın': '12×12 · 24 mines', '16×16 · 40 mayın': '16×16 · 40 mines', '16×16 · 56 mayın': '16×16 · 56 mines',
+    'Bol ipucu, hatalar kırmızı': 'Many givens, mistakes in red', 'Hatalar kırmızı': 'Mistakes in red', 'Hatalar gösterilmez': 'Mistakes are not shown', 'En az ipucu, yardım yok': 'Fewest givens, no help', '7 hak': '7 tries', '6 hak': '6 tries',
+    '6 hak · bulunan harfleri kullanmak zorunlu': '6 tries · revealed letters must be used', '5 hak · bulunan harfleri kullanmak zorunlu': '5 tries · revealed letters must be used', '9 harf + joker · 90 sn · küçük hedef': '9 letters + joker · 90 s · small target',
+    '8 harf + joker · 60 sn': '8 letters + joker · 60 s', '8 harf, jokersiz · 45 sn · büyük hedef': '8 letters, no joker · 45 s · big target', '20×20 · ipucu ve kontrol yok': '20×20 · no hints or checks', 'oyun bitince değiştirebilirsin': 'change it after this game',
+    'İstatistikler': 'Statistics', 'Oyun': 'Games', 'Kazanma': 'Win rate', 'En iyi': 'Best', 'Ortalama': 'Average', 'Seri': 'Streak', 'En uzun seri': 'Longest streak', 'Son': 'Last', 'Son oyunlar': 'Recent games', 'kaybedildi': 'lost', 'uzun = iyi': 'taller = better', 'kısa = iyi': 'shorter = better', 'kayıp': 'loss',
+    'Seviye': 'Level', 'Gün': 'Days', 'Ort.': 'Avg.', 'Rekor': 'Record', 'pes edildi': 'gave up', 'Bu seviyenin istatistiklerini sıfırla': 'Reset stats for this level', 'İstatistikler sıfırlandı': 'Stats reset', 'Pes et': 'Give up', 'Çözüm gösterildi': 'Solution shown',
+    'Pes edip çözümü görmek istiyor musun? Kayıp sayılır.': 'Give up and see the solution? It counts as a loss.', 'Tahta doldu ama bir yerde hata var': 'The board is full but something is wrong', 'Boş': 'Empty', 'Pes et, kelimeyi göster': 'Give up, show the word',
+    'Pes edip kelimeyi görmek istiyor musun? Kayıp sayılır.': 'Give up and see the word? It counts as a loss.', 'günün': 'daily', 'Süre sınırı': 'Time limit', 'Zorluk değişsin mi? Bu oyun kaydedilmez.': 'Change difficulty? This game will not be saved.',
+    'Kelime: harflerle en uzun kelimeyi kur. İşlem: 6 sayıyla hedefe ulaş. Her gün her seviyede 4 tur yeni bulmaca gelir; telefonda ve tablette aynıdır.': 'Word: make the longest Turkish word. Numbers: reach the target with 6 numbers. 4 new rounds every day on every level, the same on phone and tablet.' };
   for (const k in add) if (!(k in EN)) EN[k] = add[k];
 })();

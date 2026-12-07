@@ -501,7 +501,7 @@ TODAY_CARDS.money = function () {
   const arr = txIn(today().slice(0, 7)), inc = sumDir(arr, 'in'), exp = sumDir(arr, 'out');
   const due = regDue(), up = regs().filter(r => r.next && r.next > today() && r.next <= addDays(today(), 7) && !r.paused);
   if (!arr.length && !due.length && !up.length) return '';
-  return card('wallet', T('money'), '<div class="m-mini"><span>' + tr('Bu ay') + '</span><b class="pos">' + fmtTL(inc, true) + '</b><b class="neg">' + fmtTL(-exp, true) + '</b><b>' + fmtTL(inc - exp, true) + '</b></div>' + due.concat(up).slice(0, 4).map(regRow).join(''), 'money');
+  return card('wallet', T('money'), '<div class="w-trio t-mini"><div><span>' + tr('Bu ay gelir') + '</span><b class="pos">' + fmtTL(inc) + '</b></div><div><span>' + tr('Gider') + '</span><b class="neg">' + fmtTL(exp) + '</b></div><div><span>' + tr('Kalan') + '</span><b>' + fmtTL(inc - exp, true) + '</b></div></div>' + due.concat(up).slice(0, 4).map(regRow).join(''), 'money');
 };
 
 /* ===================== Olaylar ===================== */
