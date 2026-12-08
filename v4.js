@@ -170,12 +170,13 @@ function simplify(keepSel, open) {
     const full = orig(); if (S.tab !== 'settings') return full;
     const st = settings(), sg = (k, opts, cur) => '<div class="seg">' + opts.map(o => '<button class="' + (String(cur) === String(o[0]) ? 'on' : '') + '" data-act="look" data-k="' + k + '" data-v="' + o[0] + '">' + tr(o[1]) + '</button>').join('') + '</div>';
     const row = (act, ic, t, sub, id) => '<div class="set-row click" data-act="' + act + '">' + icon(ic) + '<div class="grow"><div>' + tr(t) + '</div>' + (sub ? '<div class="sub"' + (id ? ' id="' + id + '"' : '') + '>' + sub + '</div>' : '') + '</div>' + icon('right') + '</div>';
-    const themes = ['pusula', 'notr', 'gokyuzu', 'nane', 'lavanta', 'seftali', 'gul', 'orman'].filter(id => THEMES[id]).map(id => { const p = themePalette(id, currentTheme(), st.tone); return '<button class="s4-th ' + (st.themeId === id ? 'on' : '') + '" data-act="look" data-k="themeId" data-v="' + id + '" title="' + esc(isEn() ? THEMES[id].en : THEMES[id].tr) + '" style="background:' + p.c[0] + ';--a:' + p.a[0] + '"><i></i></button>'; }).join('');
+    const themes = (typeof PAL5_ORDER !== 'undefined' ? PAL5_ORDER : ['pusula', 'notr', 'gokyuzu', 'nane', 'lavanta', 'seftali', 'gul', 'orman']).filter(id => THEMES[id]).map(id => { const p = themePalette(id, currentTheme(), st.tone); return '<button class="s4-th ' + (st.themeId === id ? 'on' : '') + '" data-act="look" data-k="themeId" data-v="' + id + '" style="--b:' + p.c[0] + ';--s:' + p.c[1] + ';--a:' + p.a[0] + '"><i></i><span class="u">' + esc(isEn() ? THEMES[id].en : THEMES[id].tr) + '</span></button>'; }).join('');
     return '<div class="s4">' +
       '<div class="set-row"><div class="grow"><div>' + tr('Adın') + '</div></div><input class="input slim" id="setName4" style="max-width:170px" placeholder="' + esc(tr('Adın')) + '" value="' + esc(st.name || '') + '" autocomplete="off"></div>' +
       '<div class="set-sub">' + tr('Görünüm') + '</div>' + sg('theme', [['dark', 'Koyu'], ['light', 'Açık'], ['system', 'Sistem']], st.theme) +
       '<div class="s4-themes">' + themes + '</div>' +
       '<div class="set-sub">' + tr('Yazı boyutu') + '</div>' + sg('fs', [['0.8', '%80'], ['0.9', '%90'], ['1', '%100']], String(Number(st.fs) || 1)) +
+      (typeof s5LookRows === 'function' ? s5LookRows(st, sg) : '') +
       '<div class="set-sub">' + tr('Bugün ekranı') + '</div>' + sg('todayMode', [['list', 'Tek liste'], ['cards', 'Kartlar']], st.todayMode || 'list') +
       '<div class="set-row"><div class="grow"><div>' + tr('Alttaki yazma kutusu') + '</div><div class="sub">' + tr('Bugün, Ajanda ve Cüzdan’da') + '</div></div><button class="switch ' + (st.cmdBar !== false ? 'on' : '') + '" data-act="look" data-k="cmdBar" data-v="' + (st.cmdBar !== false ? 'false' : 'true') + '" aria-label="Aç/kapat"></button></div>' +
       '<div class="set-row"><div class="grow"><div>' + tr('Sade formlar') + '</div><div class="sub">' + tr('Ayrıntılar “Daha fazla seçenek”te') + '</div></div><button class="switch ' + (st.simpleForms !== false ? 'on' : '') + '" data-act="look" data-k="simpleForms" data-v="' + (st.simpleForms !== false ? 'false' : 'true') + '" aria-label="Aç/kapat"></button></div>' +
@@ -183,7 +184,7 @@ function simplify(keepSel, open) {
       '<div class="set-sub">' + tr('Yedek') + '</div>' + row('share-backup', 'upload', 'Yedeği gönder / kaydet', esc(lastBackupText())) + row('snapshots', 'clock', 'Otomatik yedekler', tr('Her gün kendiliğinden alınır, son 14 gün saklanır')) +
       '<div class="set-sub">' + tr('Uygulama') + '</div>' + row('check-update', 'sync', S.waitingSW ? 'Yeni sürüm hazır — yüklemek için dokun' : 'Güncellemeleri denetle', 'PUSULA ' + VERSION, 'updStatus') +
       '<div class="set-sub">' + tr('Dil / Language') + '</div>' + sg('lang', [['tr', 'Türkçe'], ['en', 'English']], st.lang || 'tr') +
-      '<div class="set-sub">' + tr('Diğer') + '</div>' + row('nav-edit', 'menu', 'Alt menüyü düzenle', '') + row('tour-open', 'today', 'Tanıtım', '') + row('fresh-open', 'broom', 'Temiz sayfa', tr('Google bağlantıları dışında her şeyi sıfırla')) +
+      '<div class="set-sub">' + tr('Diğer') + '</div>' + (typeof s5OtherRows === 'function' ? s5OtherRows(row) : '') + row('nav-edit', 'menu', 'Alt menüyü düzenle', '') + row('tour-open', 'today', 'Tanıtım', '') + row('fresh-open', 'broom', 'Temiz sayfa', tr('Google bağlantıları dışında her şeyi sıfırla')) +
       '</div><details class="s4-all"><summary>' + icon('settings', 'sm') + '<span>' + tr('Tüm ayarlar') + '</span><small>' + tr('başlıklar, uyarılar, Gmail, modüller, yedek ayrıntıları…') + '</small></summary>' + full.replace(/id="updStatus"/, '') + '</details>';
   };
 })();
