@@ -29,20 +29,22 @@ function wHero() {
       '<b class="w-total ' + (tot < 0 ? 'neg' : '') + '">' + fmtTL(tot) + '</b>' +
       '<div class="w-accts">' + as.map(a => '<button class="w-acct" data-act="acct-moves" data-id="' + a.id + '"><span class="u"><i style="background:' + (a.color || 'var(--accent)') + '"></i>' + esc(a.name) + '</span><b class="' + (acctBal(a) < 0 ? 'neg' : '') + '">' + fmtTL(acctBal(a)) + '</b></button>').join('') + '</div>';
   } else h += '<div class="w-hero-top"><span>' + tr('Toplam bakiye') + '</span></div><p class="muted sm" style="margin:4px 0 8px">' + tr('Hesaplarını eklersen bakiyen burada görünür; her harcamayı yazman da gerekmez, arada bankadaki bakiyeyi yazman yeter.') + '</p><button class="btn block" data-act="acct-new">' + icon('bank', 'sm') + ' <span>' + tr('Hesap ekle') + '</span></button>';
-  h += '<div class="w-quick"><button class="btn out" data-act="w-add" data-d="out">' + icon('expense', 'sm') + ' <span>' + tr('Gider') + '</span></button><button class="btn in" data-act="w-add" data-d="in">' + icon('income', 'sm') + ' <span>' + tr('Gelir') + '</span></button>' + (as.length > 1 ? '<button class="btn" data-act="xfer-new">' + icon('xfer', 'sm') + ' <span>' + tr('Transfer') + '</span></button>' : '') + '</div>';
+  h += typeof wQuick === 'function' ? wQuick(as) : '';
   return h + '</section>';
 }
 function wSummary() {
   const m = S.mMonth, arr = txIn(m), prev = txIn(shiftM(m, -1));
   const inc = sumDir(arr, 'in'), exp = sumDir(arr, 'out'), pexp = sumDir(prev, 'out');
-  let h = wHero();
-  if (ctrs().length) h += ctrSection(true);
-  // bekleyen ve yaklaşan ödemeler (14 gün)
+  const B = {};
+  B.hero = () => wHero();
+  B.counters = () => ctrs().length ? ctrSection(true) : '';
+  B.upcoming = () => { let h = '';
   const due = regDue(), lim = addDays(today(), 14), soon = regs().filter(r => r.next && r.next > today() && r.next <= lim && !r.paused).sort((a, b) => a.next.localeCompare(b.next));
   if (due.length || soon.length) {
     h += '<div class="section-title"><span>' + tr('Yaklaşan ödemeler') + (due.length ? '<span class="count">' + due.length + '</span>' : '') + '</span><button class="link" data-act="money-sub" data-k="pay">' + tr('Tümü') + ' ›</button></div><div class="card">' + due.concat(soon).slice(0, 5).map(regRow).join('') + '</div>';
   }
-  // bu ay
+  return h; };
+  B.month = () => { let h = '';
   h += '<div class="section-title w-month"><button class="icon-btn" data-act="m-month" data-n="-1" aria-label="' + esc(tr('Önceki ay')) + '">' + icon('left', 'sm') + '</button><span>' + monthLabel(m) + '</span><button class="icon-btn" data-act="m-month" data-n="1" aria-label="' + esc(tr('Sonraki ay')) + '">' + icon('right', 'sm') + '</button></div>' +
     '<div class="card w-month-c"><div class="w-trio"><div><span>' + tr('Gelir') + '</span><b class="pos">' + fmtTL(inc) + '</b></div><div><span>' + tr('Gider') + '</span><b class="neg">' + fmtTL(exp) + '</b></div><div><span>' + tr('Kalan') + '</span><b class="' + (inc - exp >= 0 ? 'pos' : 'neg') + '">' + fmtTL(inc - exp, true) + '</b></div></div>' +
     (pexp > 0 && exp > 0 ? (() => { const ch = Math.round((exp - pexp) / pexp * 100); return '<p class="muted sm w-cmp">' + Lx('Gider geçen aya göre ' + (ch >= 0 ? '%' + ch + ' fazla' : '%' + (-ch) + ' az'), 'Spending ' + (ch >= 0 ? ch + '% more' : (-ch) + '% less') + ' than last month') + '</p>'; })() : '');
@@ -54,12 +56,14 @@ function wSummary() {
       (cats.length > 5 ? '<button class="link sm w-more" data-act="w-allcats">' + (S.wAllCats ? tr('Daha az') : Lx('+' + (cats.length - 5) + ' kategori daha', '+' + (cats.length - 5) + ' more')) + '</button>' : '');
   } else h += '<p class="muted sm" style="margin:10px 0 2px">' + tr('Bu ay henüz gider yok.') + '</p>';
   h += '</div>';
-  h += budgetHtml(m);
-  // en çok kazandıran işler
+  return h; };
+  B.budget = () => budgetHtml(m);
+  B.earners = () => { let h = '';
   const byLink = {}; arr.filter(t => t.dir === 'in' && t.link).forEach(t => { const k = t.link.id; byLink[k] = byLink[k] || { title: (S.items.get(k) || {}).title || t.link.title, sum: 0, n: 0, t: t.link.t, id: k }; byLink[k].sum += t.amount; byLink[k].n++; });
   const topL = Object.values(byLink).sort((a, b) => b.sum - a.sum);
   if (topL.length) h += '<div class="section-title"><span>' + tr('En çok kazandıran işler') + '</span></div><div class="card">' + topL.slice(0, 6).map(x => '<div class="row" data-act="' + (x.t === 'routine' ? 'rt-edit' : 'edit-task') + '" data-id="' + x.id + '"><div class="row-main"><div class="row-title">' + esc(x.title) + '</div><div class="row-meta">' + x.n + ' ' + tr('kayıt') + '</div></div><b class="pos">' + fmtTL(x.sum, true) + '</b></div>').join('') + '</div>';
-  return h;
+  return h; };
+  return wBlocks().filter(b => b.on && B[b.k]).map(b => B[b.k]()).join('') + '<button class="link w-edit" data-act="w-blocks">' + icon('settings', 'sm') + ' <span>' + tr('Özeti düzenle') + '</span></button>';
 }
 
 /* ---------- Hareketler ---------- */
