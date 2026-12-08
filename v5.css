@@ -55,3 +55,11 @@
 /* 4.2.1: ekran dışı kartlar için tahmini boy (content-visibility) her değişiklikte sayfayı bir kare zıplatıyordu; kapatıldı */
 #view .card,#view .note-card{content-visibility:visible!important;contain-intrinsic-block-size:none!important}
 .m6-h{font-size:calc(12px*var(--fs));font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:10px 2px 2px}
+/* 4.2.3: tıklamalarda piksel kayması olmasın */
+[data-ui] .seg button,[data-ui] .seg button.on,[data-ui] .seg.plan-seg button.on,[data-ui] .seg.w-tabs button.on,[data-ui] .seg.cal-views button.on,[data-ui] .ag-top .seg button.on{font-weight:600}
+[data-ui=v2] .tab span,[data-ui=v2] .tab.on span{font-weight:600}
+[data-ui=v2] .topbar h1.long{font-size:calc(31px*var(--fs))}
+[data-ui=v2] .topbar h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes v2in{from{opacity:.4}to{opacity:1}}
+.check:active,.tool-tile:active{transform:none}
+[data-ui=v2] .vh-top{min-height:112px}

@@ -110,6 +110,7 @@ const AG_DEF = { view: 'list', range: 14, types: { task: true, event: true, rout
 function agCfg() { const c = settings().agenda || {}; return Object.assign({}, AG_DEF, c, { types: Object.assign({}, AG_DEF.types, c.types || {}) }); }
 async function agSet(patch) { const st = settings(); st.agenda = Object.assign(agCfg(), patch); await saveSettings(); }
 const AG_T = { task: ['Görev', 'task'], event: ['Etkinlik', 'event'], routine: ['Tekrarlı', 'repeat'], pay: ['Ödeme', 'wallet'] };
+function doneToday(id) { const t = S.items.get(id); return !!(t && t.done && t.doneAt && ymd(new Date(t.doneAt)) === today()); }
 const attrOf = (a, k) => { const m = new RegExp('data-' + k + '="([^"]*)"').exec(a || ''); return m ? m[1] : ''; };
 function payOn(r, d) {
   if (!r || r.paused || !r.next || r.undated || d < r.next) return false; if (d === r.next) return true; if (!r.rec) return false;
@@ -120,7 +121,7 @@ function agDay(d, cfg) {
   const out = [];
   (typeof dayItems === 'function' ? dayItems(d) : []).forEach(x => {
     const t = x.k === 'task' ? 'task' : x.k === 'rt' ? 'routine' : 'event'; if (!cfg.types[t]) return;
-    if (x.k === 'task' && x.done && !cfg.done) return;
+    if (x.k === 'task' && x.done && !cfg.done && !doneToday(attrOf(x.attr, 'id'))) return; // 4.2.3: bugün bitirilen yerinde kalsın, satırlar kaymasın
     out.push({ t, k: x.k, time: x.time, end: x.end, title: x.title, done: x.done, color: x.color, rep: x.rep, id: attrOf(x.attr, 'id'), gid: attrOf(x.attr, 'gid'), d });
   });
   if (cfg.types.pay && typeof regs === 'function') regs().forEach(r => { if (payOn(r, d)) out.push({ t: 'pay', k: 'pay', time: r.time || '', title: r.title, r, id: r.id, d, rep: !!r.rec }); });
@@ -128,7 +129,7 @@ function agDay(d, cfg) {
 }
 function agOverdue(cfg) {
   const t0 = today(), out = [];
-  if (cfg.types.task && planOn('tasks')) list('task').filter(t => !t.done && t.due && t.due < t0).sort(taskSort).forEach(t => out.push({ t: 'task', k: 'task', time: t.time || '', title: t.title, id: t.id, d: t.due, late: t.due }));
+  if (cfg.types.task && planOn('tasks')) list('task').filter(t => t.due && t.due < t0 && (!t.done || doneToday(t.id))).sort(taskSort).forEach(t => out.push({ t: 'task', k: 'task', time: t.time || '', title: t.title, id: t.id, d: t.due, late: t.done ? '' : t.due, done: !!t.done }));
   if (cfg.types.routine) list('routine').filter(r => r.next && r.next < t0).forEach(r => out.push({ t: 'routine', k: 'rt', time: r.time || '', title: r.title, id: r.id, d: r.next, late: r.next, rep: true }));
   if (cfg.types.pay && typeof regs === 'function') regs().filter(r => r.next && r.next < t0 && !r.paused && r.mode !== 'auto' && !r.undated).forEach(r => out.push({ t: 'pay', k: 'pay', time: r.time || '', title: r.title, r, id: r.id, d: r.next, late: r.next, rep: !!r.rec }));
   return out;
