@@ -183,6 +183,7 @@ function simplify(keepSel, open) {
       '<div class="set-sub">' + tr('Yedek') + '</div>' + row('share-backup', 'upload', 'Yedeği gönder / kaydet', esc(lastBackupText())) + row('snapshots', 'clock', 'Otomatik yedekler', tr('Her gün kendiliğinden alınır, son 14 gün saklanır')) +
       '<div class="set-sub">' + tr('Uygulama') + '</div>' + row('check-update', 'sync', S.waitingSW ? 'Yeni sürüm hazır — yüklemek için dokun' : 'Güncellemeleri denetle', 'PUSULA ' + VERSION, 'updStatus') +
       '<div class="set-sub">' + tr('Dil / Language') + '</div>' + sg('lang', [['tr', 'Türkçe'], ['en', 'English']], st.lang || 'tr') +
+      '<div class="set-sub">' + tr('Diğer') + '</div>' + row('nav-edit', 'menu', 'Alt menüyü düzenle', '') + row('tour-open', 'today', 'Tanıtım', '') + row('fresh-open', 'broom', 'Temiz sayfa', tr('Google bağlantıları dışında her şeyi sıfırla')) +
       '</div><details class="s4-all"><summary>' + icon('settings', 'sm') + '<span>' + tr('Tüm ayarlar') + '</span><small>' + tr('başlıklar, uyarılar, Gmail, modüller, yedek ayrıntıları…') + '</small></summary>' + full.replace(/id="updStatus"/, '') + '</details>';
   };
 })();
@@ -494,3 +495,26 @@ ACTIONS['tour-open'] = () => openTour4();
   };
   for (const k in add) if (!(k in EN)) EN[k] = add[k];
 })();
+
+/* ===================== 4.1: sade Menü (8 Aralık 22:13: "kompakt, sade bir menü; sayfaya girince alt başlıklar gelsin, onlar da sade") ===================== */
+window.viewMenu = function () {
+  const t0 = today(), got = badgesGot();
+  const row = (act, k, ic, title, meta) => '<button class="m5-row" data-act="' + act + '" data-k="' + k + '">' + icon(ic, 'sm') + '<span class="m5-t u">' + esc(title) + '</span>' + (meta ? '<span class="m5-m">' + meta + '</span>' : '') + icon('right', 'sm') + '</button>';
+  const grp = rows => '<div class="m5-g">' + rows.filter(Boolean).join('') + '</div>';
+  const open = list('task').filter(t => !t.done).length;
+  const g1 = [
+    planSubs().length ? row('mn-go', 'plan', 'goal', TL('plan'), open ? open + ' ' + tr('bekleyen') : '') : '',
+    infoSubs().length ? row('mn-go', 'info', 'note', TL('info'), list('note').length ? list('note').length + ' ' + tr('not') : '') : '',
+    typeof Mail !== 'undefined' ? row('mn-go', 'mail', 'mail', TL('mail'), Mail.on() && Mail.important ? Mail.important + ' ' + tr('yeni') : '') : '',
+    row('mn-go', 'tools:tools', 'tools', tr('Araçlar'), ''),
+    row('mn-go', 'tools:games', 'dice', tr('Oyunlar'), GAMES.length + '')
+  ];
+  const g2 = [
+    row('badges', '', 'medal', tr('Rozetler'), BADGES.filter(b => got[b[0]]).length + '/' + BADGES.length),
+    typeof openWeekly === 'function' ? row('weekly', '', 'today', tr('Haftalık özet'), '') : '',
+    row('undo-open', '', 'undo', tr('Son işlemler'), ''),
+    typeof dnOpen === 'function' ? row('devnotes', '', 'idea', tr('Güncelleme notları'), dnOpen().length ? String(dnOpen().length) : '') : ''
+  ];
+  return grp(g1) + grp(g2) + grp([row('open-settings', '', 'settings', tr('Ayarlar'), '')]);
+};
+(function () { const add = { 'Diğer': 'Other', 'yeni': 'new', 'Google bağlantıları dışında her şeyi sıfırla': 'Reset everything except Google connections', 'Temiz sayfa': 'Clean slate' }; for (const k in add) if (!(k in EN)) EN[k] = add[k]; })();

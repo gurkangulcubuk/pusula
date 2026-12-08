@@ -188,7 +188,7 @@ function viewAgenda() {
   const chips = Object.keys(AG_T).map(k => '<button class="chip sm ag-f ' + (cfg.types[k] ? 'on' : '') + '" data-act="ag-type" data-k="' + k + '">' + icon(AG_T[k][1], 'xs') + ' ' + tr(AG_T[k][0] === 'Tekrarlı' ? 'Tekrarlı işler' : AG_T[k][0] + 'ler').replace('Ödemeler', tr('Ödemeler')) + '</button>').join('');
   let h = '<div class="ag-top"><div class="seg ag-views">' + views.map(x => '<button class="' + (v === x[0] ? 'on' : '') + '" data-act="ag-view" data-v="' + x[0] + '">' + tr(x[1]) + '</button>').join('') + '</div>' +
     '<button class="icon-btn ag-today" data-act="ag-today" aria-label="' + esc(tr('Bugün')) + '">' + icon('today', 'sm') + '</button><button class="icon-btn ag-gear" data-act="ag-settings" aria-label="' + esc(tr('Ajanda ayarları')) + '">' + icon('settings', 'sm') + '</button></div>';
-  if (v === 'list') h += '<div class="chips ag-chips">' + chips + '</div>';
+  if (v === 'list' && settings().agChips) h += '<div class="chips ag-chips">' + chips + '</div>'; // 4.1: süzgeçler çark simgesinde
   if (v === 'week') return h + viewCalWeek();
   if (v === 'month') return h + viewCalMonth();
   return h + agList(cfg);
