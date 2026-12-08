@@ -1,6 +1,6 @@
 'use strict';
 /* PUSULA — kişisel planlama ve bilgi pusulası */
-const VERSION = '4.2.0';
+const VERSION = '4.2.1';
 // Google Cloud OAuth istemci kimliği (herkese açık bir kimliktir, gizli değildir). Boşsa Ayarlar'dan girilir.
 const DRIVE_CLIENT_ID = '723542278040-0hso9u3j7q5og7htu6dradpgaaudpp4m.apps.googleusercontent.com';
 
@@ -28,6 +28,15 @@ function relDay(s) { const t = today(); if (s === t) return 'Bugün'; if (s === 
 function lsGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* yok say */ } }
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
+/* 4.2.1: sayfayı baştan yazmak yerine yalnız değişen kısmı güncelle (morphdom). Her değişiklikte sayfanın "yeniden yükleniyor" gibi zıplaması bitti. */
+function domSet(el, html) {
+  if (!el) return;
+  if (!window.morphdom || !el.firstChild) { el.innerHTML = html; return; }
+  const t = el.cloneNode(false); t.innerHTML = html;
+  try {
+    morphdom(el, t, { childrenOnly: true, onBeforeElUpdated: (a, b) => { if (a === document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false; return !a.isEqualNode(b); } });
+  } catch (e) { console.warn(e); el.innerHTML = html; }
+}
 
 /* ===================== İkonlar ===================== */
 const ICONS = {
@@ -1066,8 +1075,8 @@ function render() {
     ? '<button class="icon-btn" data-act="close-settings" aria-label="Kapat">' + icon('x') + '</button>'
     : '<button class="icon-btn" data-act="open-settings" aria-label="Ayarlar">' + icon('settings') + '</button>';
   $('#pageTitle').textContent = title; $('#pageTitle').classList.toggle('long', String(title).length > 10); // uzun başlık iki satıra bölünmesin
-  $('#topActions').innerHTML = actions;
-  $('#view').innerHTML = body;
+  domSet($('#topActions'), actions);
+  domSet($('#view'), body);
   $('#fab').hidden = S.tab === 'settings' || S.tab === 'tools' || S.tab === 'mail';
   translateTree(document.body);
 }

@@ -65,7 +65,7 @@ window.navKeys = function () {
     orig.apply(this, arguments);
     const nav = navKeys(), cur = nav.includes(S.tab) ? S.tab : '';
     const tb = $('#tabbar'); tb.classList.toggle('many', nav.length > 6);
-    tb.innerHTML = nav.map(k => '<button class="tab ' + (cur === k ? 'on' : '') + '" data-act="tab" data-k="' + k + '">' + icon(NAV_IC[k]) + '<span class="u">' + esc(TL(k)) + '</span></button>').join('');
+    domSet(tb, nav.map(k => '<button class="tab ' + (cur === k ? 'on' : '') + '" data-act="tab" data-k="' + k + '">' + icon(NAV_IC[k]) + '<span class="u">' + esc(TL(k)) + '</span></button>').join(''));
   };
 })();
 window.navEdit = function () {

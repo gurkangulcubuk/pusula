@@ -52,3 +52,5 @@
 
 /* günün atasözü */
 .vh-prov{font-style:italic;color:var(--muted);font-size:calc(13.5px*var(--fs));margin-top:5px;line-height:1.35}
+/* 4.2.1: ekran dışı kartlar için tahmini boy (content-visibility) her değişiklikte sayfayı bir kare zıplatıyordu; kapatıldı */
+#view .card,#view .note-card{content-visibility:visible!important;contain-intrinsic-block-size:none!important}
