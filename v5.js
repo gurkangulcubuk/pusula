@@ -53,7 +53,7 @@ function s5LookRows(st, sg) {
 
 /* ===================== 4: alt menü ===================== */
 const NAV5 = ['today', 'agenda', 'money', 'plan', 'info', 'mail', 'tools', 'menu'];
-const NAV5_DEF = ['today', 'agenda', 'money', 'plan', 'info', 'mail', 'tools'];
+const NAV5_DEF = ['today', 'agenda', 'money', 'plan', 'info', 'mail', 'tools', 'menu'];
 function navAvail(k) { return NAV5.includes(k) && (k !== 'mail' || typeof Mail !== 'undefined') && (k !== 'plan' || planSubs().length) && (k !== 'info' || infoSubs().length); }
 window.navKeys = function () {
   const n = settings().nav5; const v = (Array.isArray(n) ? n : NAV5_DEF).filter(navAvail);
@@ -132,10 +132,21 @@ function proverb() { const d = parseYmd(today()); const n = Math.floor((d - new 
   };
 })();
 
-/* ===================== 7: sade Menü ===================== */
-(function () {
-  const orig = viewMenu;
-  window.viewMenu = function () { return '<div class="m6">' + orig() + '</div>'; };
+/* ===================== 7: Menü (4.2.2: alt menüde varsayılan açık; altta olmayan bölümler + ekstralar burada) ===================== */
+window.viewMenu = function () {
+  const nav = navKeys(), got = typeof badgesGot === 'function' ? badgesGot() : {};
+  const row = (act, k, ic, title, meta) => '<button class="m5-row" data-act="' + act + '" data-k="' + k + '">' + icon(ic, 'sm') + '<span class="m5-t u">' + esc(title) + '</span>' + (meta ? '<span class="m5-m">' + meta + '</span>' : '') + icon('right', 'sm') + '</button>';
+  const grp = (t, rows) => { rows = rows.filter(Boolean); return rows.length ? '<div class="m5-g">' + (t ? '<div class="m6-h">' + tr(t) + '</div>' : '') + rows.join('') + '</div>' : ''; };
+  const off = ['today', 'agenda', 'money', 'plan', 'info', 'mail', 'tools'].filter(k => k !== 'menu' && navAvail(k) && !nav.includes(k)).map(k => row('mn-go', k, NAV_IC[k], TL(k), ''));
+  return '<div class="m6">' + grp('Altta olmayanlar', off) +
+    grp('', [row('mn-go', 'tools:games', 'dice', tr('Oyunlar'), GAMES.length + ''), row('badges', '', 'medal', tr('Rozetler'), Object.keys(got).length + '/' + BADGES.length),
+      typeof openWeekly === 'function' ? row('weekly', '', 'today', tr('Haftalık özet'), '') : '', row('undo-open', '', 'undo', tr('Son işlemler'), ''),
+      typeof dnOpen === 'function' ? row('devnotes', '', 'idea', tr('Güncelleme notları'), dnOpen().length ? String(dnOpen().length) : '') : '']) +
+    grp('', [row('names', '', 'tag', tr('Bölüm adları'), ''), row('nav-edit', '', 'menu', tr('Alt menüyü düzenle'), ''), row('open-settings', '', 'settings', tr('Ayarlar'), '')]) + '</div>';
+};
+(function () { // bir kez: özel alt menü düzeni olanlara Menü'yü ekle
+  const tick = () => { if (Drive.on() && !Drive.sessOk) return; clearInterval(tm); const st = settings(); if (st.v422init) return; st.v422init = 1; if (Array.isArray(st.nav5) && !st.nav5.includes('menu')) st.nav5.push('menu'); save(st, { silent: true }).then(() => render()); };
+  const tm = setInterval(tick, 2500); setTimeout(tick, 1600);
 })();
 
 /* ===================== tek seferlik geçiş ===================== */
@@ -156,6 +167,6 @@ function proverb() { const d = parseYmd(today()); const n = Math.floor((d - new 
     'Bütün bölümler altta. İstemediğini kapat, sırasını oklarla değiştir.': 'All sections sit in the bar. Switch off what you don’t need, reorder with the arrows.', 'Kapalı': 'Off', 'Varsayılana döndür': 'Reset to default',
     'Bölüm adları': 'Section names', 'Düzgün': 'Plain', 'Esprili': 'Witty', 'Kendin yaz…': 'Write your own…', 'Her bölüm için düzgün ve esprili adlar. Dokun, hemen değişsin; istersen kendin yaz.': 'Plain and witty names for every section. Tap to switch instantly, or write your own.',
     'Hepsi düzgün': 'All plain', 'Hepsi esprili': 'All witty', 'Düzgün ve esprili seçenekler': 'Plain and witty options', 'Günün atasözü': 'Proverb of the day', 'Bugün ekranında selamın altında': 'Under the greeting on Today',
-    '4.2: Calibri %90 ve “Güne göre” renkler. Ayarlar’dan değiştirebilirsin.': '4.2: Calibri at 90% and “Time of day” colors. Change them in Settings.' };
+    'Altta olmayanlar': 'Not in the bar', 'Renkler': 'Colors', 'Kullanım': 'Use', 'Google ve yedek': 'Google & backup', 'Gelişmiş': 'Advanced', 'Menüler ve adlar': 'Menus & names', 'Hangi bölümler altta dursun, Menü dahil': 'Which sections sit in the bar, Menu included', 'Bölümler, uyarılar, Gmail, etiketler, kendi bölümlerin ve ayrıntılı görünüm ayarları.': 'Sections, alerts, Gmail, tags, your own sections and detailed appearance settings.', 'Alt menüde yazılar': 'Labels in bottom bar', '4.2: Calibri %90 ve “Güne göre” renkler. Ayarlar’dan değiştirebilirsin.': '4.2: Calibri at 90% and “Time of day” colors. Change them in Settings.' };
   for (const k in add) if (!(k in EN)) EN[k] = add[k];
 })();
