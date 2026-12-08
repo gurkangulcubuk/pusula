@@ -392,7 +392,7 @@ async function freshStart(sel) {
 }
 function freshBody() {
   const n = {}; S.items.forEach(it => { if (!it.deleted) n[it.type] = (n[it.type] || 0) + 1; });
-  return '<div class="fresh-list">' + FRESH.map(f => { const c = f[2].reduce((a, x) => a + (n[x] || 0), 0); return '<button class="fresh-it on" data-act="fresh-tg" data-k="' + f[0] + '"><span class="fr-box">' + icon('check', 'sm') + '</span><span class="grow">' + tr(f[1]) + '</span>' + (f[2].length ? '<small>' + c + '</small>' : '') + '</button>'; }).join('') + '</div>' +
+  return '<div class="fresh-list">' + FRESH.map(f => { const c = f[2].reduce((a, x) => a + (n[x] || 0), 0); return '<button class="fresh-it" data-act="fresh-tg" data-k="' + f[0] + '"><span class="fr-box">' + icon('check', 'sm') + '</span><span class="grow">' + tr(f[1]) + '</span>' + (f[2].length ? '<small>' + c + '</small>' : '') + '</button>'; }).join('') + '</div>' +
     '<p class="fresh-keep">' + icon('cloud', 'sm') + '<span>' + tr('Kalır: Google Drive eşitlemesi, Google Takvim, Gmail ve PUSULA köprüsü. Google Takvim’deki kendi etkinliklerine dokunulmaz.') + '</span></p>' +
     '<p class="muted sm">' + tr('Silmeden önce bu cihaza yedek alınır: Ayarlar › Otomatik yedekler’den geri dönebilirsin. Silinenler diğer cihazından da kalkar.') + '</p>';
 }
@@ -405,8 +405,8 @@ function openFresh(intro) {
 Object.assign(ACTIONS, {
   'fresh-open': () => openFresh(false),
   'fresh-tg': el => el.classList.toggle('on'),
-  'fresh-skip': async () => { const intro = !settings().v3seen; settings().v3seen = 1; await saveSettings(); closeSheet(); if (intro) setTimeout(() => openTour3(1), 250); },
-  'fresh-go': async () => { if (Drive.on() && !Drive.sessOk) { toast(tr('Önce Google Drive ile eşitlenmeli; eşitleyip tekrar dene')); return gSync(true); } const sel = freshSel(); if (!sel.length) return toast(tr('Silinecek bir şey seçmedin')); if (!ask(Lx('Seçtiklerin kalıcı olarak silinecek (önce yedek alınır). Emin misin?', 'The selected data will be deleted (a backup is taken first). Are you sure?'))) return; closeSheet(); await freshStart(sel); setTimeout(() => openTour3(1), 600); }
+  'fresh-skip': () => closeSheet(),
+  'fresh-go': async () => { if (Drive.on() && !Drive.sessOk) { toast(tr('Önce Google Drive ile eşitlenmeli; eşitleyip tekrar dene')); return gSync(true); } const sel = freshSel(); if (!sel.length) return toast(tr('Silinecek bir şey seçmedin')); if (!ask(Lx('Seçtiklerin kalıcı olarak silinecek (önce yedek alınır). Emin misin?', 'The selected data will be deleted (a backup is taken first). Are you sure?'))) return; closeSheet(); await freshStart(sel); freshCheck(); }
 });
 
 /* ===================== 6: tanıtım ===================== */
@@ -425,7 +425,7 @@ function tour3Vis(k) {
   return '<div class="tv-wb">' + ['Bakiye kartı', 'Yaklaşan ödemeler', 'Bu ay'].map((x, i) => '<div style="--c:' + c('money') + '"><span>⋮⋮</span><b>' + tr(x) + '</b><i class="' + (i === 1 ? '' : 'on') + '"></i></div>').join('') + '</div>';
 }
 function openTour3(i) {
-  i = Math.max(0, Math.min(TOUR3.length - 1, i || 0)); if (i === 0) return openFresh(!settings().v3seen);
+  i = Math.max(1, Math.min(TOUR3.length - 1, i || 1));
   const s = TOUR3[i], last = i === TOUR3.length - 1;
   openSheet('<div class="tour"><button class="icon-btn tour-x" data-act="tour-end" aria-label="Kapat">' + icon('x') + '</button><div class="tour-vis">' + tour3Vis(s.v) + '</div><h2>' + tr(s.t) + '</h2><p>' + tr(s.d) + '</p>' +
     '<div class="tour-dots">' + TOUR3.slice(1).map((x, j) => '<i class="' + (j + 1 === i ? 'on' : '') + '"></i>').join('') + '</div>' +
@@ -434,14 +434,31 @@ function openTour3(i) {
 }
 window.openTour = i => openTour3(i ? i : 1);
 ACTIONS['tour-open'] = () => openTour3(1);
+/* 3.0.1: açılışta Temiz sayfa artık hiç sorulmaz (kapatılınca yeniden soruyordu ve yanlışlıkla sıfırlamaya yol açtı).
+   Bunun yerine: son 7 günde Temiz sayfa yapıldıysa Bugün'ün başında "geri yükle" kartı çıkar. */
+let freshSnap = null;
+async function freshCheck() {
+  try {
+    const l = (await DB.getMeta('snaps')) || [];
+    const s = l.find(x => x.label === 'Temiz sayfa öncesi' || x.label === 'Before clean slate');
+    freshSnap = s && Date.now() - s.at < 7 * 86400000 && lsGet('pusula.freshDis', '') !== s.id ? s : null;
+    if (freshSnap && S.tab === 'today' && !$('#sheetRoot').classList.contains('open')) bgRender();
+  } catch (e) { /* yok */ }
+}
+setTimeout(freshCheck, 700);
 (function () {
-  let n = 0; const tick = () => {
-    if (Drive.on() && !Drive.sessOk) { if (++n > 60) clearInterval(tm); return; }
-    clearInterval(tm); if (settings().v3seen || S.freshAsked || S.ink || S.noteEd || $('#sheetRoot').classList.contains('open')) return;
-    openFresh(true);
+  const orig = viewToday;
+  window.viewToday = function () {
+    const h = orig(); if (!freshSnap) return h;
+    const at = new Date(freshSnap.at), when = relDay(ymd(at)) + ' ' + pad(at.getHours()) + ':' + pad(at.getMinutes());
+    return '<section class="card fresh-back"><div class="fb-t">' + icon('undo', 'sm') + '<b>' + tr('Silinen verilerin geri gelebilir') + '</b></div><p>' + Lx(when + ' “Temiz sayfa” ile veriler silindi. Hemen öncesinde alınan yedekte ' + freshSnap.n + ' kayıt var; geri yüklersen her şey o ana döner ve diğer cihazına da gider.', 'Data was cleared with “Clean slate” at ' + when + '. The backup taken just before holds ' + freshSnap.n + ' records; restoring brings everything back and syncs to your other device.') + '</p>' +
+      '<div class="fb-b"><button class="btn primary" data-act="fresh-restore">' + tr('Geri yükle') + '</button><button class="btn" data-act="fresh-dis">' + tr('Gerek yok') + '</button></div></section>' + h;
   };
-  const tm = setInterval(tick, 2500); setTimeout(tick, 1500);
 })();
+Object.assign(ACTIONS, {
+  'fresh-restore': async () => { if (!freshSnap) return; const id = freshSnap.id; await restoreSnapshot(id); const l = (await DB.getMeta('snaps')) || []; if (l.some(x => x.label === 'Geri yüklemeden önce' && Date.now() - x.at < 60000)) { lsSet('pusula.freshDis', id); freshSnap = null; render(); } },
+  'fresh-dis': () => { if (!freshSnap) return; if (!ask(Lx('Bu yedek Ayarlar › Otomatik yedekler’de kalır, oradan sonra da geri yükleyebilirsin. Kart kapansın mı?', 'The backup stays in Settings › Automatic backups. Hide this card?'))) return; lsSet('pusula.freshDis', freshSnap.id); freshSnap = null; render(); }
+});
 
 /* ----- EN ----- */
 (function () {
@@ -465,7 +482,7 @@ ACTIONS['tour-open'] = () => openTour3(1);
     'Görevler, etkinlikler, tekrarlı işler': 'Tasks, events, recurring items', 'Alışkanlıklar ve hedefler': 'Habits and goals', 'Notlar ve kalem notları': 'Notes and pen notes', 'Cüzdan: hesaplar, hareketler, ödemeler, sayaçlar': 'Wallet: accounts, transactions, payments, counters', 'Kendi bölümlerin': 'Your sections', 'Oyun skorları ve araç verileri': 'Game scores and tool data', 'Ayarlar, tema, başlıklar, kart düzenleri': 'Settings, theme, titles, layouts',
     'Kalır: Google Drive eşitlemesi, Google Takvim, Gmail ve PUSULA köprüsü. Google Takvim’deki kendi etkinliklerine dokunulmaz.': 'Kept: Google Drive sync, Google Calendar, Gmail and the PUSULA bridge. Your own Google Calendar events are untouched.',
     'Silmeden önce bu cihaza yedek alınır: Ayarlar › Otomatik yedekler’den geri dönebilirsin. Silinenler diğer cihazından da kalkar.': 'A backup is saved on this device first: you can restore it from Settings › Automatic backups. Deleted items disappear from your other device too.',
-    'PUSULA’nın yapısı değişti. İstersen her şeye sıfırdan başla: işaretlediklerin silinir.': 'PUSULA has a new structure. Start fresh if you like: whatever you tick gets deleted.', 'Verilerim kalsın': 'Keep my data', 'Vazgeç': 'Cancel', 'Sıfırla': 'Reset', 'Silinecek bir şey seçmedin': 'Nothing selected', 'Önce Google Drive ile eşitlenmeli; eşitleyip tekrar dene': 'Sync with Google Drive first, then try again', 'Yedekler': 'Backups',
+    'PUSULA’nın yapısı değişti. İstersen her şeye sıfırdan başla: işaretlediklerin silinir.': 'PUSULA has a new structure. Start fresh if you like: whatever you tick gets deleted.', 'Verilerim kalsın': 'Keep my data', 'Vazgeç': 'Cancel', 'Sıfırla': 'Reset', 'Silinecek bir şey seçmedin': 'Nothing selected', 'Silinen verilerin geri gelebilir': 'Your deleted data can come back', 'Geri yükle': 'Restore', 'Gerek yok': 'No need', 'Önce Google Drive ile eşitlenmeli; eşitleyip tekrar dene': 'Sync with Google Drive first, then try again', 'Yedekler': 'Backups',
     'Yeni alt menü': 'New bottom bar', 'Cüzdan senin düzeninde': 'Your wallet, your layout', 'Faturaları öde': 'Pay the bills', 'Diş hekimi': 'Dentist', 'Kira': 'Rent', 'Atla': 'Skip', 'Bakiye kartı': 'Balance card', 'Bu ay': 'This month',
     'Altta 4 bölüm ve Menü var. Menü’de her şey tek ekranda: Görevler, Takvim, Alışkanlıklar, Posta, Araçlar, Oyunlar, Ayarlar. Altta hangi 4 bölümün duracağını Menü › Alt menü › Düzenle’den sen seçersin.': 'The bar holds 4 sections plus Menu. Menu has everything on one screen: Tasks, Calendar, Habits, Mail, Tools, Games, Settings. Pick which 4 sit in the bar from Menu › Bottom bar › Edit.',
     'Görevler, etkinlikler, Google Takvim, tekrarlı işler ve ödemeler tek akışta. Üstte haftanın günleri; Liste, Hafta ve Ay arasında geçebilirsin. Çark simgesinden ne görüneceğini, kaç gün gösterileceğini ve nasıl açılacağını ayarla.': 'Tasks, events, Google Calendar, recurring items and payments in one stream. The week runs across the top; switch between List, Week and Month. Use the gear to choose what shows, how many days, and how it opens.',
