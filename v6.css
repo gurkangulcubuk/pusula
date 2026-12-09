@@ -1,0 +1,9 @@
+/* 4.3 — aylık oyun kayıtları */
+.g6-mo{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.g6-mo .g-sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.g6-mo .g-tiles b{font-size:calc(15px*var(--fs))}
+.g6-up,.g6-dn{font-size:.7em;vertical-align:.15em}
+.g6-up{color:var(--ok,#2e9e5b)}.g6-dn{color:var(--danger,#d24b4b)}
+.g6-sum{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin:12px 0}
+.g6-sum-h{display:flex;align-items:center;gap:8px}
+.g6-sum-h svg.i{color:var(--sec,var(--accent))}
