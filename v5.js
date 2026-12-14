@@ -145,14 +145,14 @@ window.viewMenu = function () {
     grp('', [row('names', '', 'tag', tr('Bölüm adları'), ''), row('nav-edit', '', 'menu', tr('Alt menüyü düzenle'), ''), row('open-settings', '', 'settings', tr('Ayarlar'), '')]) + '</div>';
 };
 (function () { // bir kez: özel alt menü düzeni olanlara Menü'yü ekle
-  const tick = () => { if (Drive.on() && !Drive.sessOk) return; clearInterval(tm); const st = settings(); if (st.v422init) return; st.v422init = 1; if (Array.isArray(st.nav5) && !st.nav5.includes('menu')) st.nav5.push('menu'); save(st, { silent: true }).then(() => render()); };
+  const tick = () => { if (!migReady()) return; clearInterval(tm); const st = settings(); if (st.v422init) return; st.v422init = 1; if (Array.isArray(st.nav5) && !st.nav5.includes('menu')) st.nav5.push('menu'); save(st, { silent: true }).then(() => render()); };
   const tm = setInterval(tick, 2500); setTimeout(tick, 1600);
 })();
 
 /* ===================== tek seferlik geçiş ===================== */
 (function () {
   const tick = () => {
-    if (Drive.on() && !Drive.sessOk) return;
+    if (!migReady()) return;
     clearInterval(tm); const st = settings(); if (st.v42init) return;
     Object.assign(st, { v42init: 1, font: 'carlito', fs: 0.9, themeId: 'zaman', secMode: 'theme', headFont: 'same' });
     save(st, { silent: true }).then(() => { render(); setTimeout(() => toast(tr('4.2: Calibri %90 ve “Güne göre” renkler. Ayarlar’dan değiştirebilirsin.'), null, 7000), 600); });

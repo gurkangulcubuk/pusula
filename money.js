@@ -135,7 +135,7 @@ async function regPay(r, skip) {
 let mAutoDay = '';
 async function moneyAuto() { // otomatik kalemleri günü gelince kaydet (kaçırılan günler dahil)
   if (mAutoDay === today() || !S.items.size) return;
-  if (Drive.on() && !Drive.sessOk) return; // önce Drive'dan güncel hali gelsin; yoksa diğer cihazda silinen kalem geri dirilir
+  if (!dataReady()) return; // önce Drive'dan güncel hali gelsin; yoksa diğer cihazda silinen kalem geri dirilir
   mAutoDay = today(); let n = 0;
   for (const r of regs()) { if (r.mode !== 'auto' || r.paused) continue; let g = 0; while (r.next && r.next <= today() && g++ < 60) { await regPay(r); n++; } }
   if (n) { toast(Lx(n + ' düzenli kalem Cüzdan’a kaydedildi', n + ' regular items recorded')); render(); }

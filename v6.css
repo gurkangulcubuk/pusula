@@ -7,3 +7,4 @@
 .g6-sum{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin:12px 0}
 .g6-sum-h{display:flex;align-items:center;gap:8px}
 .g6-sum-h svg.i{color:var(--sec,var(--accent))}
+.fresh-back .fb-b .link{flex:none;white-space:nowrap}

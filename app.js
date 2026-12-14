@@ -1,6 +1,6 @@
 'use strict';
 /* PUSULA — kişisel planlama ve bilgi pusulası */
-const VERSION = '4.3.0';
+const VERSION = '4.3.1';
 // Google Cloud OAuth istemci kimliği (herkese açık bir kimliktir, gizli değildir). Boşsa Ayarlar'dan girilir.
 const DRIVE_CLIENT_ID = '723542278040-0hso9u3j7q5og7htu6dradpgaaudpp4m.apps.googleusercontent.com';
 
@@ -119,6 +119,13 @@ const S = {
   taskFilter: 'open', taskTag: null, noteQuery: '', noteTag: null,
   draft: null, noteEd: null, ink: null, sheetClose: null
 };
+/* 4.3.1: veriler cihazdan yüklenmeden önce hiçbir kayıt yazılmasın. Yavaş açılışta açılış işleri varsayılan ayarları kaydedip
+   gerçek ayarların üstüne yazıyordu (tema, ad, kendi bölümler, başlıklar, alt menü "kendi kendine" sıfırlanıyordu). */
+S.loaded = false; let loadedRes; const loadedP = new Promise(r => { loadedRes = r; });
+const dataReady = () => S.loaded && !(Drive.on() && !Drive.sessOk);
+const migReady = dataReady;
+/* yeni kurulumda tek seferlik geçişler yapılmış sayılır: yoksa Drive bağlanınca eski geçişlerin yeni damgalı değerleri gerçek ayarları ezerdi. Yeni geçiş eklenirse buraya da yazılır. */
+const NEW_FLAGS = { v2init: 1, v3seen: 1, v4init: 1, v42init: 1, v422init: 1, g43reset: 1 };
 const list = type => { const out = []; S.items.forEach(it => { if (it.type === type && !it.deleted) out.push(it); }); return out; };
 const strip = it => { const o = Object.assign({}, it); delete o._dirty; delete o._dd; delete o._calPending; return o; };
 
@@ -158,6 +165,7 @@ function setMerge(a, b) { // a: yerel, b: uzak → birleşik kayıt, uzağa yük
 }
 
 async function save(item, opts) {
+  if (!S.loaded) { await loadedP; const cur = S.items.get(item.id); if (cur && cur !== item) return cur; } // yüklenmeden önceki eski kopyayı yazma
   item.updated = Date.now();
   if (item.id === 'settings') setStamp(item);
   if (!item.created) item.created = item.updated;
@@ -293,7 +301,7 @@ function T(key) { const st = settings(); const c = (st.titles || {})[key]; if (c
 function TL(key) { const c = (settings().titles || {})[key]; if (c) return c; const t = TITLES[key]; return t ? t[isEn() ? 'en' : 'tr'][0] : key; }
 function settings() {
   let s = S.items.get('settings');
-  if (!s) { s = clone(DEFAULT_SETTINGS); S.items.set('settings', s); }
+  if (!s) { s = Object.assign(clone(DEFAULT_SETTINGS), NEW_FLAGS); S.items.set('settings', s); }
   if (!s.look) { Object.assign(s, clone(LOOK_DEFAULTS), { theme: s.theme === 'light' || s.theme === 'system' ? s.theme : 'dark' }); s.look = 3; }
   if (s.look < 3) {
     const oldD = { oled: 'gece', lacivert: 'okyanus', sepya: 'ahsap' }, oldL = { gri: 'beyaz', opex: 'nane' };
@@ -2184,6 +2192,7 @@ function registerSW() {
 async function init() {
   try { await DB.open(); (await DB.all() || []).forEach(i => S.items.set(i.id, i)); }
   catch (e) { console.error(e); toast('Cihaz depolaması açılamadı'); }
+  S.loaded = true; loadedRes();
   settings();
   startTranslator();
   await Drive.load();

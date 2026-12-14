@@ -157,7 +157,7 @@ Object.assign(ACTIONS, {
 /* ----- 8: tek seferlik sıfırlama (ilk Drive eşitlemesinden sonra; ayarlarda işaretlenir, iki cihazda tekrar etmez) ----- */
 const V2_TODAY = ['flow', 'tasks', 'habits', 'money', 'counters', 'weekly', 'routines', 'goals', 'pinned', 'events', 'mail'];
 async function v2Init() {
-  if (Drive.on() && !Drive.sessOk) return false;
+  if (!migReady()) return false;
   const st = settings(); if (st.v2init) return true;
   st.v2init = 1; st.ui = 'v2'; st.themeId = 'pusula'; st.accent = 'theme'; st.cards = 'filled';
   const known = st.today.filter(x => V2_TODAY.includes(x.k)).sort((a, b) => V2_TODAY.indexOf(a.k) - V2_TODAY.indexOf(b.k));

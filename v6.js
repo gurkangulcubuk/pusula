@@ -143,7 +143,7 @@ function g6MonthSum() {
 /* ===================== bir kez: oyun verilerini sıfırla (yeni sezon) ===================== */
 (function () {
   const tick = () => {
-    if (Drive.on() && !Drive.sessOk) return;
+    if (!migReady()) return;
     clearInterval(tm); const st = settings(); if (st.g43reset) return;
     Object.keys(playPending).forEach(k => { if (k.startsWith(G_NS)) { clearTimeout(playT[k]); delete playPending[k]; } });
     tdDelPrefix('g2');
@@ -154,3 +154,58 @@ function g6MonthSum() {
   };
   const tm = setInterval(tick, 2500); setTimeout(tick, 1800);
 })();
+
+/* ===================== 4.3.1: yalnız ayarları yedekten geri al ===================== */
+const g6ThemeName = id => ((typeof PAL5 !== 'undefined' && PAL5[id]) || THEMES[id] || {})[isEn() ? 'en' : 'tr'] || id || '—';
+const g6SetSum = s => [s.name || Lx('ad yok', 'no name'), g6ThemeName(s.themeId), Lx((s.custom || []).length + ' kendi bölüm', (s.custom || []).length + ' own sections'), Lx(Object.keys(s.titles || {}).length + ' özel başlık', Object.keys(s.titles || {}).length + ' custom titles')].join(' · ');
+const g6SnapSet = async id => { const d = await DB.getMeta('snap:' + id); return d && (d.items || []).find(i => i.id === 'settings'); };
+async function restoreSettingsSnap(id) {
+  const s = await g6SnapSet(id); if (!s) return toast(Lx('Bu yedekte ayar yok', 'No settings in this backup'));
+  if (!ask(Lx('Yalnız ayarlar bu yedekteki hâline dönecek: ' + g6SetSum(s) + '. Görev, not, harcama gibi kayıtların değişmez. Devam edilsin mi?', 'Only settings return to this backup: ' + g6SetSum(s) + '. Your records are not touched. Continue?'))) return false;
+  await autoSnapshot(true, Lx('Ayarları geri almadan önce', 'Before restoring settings'));
+  const now = Date.now(), o = Object.assign({}, settings(), clone(s));
+  ['_ft', '_dd', '_dirty', 'deleted'].forEach(k => delete o[k]);
+  Object.assign(o, { id: 'settings', type: 'settings', updated: now, _dd: 1, _ft: {} }); Object.keys(setFlat(o)).forEach(k => { o._ft[k] = now; });
+  S.items.set('settings', o); S.setSnap = setFlat(o); S.setSnapFor = o;
+  await DB.put(o); Drive.schedule(500); closeSheet(); render(); toast(Lx('Ayarlar geri geldi', 'Settings restored'));
+  return true;
+}
+window.openSnapshots = async function () {
+  const list = (await DB.getMeta('snaps')) || [], sums = {};
+  for (const x of list) { const s = await g6SnapSet(x.id); if (s) sums[x.id] = g6SetSum(s); }
+  openSheet(sheetHead(tr('Otomatik yedekler')) + '<div class="sheet-body"><p class="muted sm" style="margin-top:0">' + tr('PUSULA her gün açıldığında verilerinin bir kopyasını bu cihazda saklar. Yanlışlıkla bir şey silersen buradan geri dönebilirsin. Telefon kaybolursa diye ayrıca “Yedeği gönder” ile Drive’a da kaydet.') + '</p>' +
+    '<p class="muted sm">' + Lx('<b>Ayarlar</b>: yalnız ayarları (tema, ad, kendi bölümlerin, başlıklar, alt menü) geri alır, kayıtlara dokunmaz. <b>Hepsi</b>: her şeyi o ana döndürür.', '<b>Settings</b> restores only settings; <b>All</b> returns everything to that moment.') + '</p>' +
+    (list.length ? '<div class="set-group">' + list.map(x => '<div class="set-row snap-row"><div class="grow"><div>' + esc(x.label || new Date(x.at).toLocaleDateString(TR, { weekday: 'short', day: 'numeric', month: 'long' })) + '</div><div class="sub">' + new Date(x.at).toLocaleTimeString(TR, { hour: '2-digit', minute: '2-digit' }) + ' · ' + Lx(x.n + ' kayıt', x.n + ' records') + (sums[x.id] ? '<br>' + esc(sums[x.id]) : '') + '</div></div>' +
+      (sums[x.id] ? '<button class="btn sm-btn" data-act="snap-settings" data-id="' + x.id + '">' + Lx('Ayarlar', 'Settings') + '</button>' : '') + '<button class="btn sm-btn" data-act="snap-restore" data-id="' + x.id + '">' + Lx('Hepsi', 'All') + '</button></div>').join('') + '</div>'
+      : '<div class="empty">' + tr('Henüz otomatik yedek yok. Uygulamayı kullandıkça günlük alınır.') + '</div>') + '</div>', { onClose: () => setTimeout(render, 0) });
+};
+/* sıfırlanmış görünen ayarlar için Bugün'de tek seferlik kart (kendiliğinden hiçbir şey geri yüklenmez) */
+let g6Lost = null;
+async function g6LostCheck() {
+  if (!S.loaded) return setTimeout(g6LostCheck, 1500);
+  try {
+    const cur = settings(), l = (await DB.getMeta('snaps')) || [], dis = +lsGet('pusula.setDis', '0') || 0;
+    const score = s => (s.name ? 1 : 0) + (s.custom || []).length + Object.keys(s.titles || {}).length;
+    for (const x of l) { // en yeni yedekten geriye: şimdikinden belirgin şekilde dolu olan ilk ayarlar
+      if (x.at <= dis || Date.now() - x.at > 15 * 86400000) continue;
+      const s = await g6SnapSet(x.id); if (!s) continue;
+      if ((s.name && !cur.name) || (s.custom || []).length > (cur.custom || []).length || score(s) >= score(cur) + 2) { g6Lost = { id: x.id, at: x.at, sum: g6SetSum(s) }; break; }
+    }
+    if (g6Lost && S.tab === 'today' && !$('#sheetRoot').classList.contains('open')) bgRender();
+  } catch (e) { /* yok */ }
+}
+setTimeout(g6LostCheck, 2500);
+(function () {
+  const vt = viewToday;
+  window.viewToday = function () {
+    const h = vt(); if (!g6Lost) return h;
+    const at = new Date(g6Lost.at), when = relDay(ymd(at)) + ' ' + pad(at.getHours()) + ':' + pad(at.getMinutes());
+    return '<section class="card fresh-back"><div class="fb-t">' + icon('undo', 'sm') + '<b>' + Lx('Ayarların sıfırlanmış görünüyor', 'Your settings look reset') + '</b></div><p>' +
+      Lx(when + ' yedeğinde: ' + esc(g6Lost.sum) + '. Bir hata yüzünden ayarlar kendiliğinden varsayılana dönüyordu, düzeltildi. Yalnız ayarları geri alabilirsin; kayıtların değişmez.', 'Backup from ' + when + ': ' + esc(g6Lost.sum) + '. A bug reset settings on its own; it is fixed. You can restore settings only; records are untouched.') +
+      '</p><div class="fb-b"><button class="btn primary" data-act="snap-settings" data-id="' + g6Lost.id + '">' + Lx('Geri al', 'Restore') + '</button><button class="btn" data-act="g6-lost-dis">' + tr('Gerek yok') + '</button><button class="link" data-act="snapshots">' + Lx('Diğer yedekler', 'Other backups') + '</button></div></section>' + h;
+  };
+})();
+Object.assign(ACTIONS, {
+  'snap-settings': async el => { const id = el.dataset.id; if (await restoreSettingsSnap(id)) { lsSet('pusula.setDis', String(Date.now())); g6Lost = null; render(); } },
+  'g6-lost-dis': () => { if (!g6Lost) return; lsSet('pusula.setDis', String(g6Lost.at)); g6Lost = null; render(); }
+});

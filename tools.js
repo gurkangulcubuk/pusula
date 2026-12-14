@@ -545,7 +545,7 @@ Object.assign(ACTIONS, {
 /* 1.25 sıfırlama: eski oyun kayıtlarını bir kez sil (ilk Drive eşitlemesinden sonra, cihaz başına) */
 function gResetOld() {
   try { if (localStorage.getItem('pusula.gReset125')) return; } catch (e) { return; }
-  if (typeof Drive !== 'undefined' && Drive.on() && !Drive.sessOk) return;
+  if (!dataReady()) return;
   const old = k => k === 'g2048' || k === 'mines' || k === 'sudoku' || k === 'nono' || /^(gs|word|bkbi)\./.test(k);
   S.items.forEach(it => { if (it.type === 'tooldata' && !it.deleted && old(String(it.key))) remove(it, { silent: true }); });
   try { Object.keys(localStorage).filter(k => /^pusula\.gs\./.test(k)).forEach(k => localStorage.removeItem(k)); localStorage.setItem('pusula.gReset125', '1'); } catch (e) { /* yok */ }

@@ -278,7 +278,7 @@ const BADGES = [
 function badgesGot() { return tdGet('badges', {}) || {}; }
 let bcT = 0;
 function badgeCheck() {
-  if (Drive.on() && !Drive.sessOk) return; const got = badgesGot(); let nw = null;
+  if (!dataReady()) return; const got = badgesGot(); let nw = null;
   BADGES.forEach(b => { if (got[b[0]]) return; let ok = false; try { ok = b[4](); } catch (e) { ok = false; } if (ok) { got[b[0]] = Date.now(); nw = b; } });
   if (nw) { tdSet('badges', got); setTimeout(() => toast(nw[1] + ' ' + Lx('Yeni rozet: ', 'New badge: ') + tr(nw[2]), { label: tr('Rozetler'), fn: () => openBadges() }, 6000), 700); }
 }
@@ -469,7 +469,7 @@ Object.assign(ACTIONS, {
 /* ===================== tek seferlik geçiş ===================== */
 (function () {
   const tick = () => {
-    if (Drive.on() && !Drive.sessOk) return;
+    if (!migReady()) return;
     clearInterval(tm); const st = settings(); if (st.v4init) return;
     st.v4init = 1; const n = st.nav; if (!Array.isArray(n) || n.join() === 'today,agenda,money,info') st.nav = ['today', 'agenda', 'money'];
     st.v3seen = 1; save(st, { silent: true }).then(() => render());
