@@ -1,6 +1,6 @@
 'use strict';
 /* PUSULA — kişisel planlama ve bilgi pusulası */
-const VERSION = '4.4.0';
+const VERSION = '5.0.0';
 // Google Cloud OAuth istemci kimliği (herkese açık bir kimliktir, gizli değildir). Boşsa Ayarlar'dan girilir.
 const DRIVE_CLIENT_ID = '723542278040-0hso9u3j7q5og7htu6dradpgaaudpp4m.apps.googleusercontent.com';
 
@@ -125,7 +125,7 @@ S.loaded = false; let loadedRes; const loadedP = new Promise(r => { loadedRes = 
 const dataReady = () => S.loaded && !(Drive.on() && !Drive.sessOk);
 const migReady = dataReady;
 /* yeni kurulumda tek seferlik geçişler yapılmış sayılır: yoksa Drive bağlanınca eski geçişlerin yeni damgalı değerleri gerçek ayarları ezerdi. Yeni geçiş eklenirse buraya da yazılır. */
-const NEW_FLAGS = { v2init: 1, v3seen: 1, v4init: 1, v42init: 1, v422init: 1, g43reset: 1 };
+const NEW_FLAGS = { v2init: 1, v3seen: 1, v4init: 1, v42init: 1, v422init: 1, g43reset: 1, g50lv: 1, g50money: 1, g50set: 1 };
 const list = type => { const out = []; S.items.forEach(it => { if (it.type === type && !it.deleted) out.push(it); }); return out; };
 const strip = it => { const o = Object.assign({}, it); delete o._dirty; delete o._dd; delete o._calPending; return o; };
 
@@ -184,7 +184,7 @@ const DEFAULT_SETTINGS = Object.assign({
   id: 'settings', type: 'settings', name: '', paper: 'lines', look: 4, lang: 'tr', titles: {}, custom: [], alerts: {},
   today: [{ k: 'flow', on: true }, { k: 'tasks', on: true }, { k: 'events', on: false }, { k: 'routines', on: true }, { k: 'habits', on: true }, { k: 'goals', on: true }, { k: 'pinned', on: true }, { k: 'mail', on: true }, { k: 'money', on: true }],
   plan: [{ k: 'tasks', on: true }, { k: 'calendar', on: true }, { k: 'routines', on: true }, { k: 'habits', on: true }],
-  notes: true, tools: true, mailTab: true, gmail: {}, tabs: [{ k: 'today', on: true }, { k: 'plan', on: true }, { k: 'money', on: true }, { k: 'info', on: true }, { k: 'mail', on: true }, { k: 'tools', on: true }], updated: 0
+  notes: true, tools: true, mailTab: true, gmail: {}, tabs: [{ k: 'today', on: true }, { k: 'plan', on: true }, { k: 'money', on: false }, { k: 'info', on: true }, { k: 'mail', on: true }, { k: 'tools', on: true }], updated: 0
 }, LOOK_DEFAULTS);
 // Temalar (1.7): nötr zemin + canlı vurgu. Zemin, "Ton yoğunluğu" ayarına göre temanın rengine boyanır.
 // a = [vurgu, vurgu üstü yazı]

@@ -1,0 +1,9 @@
+/* 5.0 — sadeleşme, uzun bas menüsü */
+.g9-pop{position:fixed;z-index:9000;min-width:210px;max-width:min(300px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.35);padding:6px;animation:g9in .12s ease-out}
+@keyframes g9in{from{opacity:0}to{opacity:1}}
+.g9-pt{font-weight:650;font-size:calc(13px*var(--fs));color:var(--muted);padding:6px 10px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line);margin-bottom:4px}
+.g9-pb{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:9px;background:none;border:0;color:var(--text);font-size:calc(15px*var(--fs));text-align:left}
+.g9-pb:hover,.g9-pb:focus-visible{background:var(--surface2)}
+.g9-pb.danger{color:var(--danger)}
+.ag-row,.row[data-act="edit-task"],.row.rt-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.g9-agsub{margin-bottom:10px}
