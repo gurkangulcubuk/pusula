@@ -1,0 +1,26 @@
+/* 4.4 — oyun ayarları, i/ı netliği, yarım oyunlar */
+.g7-gear.on{color:var(--accent)}
+.g7-panel{padding:12px 14px 14px;margin:0 0 14px}
+.g7-ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.g7-ph b{font-size:calc(16px*var(--fs))}
+.g7-sub{font-size:calc(12.5px*var(--fs));color:var(--muted);font-weight:600;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.g7-lvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.g7-lv{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text)}
+.g7-lv span{font-size:calc(12px*var(--fs));color:var(--muted);line-height:1.3}
+.g7-lv.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.g7-lv.on b{color:var(--accent)}
+.g7-panel .set-row{padding-left:0;padding-right:0}
+/* Türkçe İ: nokta büyük ve belirgin */
+.g7i{position:relative;display:inline-block}
+.g7i::before{content:'';position:absolute;left:50%;top:-.2em;width:.27em;height:.27em;margin-left:-.135em;border-radius:50%;background:currentColor}
+[lang=tr] .wkb .kk{font-size:calc(17px*var(--fs))}
+.g7-lower .wt,.g7-lower .kk:not(.wide),.g7-lower .w-end b,.g7-lower .bk-tile,.g7-lower .bk-word,.g7-lower .bk-key,.g7-lower .bk-res b,.g7-lower .hu-c,.g7-lower .hu-word,.g7-lower .hu-found span,.g7-lower .hu-miss span{text-transform:lowercase}
+/* renk körü uyumlu */
+.g7-cb .wt.g,.g7-cb .kk.g{background:#F5793A;border-color:#F5793A;color:#fff}
+.g7-cb .wt.y,.g7-cb .kk.y{background:#3B82F6;border-color:#3B82F6;color:#fff}
+.g7-nostats .g-stats{display:none}
+.sd-pad .sp.g7-gone{opacity:.3}
+.g7-nums .cd-pc,.g7-nums .cd-peg{display:inline-grid;place-items:center;font-size:calc(12px*var(--fs));font-weight:800;font-style:normal;color:#111;text-shadow:0 0 2px #fff,0 0 2px #fff}
+.g7-resume{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin:0 0 12px;border:1.5px solid var(--accent)!important}
+.g7-resume>div{display:flex;flex-direction:column;gap:2px}
+.tt-rec.g7-paused{color:var(--accent);font-weight:650}
