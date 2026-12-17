@@ -1,6 +1,6 @@
 /* PUSULA köprüsü — Cloudflare Worker
    - Google oturumunu kalıcı tutar (yenileme anahtarı burada saklanır, uygulamaya kısa ömürlü erişim anahtarı verir)
-   - Uygulama kapalıyken telefona bildirim yollar: hatırlatmalar ve yeni mail (Web Push)
+   - Uygulama kapalıyken telefona bildirim yollar: hatırlatmalar, yeni mail ve takip edilen bültenler (ör. Aposto) (Web Push)
    Gerekenler: KV bağlaması "KV", değişkenler GOOGLE_CLIENT_ID, APP_URL, gizli değişken GOOGLE_CLIENT_SECRET, cron "* * * * *" */
 
 const SCOPES = ['openid', 'email',
@@ -141,9 +141,9 @@ async function handle(req, env, ctx) {
     if (body.sub && body.sub.endpoint && body.sub.keys) { const subs = (acct.subs || []).filter(s => s.endpoint !== body.sub.endpoint && s.dev !== body.dev); subs.push({ endpoint: body.sub.endpoint, keys: body.sub.keys, dev: body.dev || '' }); acct.subs = subs.slice(-6); ch = true; }
     if (body.unsub) { acct.subs = (acct.subs || []).filter(s => s.endpoint !== body.unsub); ch = true; }
     if (Array.isArray(body.rems)) { acct.rems = body.rems.filter(r => r && r.at && r.tag).slice(0, 300); ch = true; }
-    if (body.prefs) { acct.prefs = Object.assign({}, acct.prefs, body.prefs); ch = true; }
+    if (body.prefs) { const p = Object.assign({}, body.prefs); if (p.watch !== undefined) p.watch = (Array.isArray(p.watch) ? p.watch : []).map(x => String(x).toLowerCase()).filter(x => /^[a-z0-9._@+-]{3,80}$/.test(x)).slice(0, 5); acct.prefs = Object.assign({}, acct.prefs, p); ch = true; }
     if (ch) await env.KV.put('acct:' + key, JSON.stringify(acct));
-    return json(env, { ok: true, subs: (acct.subs || []).length, rems: (acct.rems || []).length });
+    return json(env, { ok: true, ver: 2, subs: (acct.subs || []).length, rems: (acct.rems || []).length });
   }
   if (path === '/test') { const n = await pushAll(env, acct, { title: 'PUSULA', body: body.text || 'Köprü çalışıyor ✓', tag: 'pusula-test', data: {} }); if (n) await env.KV.put('acct:' + key, JSON.stringify(acct)); return json(env, { ok: true, subs: (acct.subs || []).length }); }
   if (path === '/unlink') {
@@ -157,7 +157,7 @@ async function handle(req, env, ctx) {
 /* ---------- zamanlanmış iş (her dakika) ---------- */
 async function gmailNew(env, key, acct) {
   const t = await googleToken(env, key, acct);
-  const q = 'in:inbox is:unread newer_than:2d' + (acct.prefs.mailAll ? '' : ' category:primary');
+  const q = 'in:inbox is:unread newer_than:2d' + (acct.prefs.mailAll ? '' : ' category:primary') + (acct.prefs.watch || []).map(w => ' -from:' + w).join(''); // takip edilen bültenler ayrıca bildirilir
   const r = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=15&q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + t.t } });
   if (!r.ok) return;
   const ids = ((await r.json()).messages || []).map(m => m.id);
@@ -174,6 +174,25 @@ async function gmailNew(env, key, acct) {
   }
   if (fresh.length > 4) await pushAll(env, acct, { kind: 'mail', title: '✉ PUSULA', body: '+' + (fresh.length - 4) + ' yeni mail', tag: 'mail-more', data: { mail: '' } });
 }
+/* takip edilen bültenler (ör. aposto.com): hangi sekmeye düşerse düşsün yeni sayı gelince bildir */
+async function gmailWatch(env, key, acct) {
+  const t = await googleToken(env, key, acct), w = acct.prefs.watch;
+  const q = '(' + w.map(x => 'from:' + x).join(' OR ') + ') newer_than:2d';
+  const r = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=10&q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + t.t } });
+  if (!r.ok) return;
+  const ids = ((await r.json()).messages || []).map(m => m.id);
+  const seen = (await env.KV.get('ws:' + key, 'json')) || null;
+  const fresh = seen ? ids.filter(id => !seen.includes(id)) : [];
+  if (!seen || fresh.length) await env.KV.put('ws:' + key, JSON.stringify(ids.concat(seen || []).filter((x, i, a) => a.indexOf(x) === i).slice(0, 40)));
+  if (!fresh.length || !(acct.subs || []).length) return;
+  for (const id of fresh.slice(0, 3)) {
+    const m = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/' + id + '?format=metadata&metadataHeaders=From&metadataHeaders=Subject', { headers: { Authorization: 'Bearer ' + t.t } });
+    if (!m.ok) continue;
+    const j = await m.json(), h = n => ((j.payload && j.payload.headers) || []).find(x => x.name.toLowerCase() === n);
+    const from = ((h('from') || {}).value || '').replace(/<[^>]*>/, '').replace(/"/g, '').trim() || 'Bülten';
+    if (await pushAll(env, acct, { kind: 'mail', title: '📰 ' + from, body: (h('subject') || {}).value || j.snippet || '', tag: 'mail-' + id, data: { mail: id, pen: 1 } })) await env.KV.put('acct:' + key, JSON.stringify(acct));
+  }
+}
 async function tick(env, when) {
   const now = when || Date.now(), minute = Math.floor(now / 60000);
   for (const key of await users(env)) {
@@ -186,6 +205,7 @@ async function tick(env, when) {
         acct.rems = keep; await env.KV.put('acct:' + key, JSON.stringify(acct));
       }
       if (acct.prefs.mail && minute % 3 === 0) await gmailNew(env, key, acct);
+      if ((acct.prefs.watch || []).length && minute % 3 === 1) await gmailWatch(env, key, acct);
     } catch (e) {
       if (e.revoked) { acct.revoked = Date.now(); await env.KV.put('acct:' + key, JSON.stringify(acct)); }
     }
