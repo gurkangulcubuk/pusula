@@ -1,0 +1,13 @@
+/* 5.1 — günün sözü, tarihte bugün */
+.vh-soz{display:block;text-align:left;background:none;border:0;padding:0;margin:6px 0 2px;color:var(--muted);font:inherit;cursor:pointer}
+.vh-soz q{display:block;font-style:italic;font-size:calc(13.5px*var(--fs));line-height:1.4;color:var(--text);opacity:.85;quotes:"“" "”"}
+.vh-soz span{display:block;font-size:calc(12px*var(--fs));margin-top:2px}
+.otd{padding:12px 14px;margin-top:14px}
+.otd-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.otd-h b{display:flex;align-items:center;gap:6px}
+.otd-row{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);color:var(--text);text-decoration:none;line-height:1.35;font-size:calc(14px*var(--fs))}
+.otd-row:first-of-type{border-top:0}
+.otd-row b{flex:0 0 46px;color:var(--accent);font-variant-numeric:tabular-nums}
+.otd-more{margin-top:4px}
+.otd-list{margin:10px 0}
+.otd-list .otd-row{border-top:1px solid var(--line)}
