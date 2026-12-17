@@ -165,3 +165,9 @@ Object.assign(ACTIONS, { 'otd-open': () => otdSheet(), 'otd-tab': el => { otdTab
 })();
 ACTIONS['v10-otd'] = async () => { const st = settings(); st.otd = st.otd === false; await saveSettings(); if (st.otd) otdFetch(); };
 window.addEventListener('online', () => { if (settings().otd !== false && !otdLoad()) otdFetch(); });
+
+/* 5.1.1: İ için çizilen yapay nokta garip duruyordu (kullanıcı, 17 Aralık). Yazı tipinin kendi İ'si yeterince net:
+   yapay nokta kaldırıldı, harfler biraz büyük ve kalın kalıyor. */
+window.g7Dots = function () {};
+G7_TRL[3][0][1] = 'BÜYÜK (İ ve I)';
+EN['BÜYÜK (İ ve I)'] = 'UPPERCASE (İ and I)';

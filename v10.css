@@ -11,3 +11,5 @@
 .otd-more{margin-top:4px}
 .otd-list{margin:10px 0}
 .otd-list .otd-row{border-top:1px solid var(--line)}
+/* 5.1.1: harfler yazı tipinin kendi glifiyle; İ ile I ayrımı için kalın ve biraz büyük */
+.wt,.kk,.bk-tile,.hu-c{font-weight:800}
