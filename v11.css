@@ -1,0 +1,24 @@
+/* 5.2 — akıcı pencereler, sürprizler */
+.sheet.noanim,.sheet-backdrop.noanim{animation:none!important}
+.vh-wx{display:block;background:none;border:0;padding:0;margin:6px 0 0;color:var(--muted);font:inherit;font-size:calc(13px*var(--fs));text-align:left;cursor:pointer}
+.vh-wx b{color:var(--text);font-size:calc(15px*var(--fs))}
+.vh-wx span{display:block;font-size:calc(12px*var(--fs));margin-top:2px}
+.vh-wx.ask{color:var(--accent);font-weight:600}
+.t4-head .g11-speak{margin-left:auto;margin-right:14px}
+.g11-speak.on{color:var(--danger)}
+.g11-ov{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 8px;font-size:calc(13px*var(--fs));color:var(--danger)}
+.potd{padding:12px 14px;margin-top:14px}
+.potd-img{display:block;width:100%;max-height:360px;border-radius:12px;overflow:hidden;background:var(--surface2);margin-top:4px}
+.potd-img img{width:100%;height:100%;object-fit:cover;display:block}
+.potd-d{margin:8px 0 0;font-size:calc(13.5px*var(--fs));line-height:1.4;color:var(--muted)}
+.g11-day{margin:0 0 12px}
+.g11-day>b{display:block;margin:0 0 8px;font-size:calc(14px*var(--fs))}
+.g11-day>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g11-dg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);text-align:left;min-width:0}
+.g11-dg span{font-size:calc(13px*var(--fs));font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.g11-dg small{color:var(--muted);font-size:calc(12px*var(--fs))}
+.g11-dg.on{border-color:var(--accent)}.g11-dg.ok{border-color:var(--ok,#22C55E)}.g11-dg.ok small{color:var(--ok,#22C55E);font-weight:650}
+.wr.flip .wt{animation:g11flip .5s ease both}
+.wr.flip .wt:nth-child(2){animation-delay:.08s}.wr.flip .wt:nth-child(3){animation-delay:.16s}.wr.flip .wt:nth-child(4){animation-delay:.24s}.wr.flip .wt:nth-child(5){animation-delay:.32s}.wr.flip .wt:nth-child(6){animation-delay:.4s}
+@keyframes g11flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+#sdWrap .tool-actions{flex-wrap:wrap}.g11-undo{flex:0 0 auto!important;padding-left:12px;padding-right:12px}

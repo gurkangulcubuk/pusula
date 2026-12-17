@@ -1,6 +1,6 @@
 'use strict';
 /* PUSULA — kişisel planlama ve bilgi pusulası */
-const VERSION = '5.1.1';
+const VERSION = '5.2.0';
 // Google Cloud OAuth istemci kimliği (herkese açık bir kimliktir, gizli değildir). Boşsa Ayarlar'dan girilir.
 const DRIVE_CLIENT_ID = '723542278040-0hso9u3j7q5og7htu6dradpgaaudpp4m.apps.googleusercontent.com';
 
@@ -125,7 +125,7 @@ S.loaded = false; let loadedRes; const loadedP = new Promise(r => { loadedRes = 
 const dataReady = () => S.loaded && !(Drive.on() && !Drive.sessOk);
 const migReady = dataReady;
 /* yeni kurulumda tek seferlik geçişler yapılmış sayılır: yoksa Drive bağlanınca eski geçişlerin yeni damgalı değerleri gerçek ayarları ezerdi. Yeni geçiş eklenirse buraya da yazılır. */
-const NEW_FLAGS = { v2init: 1, v3seen: 1, v4init: 1, v42init: 1, v422init: 1, g43reset: 1, g50lv: 1, g50money: 1, g50set: 1 };
+const NEW_FLAGS = { v2init: 1, v3seen: 1, v4init: 1, v42init: 1, v422init: 1, g43reset: 1, g50lv: 1, g50money: 1, g50set: 1, g52pal: 1 };
 const list = type => { const out = []; S.items.forEach(it => { if (it.type === type && !it.deleted) out.push(it); }); return out; };
 const strip = it => { const o = Object.assign({}, it); delete o._dirty; delete o._dd; delete o._calPending; return o; };
 
