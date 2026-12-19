@@ -79,7 +79,6 @@ function viewMenu() {
   if (planOn('calendar')) tiles.push(T2('calendar', 'event', 'plan:calendar', T('calendar'), tr('Ay · Hafta · Gün')));
   if (planOn('routines')) tiles.push(T2('routines', 'repeat', 'plan:routines', T('routines'), list('routine').length + ' ' + tr('iş')));
   if (planOn('habits')) tiles.push(T2('habits', 'habit', 'plan:habits', T('habits'), list('habit').filter(h => (h.log || {})[t0]).length + '/' + list('habit').filter(h => habitScheduled(h, t0)).length + ' ' + tr('bugün')));
-  tiles.push(T2('money', 'wallet', 'money', T('money'), tr('Bakiye, hareket, ödeme')));
   if (settings().notes) tiles.push(T2('notes', 'note', 'info:notes', T('notes'), list('note').length + ' ' + tr('not')));
   customMods().forEach(m => tiles.push(T2('c', CTYPES[m.type][2], (m.home === 'info' ? 'info:' : 'plan:') + 'c:' + m.id, m.name, tr(CTYPES[m.type][0]))));
   if (typeof Mail !== 'undefined') tiles.push(T2('mail', 'mail', 'mail', T('mail'), Mail.on() ? 'Gmail' : tr('Bağlı değil')));
@@ -210,7 +209,7 @@ function agNewSheet(d) {
   const o = (k, ic, t, s) => '<button class="quick-opt" data-act="ag-new" data-k="' + k + '" data-d="' + d + '">' + icon(ic) + '<span>' + tr(t) + '</span>' + (s ? '<small>' + tr(s) + '</small>' : '') + '</button>';
   openSheet(sheetHead(esc(relDay(d) === fmtShort(d) ? fmtLong(d) : relDay(d) + ' · ' + fmtShort(d))) + '<div class="sheet-body"><div class="quick-grid">' +
     (planOn('tasks') ? o('task', 'task', 'Görev') : '') + o('event', 'event', 'Etkinlik') + (planOn('routines') ? o('routine', 'repeat', 'Tekrarlı iş') : '') +
-    (typeof editReg === 'function' ? o('pay', 'wallet', 'Ödeme', 'tek seferlik') + o('reg', 'repeat', 'Düzenli ödeme', 'her ay vb.') : '') + '</div></div>');
+    '</div></div>');
 }
 
 /* ===================== 4: Eylem kartı ===================== */
@@ -331,37 +330,11 @@ Object.assign(ACTIONS, {
   if (od) ACTIONS['cal-open-day'] = el => { if (S.tab === 'agenda') { S.calSel = el.dataset.d; S.calMonth = S.calSel.slice(0, 7); S.agView = 'list'; window.scrollTo(0, 0); return render(); } return od(el); };
 })();
 
-/* ===================== 5: Cüzdan düzenlenebilir ===================== */
-const WB_DEF = [['hero', 'Bakiye kartı ve hızlı düğmeler'], ['counters', 'Sayaçlar'], ['upcoming', 'Yaklaşan ödemeler'], ['month', 'Bu ay (gelir, gider, kategoriler)'], ['budget', 'Bütçeler'], ['earners', 'En çok kazandıran işler']];
-function wBlocks() { const cur = (settings().wBlocks || []).filter(b => WB_DEF.some(d => d[0] === b.k)); WB_DEF.forEach(d => { if (!cur.some(b => b.k === d[0])) cur.push({ k: d[0], on: true }); }); return cur; }
-const WQ = { out: ['w-add', 'expense', 'Gider', 'out', ' data-d="out"'], in: ['w-add', 'income', 'Gelir', 'in', ' data-d="in"'], xfer: ['xfer-new', 'xfer', 'Transfer', ''], bulk: ['bulk-write', 'lines', 'Toplu yaz', ''], bal: ['bal-update', 'sync', 'Bakiye', ''], ctr: ['ctr-new', 'plus', 'Sayaç', ''] };
-function wQuick(as) {
-  const q = (settings().wQuick || ['out', 'in', 'xfer']).filter(k => WQ[k] && (k !== 'xfer' || as.length > 1)); if (!q.length) return '';
-  return '<div class="w-quick n' + q.length + '">' + q.map(k => { const b = WQ[k]; return '<button class="btn ' + b[3] + '" data-act="' + b[0] + '"' + (b[4] || '') + '>' + icon(b[1], 'sm') + ' <span>' + tr(b[2]) + '</span></button>'; }).join('') + '</div>';
-}
-function wBlocksSheet() {
-  const st = settings(), bl = wBlocks(), q = st.wQuick || ['out', 'in', 'xfer'];
-  openSheet(sheetHead(tr('Cüzdanı düzenle')) + '<div class="sheet-body">' +
-    '<div class="set-sub">' + tr('Özet’te neler, hangi sırayla') + '</div>' + bl.map((b, i) => '<div class="set-row"><div class="grow">' + tr(WB_DEF.find(d => d[0] === b.k)[1]) + '</div><div class="order-btns"><button class="icon-btn" data-act="wb-mv" data-i="' + i + '" data-dir="-1" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Yukarı">' + icon('up') + '</button><button class="icon-btn" data-act="wb-mv" data-i="' + i + '" data-dir="1" ' + (i === bl.length - 1 ? 'disabled' : '') + ' aria-label="Aşağı">' + icon('down') + '</button></div><button class="switch ' + (b.on ? 'on' : '') + '" data-act="wb-tg" data-i="' + i + '" aria-label="Aç/kapat"></button></div>').join('') +
-    '<div class="set-sub">' + tr('Bakiye kartındaki düğmeler') + '</div><div class="chips">' + Object.keys(WQ).map(k => '<button class="chip ' + (q.includes(k) ? 'on' : '') + '" data-act="wq-tg" data-k="' + k + '">' + icon(WQ[k][1], 'xs') + ' ' + tr(WQ[k][2]) + '</button>').join('') + '</div>' +
-    '<div class="set-sub">' + tr('Cüzdan açılınca') + '</div><div class="seg">' + [['summary', T('mSummary')], ['moves', T('mMoves')], ['pay', T('mPay')], ['accounts', T('mAccounts')]].map(x => '<button class="u ' + ((st.wStart || 'summary') === x[0] ? 'on' : '') + '" data-act="wstart" data-v="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>' +
-    '<button class="link" data-act="wb-reset" style="margin-top:12px">' + tr('Varsayılana döndür') + '</button></div>', { onClose: () => setTimeout(render, 0) });
-}
-Object.assign(ACTIONS, {
-  'w-blocks': () => wBlocksSheet(),
-  'wb-mv': async el => { const st = settings(), bl = wBlocks(), i = +el.dataset.i, j = i + +el.dataset.dir; if (j < 0 || j >= bl.length) return; [bl[i], bl[j]] = [bl[j], bl[i]]; st.wBlocks = bl; await save(st, { silent: true }); wBlocksSheet(); },
-  'wb-tg': async el => { const st = settings(), bl = wBlocks(); bl[+el.dataset.i].on = !bl[+el.dataset.i].on; st.wBlocks = bl; await save(st, { silent: true }); el.classList.toggle('on'); },
-  'wq-tg': async el => { const st = settings(), q = (st.wQuick || ['out', 'in', 'xfer']).slice(), k = el.dataset.k; st.wQuick = q.includes(k) ? q.filter(x => x !== k) : q.concat(k); await save(st, { silent: true }); el.classList.toggle('on'); },
-  'wstart': async el => { settings().wStart = el.dataset.v; await save(settings(), { silent: true }); $$('button', el.parentNode).forEach(b => b.classList.toggle('on', b === el)); },
-  'wb-reset': async () => { const st = settings(); delete st.wBlocks; delete st.wQuick; delete st.wStart; await save(st, { silent: true }); wBlocksSheet(); }
-});
-
 /* ===================== 1: Temiz sayfa ===================== */
 const FRESH = [
   ['plan', 'Görevler, etkinlikler, tekrarlı işler', ['task', 'event', 'routine'], 'task'],
   ['habits', 'Alışkanlıklar ve hedefler', ['habit', 'goal']],
   ['notes', 'Notlar ve kalem notları', ['note', 'inkbg'], 'note'],
-  ['money', 'Cüzdan: hesaplar, hareketler, ödemeler, sayaçlar', ['acct', 'tx', 'regpay', 'counter']],
   ['custom', 'Kendi bölümlerin', ['citem']],
   ['tools', 'Oyun skorları ve araç verileri', ['tooldata']],
   ['dev', 'Güncelleme notları', ['devnote']],
@@ -414,9 +387,8 @@ Object.assign(ACTIONS, {
 const TOUR3 = [
   null,
   { v: 'nav', t: 'Yeni alt menü', d: 'Altta 4 bölüm ve Menü var. Menü’de her şey tek ekranda: Görevler, Takvim, Alışkanlıklar, Posta, Araçlar, Oyunlar, Ayarlar. Altta hangi 4 bölümün duracağını Menü › Alt menü › Düzenle’den sen seçersin.' },
-  { v: 'agenda', t: 'Ajanda', d: 'Görevler, etkinlikler, Google Takvim, tekrarlı işler ve ödemeler tek akışta. Üstte haftanın günleri; Liste, Hafta ve Ay arasında geçebilirsin. Çark simgesinden ne görüneceğini, kaç gün gösterileceğini ve nasıl açılacağını ayarla.' },
+  { v: 'agenda', t: 'Ajanda', d: 'Görevler, etkinlikler, Google Takvim, ve tekrarlı işler tek akışta. Üstte haftanın günleri; Liste, Hafta ve Ay arasında geçebilirsin. Çark simgesinden ne görüneceğini, kaç gün gösterileceğini ve nasıl açılacağını ayarla.' },
   { v: 'act', t: 'Eylem kartı', d: 'Hangi kayda dokunursan dokun önce bu kart açılır: Tamamla, Ertele (yarın, 1 hafta, tarih seç), Bu seferlik atla, İptal et, Düzenle, Sil. Planı iptal etmek artık tek dokunuş, ve hepsi geri alınabilir.' },
-  { v: 'wallet', t: 'Cüzdan senin düzeninde', d: 'Özet’in altındaki “Özeti düzenle”den blokları sırala ya da gizle, bakiye kartındaki düğmeleri seç (Gider, Gelir, Transfer, Toplu yaz, Bakiye, Sayaç) ve Cüzdan’ın hangi sekmeyle açılacağını belirle.' }
 ];
 function tour3Vis(k) {
   const c = s => SEC_COL[s][currentTheme() === 'dark' ? 0 : 1];
@@ -486,7 +458,7 @@ Object.assign(ACTIONS, {
     'PUSULA’nın yapısı değişti. İstersen her şeye sıfırdan başla: işaretlediklerin silinir.': 'PUSULA has a new structure. Start fresh if you like: whatever you tick gets deleted.', 'Verilerim kalsın': 'Keep my data', 'Vazgeç': 'Cancel', 'Sıfırla': 'Reset', 'Silinecek bir şey seçmedin': 'Nothing selected', 'Silinen verilerin geri gelebilir': 'Your deleted data can come back', 'Geri yükle': 'Restore', 'Gerek yok': 'No need', 'Önce Google Drive ile eşitlenmeli; eşitleyip tekrar dene': 'Sync with Google Drive first, then try again', 'Yedekler': 'Backups',
     'Yeni alt menü': 'New bottom bar', 'Cüzdan senin düzeninde': 'Your wallet, your layout', 'Faturaları öde': 'Pay the bills', 'Diş hekimi': 'Dentist', 'Kira': 'Rent', 'Atla': 'Skip', 'Bakiye kartı': 'Balance card', 'Bu ay': 'This month',
     'Altta 4 bölüm ve Menü var. Menü’de her şey tek ekranda: Görevler, Takvim, Alışkanlıklar, Posta, Araçlar, Oyunlar, Ayarlar. Altta hangi 4 bölümün duracağını Menü › Alt menü › Düzenle’den sen seçersin.': 'The bar holds 4 sections plus Menu. Menu has everything on one screen: Tasks, Calendar, Habits, Mail, Tools, Games, Settings. Pick which 4 sit in the bar from Menu › Bottom bar › Edit.',
-    'Görevler, etkinlikler, Google Takvim, tekrarlı işler ve ödemeler tek akışta. Üstte haftanın günleri; Liste, Hafta ve Ay arasında geçebilirsin. Çark simgesinden ne görüneceğini, kaç gün gösterileceğini ve nasıl açılacağını ayarla.': 'Tasks, events, Google Calendar, recurring items and payments in one stream. The week runs across the top; switch between List, Week and Month. Use the gear to choose what shows, how many days, and how it opens.',
+    'Görevler, etkinlikler, Google Takvim, ve tekrarlı işler tek akışta. Üstte haftanın günleri; Liste, Hafta ve Ay arasında geçebilirsin. Çark simgesinden ne görüneceğini, kaç gün gösterileceğini ve nasıl açılacağını ayarla.': 'Tasks, events, Google Calendar, recurring items and payments in one stream. The week runs across the top; switch between List, Week and Month. Use the gear to choose what shows, how many days, and how it opens.',
     'Hangi kayda dokunursan dokun önce bu kart açılır: Tamamla, Ertele (yarın, 1 hafta, tarih seç), Bu seferlik atla, İptal et, Düzenle, Sil. Planı iptal etmek artık tek dokunuş, ve hepsi geri alınabilir.': 'Tap any item and this card opens first: Complete, Postpone (tomorrow, 1 week, pick a date), Skip this time, Cancel, Edit, Delete. Cancelling a plan is one tap now, and it can all be undone.',
     'Özet’in altındaki “Özeti düzenle”den blokları sırala ya da gizle, bakiye kartındaki düğmeleri seç (Gider, Gelir, Transfer, Toplu yaz, Bakiye, Sayaç) ve Cüzdan’ın hangi sekmeyle açılacağını belirle.': 'Use “Customize summary” at the bottom of Summary to reorder or hide blocks, choose the balance-card buttons (Expense, Income, Transfer, Bulk entry, Balance, Counter) and pick the tab Wallet opens with.'
   };

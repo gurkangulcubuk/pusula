@@ -18,7 +18,7 @@ const MONEY_NAMES = ['money', 'mSummary', 'mMoves', 'mPay', 'mAccounts', 'mCats'
     let h = ob.apply(this, arguments);
     h = h.replace(/<div class="set-sub">[^<]*<\/div><div class="set-row"><div class="grow">(?:(?!<div class="set-row)[\s\S])*?data-act="g9-money"[^>]*><\/button><\/div>/, '');
     h = h.replace(/<div class="set-row click danger" data-act="g11-wipe-money">[\s\S]*?(?=<div class="set-sub">)/, '');
-    const row = '<div class="set-sub">' + Lx('Sıfırlama', 'Reset') + '</div><div class="set-row click danger" data-act="g14-reset">' + icon('trash') + '<div class="grow"><div>' + Lx('Cüzdan ve oyun verilerini sıfırla', 'Reset wallet and game data') + '</div><div class="sub">' + Lx('Görev, not, takvim, ayarlar ve uygulamanın yenilikleri kalır. Önce 7 gün saklanan bir yedek alınır.', 'Tasks, notes, calendar and settings stay. A 7-day backup is taken first.') + '</div></div></div>';
+    const row = '<div class="set-sub">' + Lx('Sıfırlama', 'Reset') + '</div><div class="set-row click danger" data-act="g14-reset">' + icon('trash') + '<div class="grow"><div>' + Lx('Oyun verilerini sıfırla', 'Reset game data') + '</div><div class="sub">' + Lx('İstatistik, rekor ve yarım oyunlar silinir, günün bulmacaları değişir. Oyun ayarların kalır.', 'Stats, records and unfinished games are deleted; daily puzzles change. Game settings stay.') + '</div></div></div>';
     const k = h.lastIndexOf('<div class="set-sub">'); return k < 0 ? h + row : h.slice(0, k) + row + h.slice(k);
   };
 })();
@@ -31,9 +31,9 @@ async function g14Reset() {
   const all = [...S.items.values()].filter(i => !i.deleted), mItems = all.filter(i => MONEY_TYPES.includes(i.type)), gItems = all.filter(isGameData);
   const linked = all.filter(i => (i.type === 'task' || i.type === 'routine') && i.money);
   const cnt = t => mItems.filter(i => i.type === t).length;
-  if (!ask(Lx('Silinecekler:\n· Cüzdan: ' + cnt('tx') + ' hareket, ' + cnt('regpay') + ' ödeme, ' + cnt('acct') + ' hesap, ' + cnt('counter') + ' sayaç, Cüzdan ayarları' + (linked.length ? ', ' + linked.length + ' görevdeki para bilgisi' : '') + '\n· Oyunlar: ' + gItems.length + ' kayıt (istatistikler, rekorlar, yarım oyunlar, günün görevi ve seri)\n\nGörevler, notlar, takvim, alışkanlıklar, ayarlar ve oyun ayarların kalır. Sıfırlamadan önce bir yedek alınır, 7 gün sonra kendiliğinden silinir. Devam edilsin mi?',
-    'This deletes all wallet records and settings and ' + gItems.length + ' game records (stats, records, unfinished games). Tasks, notes, calendar and settings stay. A backup is kept for 7 days. Continue?'))) return;
-  if (!ask(Lx('Son kez soruyorum: Cüzdan ve oyun verileri silinsin mi? Bütün cihazlarında silinir.', 'Last chance: delete wallet and game data on all your devices?'))) return;
+  if (!ask(Lx('Oyunlarda ' + gItems.length + ' kayıt silinecek: istatistikler, rekorlar, yarım oyunlar, günün görevi ve seri. Günün bulmacaları da değişir. Oyun ayarların kalır. Önce bir yedek alınır, 7 gün sonra kendiliğinden silinir. Devam edilsin mi?',
+    gItems.length + ' game records (stats, records, unfinished games) will be deleted and daily puzzles change. Game settings stay. A backup is kept for 7 days. Continue?'))) return;
+  if (!ask(Lx('Son kez soruyorum: oyun verileri bütün cihazlarında silinsin mi?', 'Last chance: delete game data on all your devices?'))) return;
   toast(Lx('Sıfırlanıyor…', 'Resetting…'));
   await autoSnapshot(true, Lx('Sıfırlama öncesi', 'Before reset'));
   const snaps = (await DB.getMeta('snaps')) || [], safe = snaps.filter(x => String(x.id).startsWith('pre-')).sort((a, b) => b.at - a.at)[0];
@@ -56,7 +56,7 @@ async function g14Reset() {
   await save(st, { silent: true });
   if (typeof Cal !== 'undefined' && Cal.ready()) Cal.flushRoutines().catch(() => {}); // Google Takvim'deki ödeme kopyaları
   Drive.schedule(300);
-  toast(Lx('Cüzdan ve oyunlar sıfırlandı. Uygulama yenileniyor…', 'Wallet and games reset. Reloading…'), null, 4000);
+  toast(Lx('Oyunlar sıfırlandı. Uygulama yenileniyor…', 'Games reset. Reloading…'), null, 4000);
   setTimeout(() => { Drive.flushNow(); }, 500);
   setTimeout(() => location.reload(), 3500); // bellekteki yarım oyunlar da gitsin
 }

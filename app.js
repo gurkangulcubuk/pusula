@@ -1,6 +1,6 @@
 'use strict';
 /* PUSULA — kişisel planlama ve bilgi pusulası */
-const VERSION = '5.6.0';
+const VERSION = '5.7.0';
 // Google Cloud OAuth istemci kimliği (herkese açık bir kimliktir, gizli değildir). Boşsa Ayarlar'dan girilir.
 const DRIVE_CLIENT_ID = '723542278040-0hso9u3j7q5og7htu6dradpgaaudpp4m.apps.googleusercontent.com';
 
@@ -1626,10 +1626,10 @@ function editRoutine(r) {
     '<div class="field-row"><label class="field"><span>Sonraki tarih</span><input type="date" class="input" name="next" value="' + (d.next || '') + '"></label><label class="field"><span>Saat (isteğe bağlı)</span><input type="time" class="input" name="rtime" value="' + (d.time || '') + '"></label></div>' +
     remindEditor(d.remind) +
     '<div class="field-row"><label class="field"><span>Ne zamana kadar? (boş = süresiz)</span><input type="date" class="input" name="runtil" value="' + routineUntil(d) + '"></label><label class="field"><span>En son ne zaman yaptın? (isteğe bağlı)</span><input type="date" class="input" name="last" value="' + (routineUntil(d) && d.last === routineUntil(d) && !d.until ? '' : (d.last || '')) + '"></label></div>' +
-    (typeof moneyOn === 'function' && moneyOn() ? moneyEditor(d.money || (d.cost != null ? { dir: 'out', amount: d.cost } : null), isNew ? null : d) : '<label class="field"><span>Maliyet (isteğe bağlı)</span><input type="number" inputmode="decimal" step="any" class="input" name="cost" placeholder="₺" value="' + (d.cost == null ? '' : d.cost) + '"></label>') +
+    (typeof moneyOn === 'function' && moneyOn() ? moneyEditor(d.money || (d.cost != null ? { dir: 'out', amount: d.cost } : null), isNew ? null : d) : '') +
     '<div class="field"><span>Not</span><textarea class="input" name="notes" rows="2" placeholder="Servis, parça, detay…">' + esc(d.notes || '') + '</textarea></div>' +
     (Cal.on() ? '<div class="set-row" style="margin-top:8px"><div class="grow"><div>Google Takvim’e yaz</div><div class="sub">Tekrarlarıyla birlikte takviminde görünür; saat ve hatırlatma da yazılır</div></div><button type="button" class="switch ' + (d.toCal ? 'on' : '') + '" data-act="switch" data-name="toCal" aria-label="Aç/kapat"></button></div>' : '') +
-    (hist.length ? '<div class="field"><span>Geçmiş</span><div class="rt-hist">' + hist.map(x => '<div><span>' + fmtShort(x.d) + '</span>' + (x.cost != null ? '<b>' + fmtNum(x.cost) + ' ₺</b>' : '') + '</div>').join('') + '</div></div>' : '') +
+    (hist.length ? '<div class="field"><span>Geçmiş</span><div class="rt-hist">' + hist.map(x => '<div><span>' + fmtShort(x.d) + '</span></div>').join('') + '</div></div>' : '') +
     '</div><div class="sheet-foot">' + (isNew ? '' : '<button class="btn danger-ghost" data-act="rt-delete">' + icon('trash') + ' Sil</button>') + '<button class="btn primary" data-act="rt-save">Kaydet</button></div>');
   if (isNew) setTimeout(() => { const i = $('#sheetRoot [name=title]'); if (i) i.focus(); }, 80);
 }
@@ -1641,7 +1641,7 @@ async function saveRoutine() {
   if (last > today()) { if (!until) until = last; last = ''; }
   if (!next) next = last ? nextOcc(last, rec) : today();
   if (rec.mode === 'cal' && (rec.unit === 'month' || rec.unit === 'year')) rec.anchorDay = +next.slice(8, 10);
-  const cost = parseFloat(fval('cost'));
+  const cost = NaN;
   const sw = $('#sheetRoot .switch[data-name=toCal]');
   Object.assign(base, { title, rec, next, last, until, time: fval('rtime') || '', remind: readRemind(), cost: isNaN(cost) ? null : cost, notes: fval('notes').trim(), toCal: sw ? sw.classList.contains('on') : !!base.toCal });
   if ($('#sheetRoot .money-ed')) { base.money = readMoney(); base.cost = base.money && base.money.dir === 'out' ? base.money.amount : null; }

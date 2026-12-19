@@ -24,7 +24,7 @@ Object.assign(ICONS, {
 
 /* ===================== 1: Tek kutu ===================== */
 const EV_WORDS = /\b(toplantı|toplanti|randevu|doğum\s*günü|düğün|nişan|maç|konser|sinema|tiyatro|akşam\s*yemeği|öğle\s*yemeği|kahvaltı|buluşma|görüşme|sınav|uçuş|tatil|parti|hekim|doktor|diş|kuaför|berber|meeting|appointment|birthday|dinner|lunch|flight|exam|concert)/iu;
-const CMD_T = { task: ['Görev', 'task'], event: ['Etkinlik', 'event'], out: ['Gider', 'expense'], in: ['Gelir', 'income'], reg: ['Düzenli ödeme', 'repeat'], plan: ['Planlı ödeme', 'wallet'], note: ['Not', 'note'] };
+const CMD_T = { task: ['Görev', 'task'], event: ['Etkinlik', 'event'], note: ['Not', 'note'] };
 let CMD = { force: null, last: null };
 function cmdParse(raw) {
   let txt = String(raw || '').trim(); if (!txt) return null;
@@ -37,31 +37,16 @@ function cmdParse(raw) {
   txt = txt.replace(/(^|\s)(bugün|yarın|öbür\s*gün|haftaya|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|today|tomorrow)\s+(\d{1,2})(?=\s|$)(?!\s*(?:₺|tl|lira))/iu, (m, a, d, h) => +h <= 23 ? a + d + ' saat ' + h : m);
   let back = 0; txt = txt.replace(/(^|\s)(dün|yesterday|evvelsi\s*gün|önceki\s*gün)(?=\s|$)/iu, (m, a, w) => { back = /^(dün|yesterday)$/i.test(w) ? 1 : 2; return a; });
   const p = parseQuick(txt); if (back && !p.due) p.due = addDays(today(), -back);
-  let rest = ' ' + p.title + ' ', amount = NaN, sign = '', cur = false;
-  const nums = [...rest.matchAll(/(?<=\s)([+\-−]?)\s?(\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(₺|tl|lira|try)?(?=[\s.,!]|$)/giu)];
-  if (nums.length) { const m = nums[nums.length - 1]; amount = parseTL(m[2].replace(/\s/g, '')); sign = m[1]; cur = !!m[3]; rest = rest.slice(0, m.index) + ' ' + rest.slice(m.index + m[0].length); }
-  rest = rest.replace(/\s+/g, ' ').trim().replace(/^[,.\-–]+|[,.\-–]+$/g, '').trim();
-  const title = rest ? rest.charAt(0).toLocaleUpperCase('tr-TR') + rest.slice(1) : '';
-  const moneyLike = amount > 0 && title && (cur || sign || amount >= 10) && (cur || sign || (typeof guessCat === 'function' && (guessCat(title, 'out') || guessCat(title, 'in'))) || (!p.time && amount >= 20 && !/\b(adet|kez|kere|tane|sayfa|km|kg|dk|dakika|saat|gün|kitap|bardak)\b/iu.test(title)));
-  Object.assign(r, { due: p.due, time: p.time, rec: p.rec, title: moneyLike ? title : p.title });
-  if (moneyLike && typeof moneyOn === 'function') {
-    r.amount = amount;
-    r.dir = sign === '+' ? 'in' : (sign ? 'out' : (guessCat(title, 'in') && !guessCat(title, 'out') ? 'in' : 'out'));
-    if (r.rec) { r.kind = 'reg'; if (mday && r.rec.unit === 'month') { r.rec.mday = mday; const t0 = today(); let d = t0.slice(0, 8) + pad(Math.min(mday, 28)); const last = new Date(+t0.slice(0, 4), +t0.slice(5, 7), 0).getDate(); d = t0.slice(0, 8) + pad(Math.min(mday, last)); if (d < t0) d = nextOcc(d, { mode: 'cal', every: 1, unit: 'month', mday }); r.due = d; } }
-    else if (r.due && r.due > today()) r.kind = 'plan';
-    else r.kind = r.dir === 'in' ? 'in' : 'out';
-    return r;
-  }
+  Object.assign(r, { due: p.due, time: p.time, rec: p.rec, title: p.title }); // 5.7: Cüzdan silindi, tutar algılama yok
   r.kind = (EV_WORDS.test(raw) && (p.due || p.time)) ? 'event' : 'task';
   if (!p.due && !p.time && !p.rec && txt.length > 90) r.kind = 'note';
   return r;
 }
-function cmdKinds(r) { return r.amount > 0 ? ['out', 'in', r.rec ? 'reg' : 'plan', 'task', 'note'] : ['task', 'event', 'note']; }
+function cmdKinds() { return ['task', 'event', 'note']; }
 function cmdPreview(r) {
   const k = CMD.force || r.kind, parts = [];
   if (r.title && k !== 'note') parts.push('<b class="u">' + esc(r.title) + '</b>');
   if (k === 'note') parts.push('<span class="u">' + esc((r.body || r.raw).slice(0, 60)) + '</span>');
-  if (r.amount > 0 && /out|in|reg|plan/.test(k)) { const c = typeof guessCat === 'function' ? guessCat(r.title, k === 'in' ? 'in' : 'out') : null; parts.push('<span class="' + (k === 'in' ? 'pos' : 'neg') + '">' + fmtTL(k === 'in' ? r.amount : -r.amount, true) + '</span>'); if (c) parts.push('<span>' + esc(c.name) + '</span>'); }
   const d = k === 'reg' || k === 'plan' || k === 'task' || k === 'event' ? r.due : (/out|in/.test(k) ? r.due || today() : null);
   if (d) parts.push(icon('event', 'xs') + esc(relDay(d)));
   if (r.time && /task|event/.test(k)) parts.push(icon('clock', 'xs') + r.time);
@@ -96,14 +81,10 @@ async function cmdSave() {
     if (Cal.ready() && Cal.cfg && Cal.cfg.def) { try { await Cal.insert(Cal.cfg.def, ev); await Cal.fetchMonth(ev.date.slice(0, 7)); cmdClear(); render(); return toast(tr('Google Takvim’e eklendi') + ' · ' + relDay(ev.date)); } catch (e) { console.warn(e); } }
     it = Object.assign({ id: uid(), type: 'event', color: '' }, ev); msg = Lx('Etkinlik eklendi', 'Event added');
   }
-  else if (k === 'out' || k === 'in') { const dir = k; it = { id: uid(), type: 'tx', dir, amount: r.amount, note: title, date: r.due && r.due <= today() ? r.due : today(), acct: defAcct(), toAcct: '', cat: (guessCat(title, dir) || {}).id || defCat(dir), src: 'manual' }; msg = (dir === 'in' ? tr('Gelir') : tr('Gider')) + ' · ' + fmtTL(r.amount) + ' · ' + mcat(it.cat).name; }
-  else if (k === 'reg' || k === 'plan') { const rec = k === 'reg' ? (r.rec || { mode: 'cal', every: 1, unit: 'month', wdays: [], mday: null, until: '' }) : null; const next = r.due || today(); if (rec && (rec.unit === 'month' || rec.unit === 'year')) rec.anchorDay = +next.slice(8, 10);
-    it = { id: uid(), type: 'regpay', title, dir: r.dir || 'out', amount: r.amount, cat: (guessCat(title, r.dir || 'out') || {}).id || defCat(r.dir || 'out'), acct: defAcct(), rec, next, mode: 'ask', remind: [], time: '', toCal: false }; msg = (rec ? tr('Düzenli ödeme') : tr('Planlı ödeme')) + ' · ' + relDay(next); after = () => regMirror(it); }
   else if (k === 'note') { it = { id: uid(), type: 'note', kind: 'text', title: '', body: r.body || r.raw, tags: [], pinned: false }; msg = Lx('Not kaydedildi', 'Note saved'); }
   if (!it) return;
   await save(it); if (after) after(); cmdClear();
-  if (k === 'out' || k === 'in') S.mMonth = monthOf(it.date);
-  toast(msg, { label: tr('Geri al'), fn: async () => { await remove(it); if (it.type === 'task') Cal.upsertTask(it); if (it.type === 'regpay') regMirror(it); } });
+  toast(msg, { label: tr('Geri al'), fn: async () => { await remove(it); if (it.type === 'task') Cal.upsertTask(it); } });
 }
 function cmdClear() { const i = $('#cmdIn'); if (i) i.value = ''; CMD.force = null; cmdUpdate(); }
 document.addEventListener('input', e => { if (e.target.id === 'cmdIn') cmdUpdate(); });
@@ -129,11 +110,6 @@ function v4Today() {
   html += rows ? '<div class="card ag-card t4-list">' + rows + '</div>' : '<div class="t4-empty">' + icon('check', 'sm') + '<span>' + tr('Bugün için bir şey yok. Aşağıdaki kutuya yazarak ekleyebilirsin.') + '</span></div>';
   const tm = agDay(addDays(t0, 1), agCfg());
   if (tm.length) html += '<details class="t4-tom"><summary><span>' + tr('Yarın') + '</span><span class="muted sm">' + tm.length + ' ' + tr('kayıt') + '</span></summary><div class="card ag-card">' + tm.map(agRow).join('') + '</div></details>';
-  if (typeof moneyOn === 'function' && moneyOn() && typeof txIn === 'function') {
-    const arr = txIn(t0.slice(0, 7)), inc = sumDir(arr, 'in'), exp = sumDir(arr, 'out');
-    html += '<button class="t4-money" data-act="go" data-k="money"><span class="t4m-l">' + icon('wallet', 'sm') + '<b>' + esc(parseYmd(t0).toLocaleDateString(TR, { month: 'long' })) + '</b></span><span><small>' + tr('Gelir') + '</small><b class="pos">' + fmtTL(Math.round(inc)) + '</b></span><span><small>' + tr('Gider') + '</small><b class="neg">' + fmtTL(Math.round(exp)) + '</b></span><span><small>' + tr('Kalan') + '</small><b class="' + (inc - exp >= 0 ? 'pos' : 'neg') + '">' + fmtTL(Math.round(inc - exp), true) + '</b></span></button>';
-    if (typeof ctrs === 'function' && ctrs().length) html += ctrSection(true);
-  }
   const pins = list('note').filter(n => n.pinned).sort((a, b) => b.updated - a.updated).slice(0, 6);
   if (pins.length) html += '<div class="t4-pins">' + pins.map(n => '<button class="t4-pin" data-act="open-note" data-id="' + n.id + '">' + icon('pin', 'xs') + '<span class="u">' + esc(noteTitle(n)) + '</span></button>').join('') + '</div>';
   if (h >= 19 && !dayDone(t0)) html += '<button class="t4-close" data-act="day-close">' + icon('moon', 'sm') + '<span><b>' + tr('Günü kapat') + '</b><small>' + tr('Yapılmayanları taşı, günü bir cümleyle yaz') + '</small></span>' + icon('right', 'sm') + '</button>';
@@ -223,10 +199,9 @@ function openDayClose() {
   const done = list('task').filter(t => t.done && t.doneAt && ymd(new Date(t.doneAt)) === t0 && !t.cancelled).length;
   const open = list('task').filter(t => !t.done && t.due && t.due <= t0).sort(taskSort);
   const hb = list('habit').filter(h => habitScheduled(h, t0)), hbd = hb.filter(h => (h.log || {})[t0]).length;
-  const spent = typeof txIn === 'function' ? sumDir(txIn(t0.slice(0, 7)).filter(t => t.date === t0), 'out') : 0;
   const week = Array.from({ length: 7 }, (_, i) => addDays(t0, i - 6)).map(d => { const y = dayGet(d); return '<span title="' + esc(fmtShort(d)) + '"><i>' + (y && y.mood != null ? MOODS[y.mood] : '·') + '</i><small>' + DAYS[dow(d)] + '</small></span>'; }).join('');
   openSheet(sheetHead(tr('Günü kapat')) + '<div class="sheet-body dc">' +
-    '<div class="dc-sum"><div><b>' + done + '</b><span>' + tr('görev bitti') + '</span></div>' + (hb.length ? '<div><b>' + hbd + '/' + hb.length + '</b><span>' + tr('alışkanlık') + '</span></div>' : '') + (typeof moneyOn === 'function' && moneyOn() ? '<div><b>' + fmtTL(spent) + '</b><span>' + tr('bugün harcandı') + '</span></div>' : '') + '</div>' +
+    '<div class="dc-sum"><div><b>' + done + '</b><span>' + tr('görev bitti') + '</span></div>' + (hb.length ? '<div><b>' + hbd + '/' + hb.length + '</b><span>' + tr('alışkanlık') + '</span></div>' : '') + '' + '</div>' +
     (open.length ? '<div class="set-sub">' + tr('Yapılmayanlar') + ' (' + open.length + ')</div><div class="card dc-open">' + open.slice(0, 8).map(t => '<div class="dc-t"><span class="u">' + esc(t.title) + '</span><button class="chip sm" data-act="dc-move" data-id="' + t.id + '">' + tr('Yarına') + '</button></div>').join('') + '</div><button class="btn block" data-act="dc-move-all">' + icon('later', 'sm') + ' <span>' + tr('Hepsini yarına taşı') + '</span></button>' : '<p class="dc-ok">' + icon('check', 'sm') + ' ' + tr('Bugünden kalan iş yok.') + '</p>') +
     '<div class="set-sub">' + tr('Bugün nasıldı?') + '</div><div class="dc-moods">' + MOODS.map((m, i) => '<button class="' + (x.mood === i ? 'on' : '') + '" data-act="dc-mood" data-i="' + i + '">' + m + '</button>').join('') + '</div>' +
     '<textarea class="input" id="dcNote" rows="2" placeholder="' + esc(tr('Bugünü bir cümleyle yaz (isteğe bağlı)')) + '">' + esc(x.note || '') + '</textarea>' +
@@ -267,8 +242,6 @@ const BADGES = [
   ['chain7', '🔗', 'Zincir', 'Bir alışkanlıkta 7 günlük seri', () => list('habit').some(h => streak(h) >= 7)],
   ['chain30', '⛓️', 'Kırılmaz zincir', 'Bir alışkanlıkta 30 günlük seri', () => list('habit').some(h => streak(h) >= 30)],
   ['clean', '🧹', 'Temiz masa', 'Gecikmiş görev bırakma (en az 5 görev bitmişken)', () => list('task').filter(t => t.done).length >= 5 && !list('task').some(t => !t.done && t.due && t.due < today())],
-  ['nospend', '🐷', 'Kumbara', 'Harcamasız bir gün geçir', () => { if (typeof txIn !== 'function') return false; const y = addDays(today(), -1), arr = list('tx'); return arr.some(t => t.date >= addDays(y, -7)) && !arr.some(t => t.date === y && t.dir === 'out'); }],
-  ['plus', '📈', 'Artıda kapat', 'Bir ayı geliri giderden fazla kapat', () => { if (typeof txIn !== 'function') return false; const m = monthOf(addDays(today().slice(0, 8) + '01', -1)), a = txIn(m); return a.length > 0 && sumDir(a, 'in') > sumDir(a, 'out'); }],
   ['night', '🌙', 'Gece bekçisi', 'Günü 3 kez kapat', () => Array.from({ length: 60 }, (_, i) => addDays(today(), -i)).filter(dayDone).length >= 3],
   ['player', '🎮', 'Oyuncu', '5 farklı oyun oyna', () => Object.keys(GDEF).filter(g => GDEF[g].lv.some(x => gS(g, x[0]).played)).length >= 5],
   ['record', '🏆', 'Rekortmen', 'Bir oyunda kendi rekorunu kır', () => Object.keys(GDEF).some(g => GDEF[g].lv.some(x => { const s = gS(g, x[0]); return s.played >= 2 && s.best != null; }))],

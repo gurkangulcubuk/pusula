@@ -1,0 +1,110 @@
+/* PUSULA 5.7 */
+
+/* ----- hızlı şerit ve panel ----- */
+.qa16{max-width:var(--maxw,760px);margin:0 auto;padding:0 var(--side,16px)}
+.qa16[hidden]{display:none}
+.qa16-in{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px;margin:0 -2px}
+.qa16-in::-webkit-scrollbar{display:none}
+.qa16-c{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:calc(12.5px*var(--fs));font-weight:550;white-space:nowrap}
+.qa16-c i{font-style:normal;font-size:14px;line-height:1}
+.qa16-c:active{background:var(--surface2)}
+.qa16-c.more{color:var(--muted)}
+.qa16-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.qa16-g{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:14px;background:var(--surface2);color:var(--text);font-size:calc(12px*var(--fs));text-align:center;line-height:1.25}
+.qa16-g i{font-style:normal;font-size:20px;line-height:1}
+.qa16-foot{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+
+/* ----- Bugün: haftanın hedefleri ----- */
+.wg16-empty{display:block;width:100%;text-align:left;margin:10px 0 2px;padding:9px 12px;border-radius:12px;border:1px dashed var(--line);color:var(--muted);font-size:calc(13px*var(--fs))}
+.wg16-empty small{color:var(--faint)}
+.wg16{margin:10px 0 4px;padding:8px 12px 6px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.wg16-h{display:flex;align-items:center;gap:8px}
+.wg16-h b{font-weight:650}
+.wg16-h span{flex:1;color:var(--muted);font-size:calc(12px*var(--fs))}
+.wg16-h .icon-btn{width:28px;height:28px}
+.wg16-i{display:flex;align-items:center;gap:10px;width:100%;padding:6px 0;text-align:left;color:var(--text);border-top:1px solid var(--line)}
+.wg16-i:first-of-type{border-top:0}
+.wg16-i .check{flex:0 0 auto;width:22px;height:22px}
+.wg16-i.done .u{text-decoration:line-through;color:var(--muted)}
+.wg16-in{margin-bottom:8px}
+
+/* ----- Ajanda: boş zaman ----- */
+.fz16-l{display:flex;flex-direction:column;gap:6px}
+.fz16-s{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:0 10px;text-align:left;padding:9px 12px;border-radius:12px;background:var(--surface2);color:var(--text)}
+.fz16-s b{font-weight:600}
+.fz16-s span{grid-row:span 2;align-self:center;font-weight:650;font-variant-numeric:tabular-nums;color:var(--sec,var(--accent))}
+.fz16-s small{color:var(--muted);font-size:calc(12px*var(--fs))}
+
+/* ----- Ufuk: senin geçmişin ----- */
+.mn16-r{display:flex;flex-direction:column;gap:3px;padding:8px 0;border-top:1px solid var(--line)}
+.mn16-r:nth-child(2){border-top:0}
+.mn16-r small{color:var(--faint);font-size:calc(11.5px*var(--fs))}
+.mn16-r q{font-style:italic;line-height:1.4}
+.mn16-r span{color:var(--muted);font-size:calc(13px*var(--fs))}
+.mn16-r .mn16-mood{font-size:18px}
+
+/* ----- Bilgi: arşiv ----- */
+.na16{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+
+/* ----- Posta: süzgeç ----- */
+.gm16f{margin:0 0 10px}
+
+/* ----- Araçlar: hızlı hesap ----- */
+.qc16{margin:0 0 12px}
+.qc16 .search{margin:0}
+.qc16-o{display:flex;align-items:baseline;gap:8px;padding:8px 14px 0}
+.qc16-o b{font-size:calc(20px*var(--fs));font-weight:650;font-variant-numeric:tabular-nums}
+.qc16-o .link{margin-left:auto}
+
+/* ----- Menü: hızlı ayarlar ----- */
+.qs16-t{margin-top:0}
+.qs16{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.qs16-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:6px 4px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:calc(11.5px*var(--fs));text-align:center}
+.qs16-b i{font-style:normal;font-size:18px;line-height:1}
+.qs16-b.on{border-color:var(--sec,var(--accent));background:var(--sec-soft,var(--accent-soft))}
+.qs16-b.fs{flex-direction:row;gap:2px}
+.qs16-b.fs button{padding:6px 5px;font-weight:700;color:var(--text)}
+.qs16-b.fs button:disabled{opacity:.3}
+.qs16-b.fs span{font-size:calc(11px*var(--fs));color:var(--muted)}
+
+/* ----- ekranlar bir tık sıkı ----- */
+.card{padding:12px 14px 8px}
+[data-ui=v2] .card{padding:12px 14px 8px}
+.section-title{margin-top:16px;margin-bottom:6px}
+.ag-row{padding:8px 0}
+.row{padding:calc(var(--pad) - 2px) 0}
+.sheet-body{padding:2px 18px 14px}
+[data-ui=v2] .v2-hero{margin:0 0 12px}
+#view{padding-top:2px}
+.set-row{min-height:0}
+.pen-c{margin-bottom:10px}
+
+/* ----- oyunlar: yeni görünüm ----- */
+#toolBody > [id$=Wrap]{--gg:var(--g,var(--accent))}
+#toolBody .g-top{gap:6px;align-items:center}
+#toolBody .g-score{flex-direction:row;align-items:baseline;gap:5px;min-width:0;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--gg) 10%,var(--surface2));border-color:color-mix(in srgb,var(--gg) 25%,var(--line))}
+#toolBody .g-score span{font-size:calc(10px*var(--fs))}
+#toolBody .g-score b{font-size:calc(16px*var(--fs))}
+#toolBody .g-top .btn{height:34px;min-height:34px;padding:0 12px;border-radius:999px}
+/* tahta paneli */
+#toolBody .ms,#toolBody .sd8,#toolBody .sd,#toolBody .nn-grid,#toolBody .hu-grid{padding:6px;border-radius:16px;background:color-mix(in srgb,var(--gg) 8%,var(--surface));box-shadow:0 0 0 1px color-mix(in srgb,var(--gg) 22%,var(--line)),0 10px 30px -18px var(--gg);box-sizing:border-box}
+/* Mayın */
+#msWrap .mc{background:linear-gradient(160deg,color-mix(in srgb,var(--gg) 34%,var(--surface2)),color-mix(in srgb,var(--gg) 18%,var(--surface2)));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.18);transition:transform .08s}
+#msWrap .mc:active{transform:scale(.92)}
+#msWrap .mc.o{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+#msWrap .mc.boom{background:var(--danger);color:#fff}
+#msWrap .mc.fl{color:var(--danger)}
+/* Sudoku */
+#sdWrap .sd-pad button,#sdWrap .sd-pad .btn{border-radius:12px}
+/* Kelime ve Wordle */
+#wdWrap .wt{border-radius:10px;font-weight:800}
+#wdWrap .wkb button{border-radius:8px}
+/* Nonogram */
+#nnWrap .nn-grid{background:color-mix(in srgb,var(--gg) 6%,var(--surface))}
+/* Kelime Avı */
+#huWrap .hu-grid button,#huWrap .hu-grid > *{border-radius:12px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+/* Şifre */
+#cdWrap .cd-peg:not(.e):not(.q){background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),var(--c)}
+#cdWrap .cd-pc{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),var(--c)}
+#cdWrap .cd-row.cur{background:color-mix(in srgb,var(--gg) 14%,var(--surface2))}
+#cdWrap .cd-secret{background:color-mix(in srgb,var(--gg) 8%,var(--surface2))}

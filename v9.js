@@ -20,24 +20,11 @@
   const tm = setInterval(tick, 2500); setTimeout(tick, 2100);
 })();
 
-/* ===================== mali alan kapalıyken hiçbir yerde görünmesin ===================== */
-const moneyIds = () => new Set(S.items && [...S.items.values()].filter(i => i.type === 'regpay').map(i => i.id));
+/* ===================== Cüzdan yok (5.7'de silindi): ödeme türü ve mali alan hiçbir yerde görünmez ===================== */
 (function () {
-  const ma = moneyAuto; window.moneyAuto = async function () { if (!moneyOn()) return; return ma(); };
-  if (typeof moneyAlerts === 'function') { const al = moneyAlerts; window.moneyAlerts = function () { return moneyOn() ? al() : []; }; }
-  const po = payOn; window.payOn = (r, d) => moneyOn() && po(r, d);
-  const ac = agCfg; window.agCfg = function () { const c = ac(); if (!moneyOn()) c.types = Object.assign({}, c.types, { pay: false }); return c; };
-  const rd = remDue; window.remDue = function () { const out = rd(); if (moneyOn()) return out; const ids = moneyIds(); return out.filter(x => !ids.has(String(x.key || '').split('|')[0])); };
-  document.addEventListener('DOMContentLoaded', () => { if (typeof Bridge !== 'undefined') { const up = Bridge.upcoming; Bridge.upcoming = function () { let out = up.call(this); if (!moneyOn()) { const ids = moneyIds(); out = out.filter(x => !ids.has(String(x.tag || '').split('|')[0])); } return out.concat(g9Morning()).sort((a, b) => a.at - b.at); }; } }); // 5.4: bridge.js sonra yükleniyor; setTimeout(0) bridge.js'ten önce çalışabiliyordu, sayfa yüklenince sar
-  const na = navAvail; window.navAvail = k => k !== 'plan' && (k !== 'money' || moneyOn()) && na(k);
-  const cp = cmdParse;
-  window.cmdParse = function (raw) {
-    const r = cp(raw); if (!r || moneyOn() || !(r.amount > 0)) return r;
-    r.title = (r.title ? r.title + ' ' : '') + fmtNum(r.amount); delete r.amount; delete r.dir;
-    r.kind = (EV_WORDS.test(r.raw) && (r.due || r.time)) ? 'event' : 'task'; return r;
-  };
-  const wd = weekData; window.weekData = function () { const w = wd(); if (!moneyOn()) Object.assign(w, { inc: 0, exp: 0, byC: {}, topC: [], ctr: [], nPays: [] }); return w; };
-  const ow = openWeekly; window.openWeekly = function () { const r = ow.apply(this, arguments); if (!moneyOn()) $$('#sheetRoot .m-tile.in,#sheetRoot .m-tile.out').forEach(x => x.remove()); return r; };
+  const ac = agCfg; window.agCfg = function () { const c = ac(); c.types = Object.assign({}, c.types, { pay: false }); return c; };
+  document.addEventListener('DOMContentLoaded', () => { if (typeof Bridge !== 'undefined') { const up = Bridge.upcoming; Bridge.upcoming = function () { return up.call(this).concat(g9Morning()).sort((a, b) => a.at - b.at); }; } }); // bridge.js sonra yükleniyor; sayfa yüklenince sar
+  const na = navAvail; window.navAvail = k => k !== 'plan' && k !== 'money' && na(k);
 })();
 
 /* ===================== Planla artık Ajanda'nın içinde ===================== */
@@ -80,7 +67,7 @@ window.dnTopButton = () => '';
     $('#fab').hidden = true;
     $$('#topActions [data-act="alerts"]').forEach(x => x.remove()); // uyarılar Bugün'deki çipte
     const sb = $('#syncBtn'); if (sb && !sb.classList.contains('warn')) sb.remove(); // eşitleme yalnız dokunmak gerekince görünür
-    const ci = $('#cmdIn'); if (ci && !moneyOn() && document.activeElement !== ci && !(S.tab === 'agenda' && S.calSel && S.calSel !== today())) ci.placeholder = tr('Yaz: yarın 10 diş hekimi · her pazartesi spor · not: …');
+    const ci = $('#cmdIn'); if (ci && document.activeElement !== ci && !(S.tab === 'agenda' && S.calSel && S.calSel !== today())) ci.placeholder = tr('Yaz: yarın 10 diş hekimi · her pazartesi spor · not: …');
   };
 })();
 
@@ -94,10 +81,9 @@ function g9OtherBody() {
     '<div class="set-row"><div class="grow"><div>' + tr('Yeni kalem notu kâğıdı') + '</div></div><div class="seg" style="max-width:240px">' + PAPERS.map(p => '<button class="' + (st.paper === p ? 'on' : '') + '" data-act="set-paper" data-k="' + p + '">' + tr({ blank: 'Boş', lines: 'Çizgili', grid: 'Kareli' }[p]) + '</button>').join('') + '</div></div>' +
     '<div class="set-sub">' + tr('Etiketler') + '</div>' + row('manage-tags', 'tag', 'Görev etiketleri', String(tagsOf('task').length)).replace('data-act="manage-tags"', 'data-act="manage-tags" data-scope="task"') + row('manage-tags', 'tag', 'Not etiketleri', String(tagsOf('note').length)).replace('data-act="manage-tags"', 'data-act="manage-tags" data-scope="note"');
   const alerts = (typeof remindSettingsHtml === 'function' ? remindSettingsHtml() : '') + '<p class="muted sm" style="margin:10px 0 4px">' + tr('Sağ üstteki zilde ve Bugün ekranının üstündeki şeritte görünür. Bir uyarıyı gizlersen o gün bir daha gösterilmez.').replace('Sağ üstteki zilde ve ', '') + '</p>' +
-    sw('alert-toggle', 'Bugün ekranında uyarı şeridi', '', (st.alerts || {}).banner !== false, ' data-k="banner"') + Object.keys(ALERT_TYPES).filter(k => k !== 'money' || moneyOn()).map(k => sw('alert-toggle', ALERT_TYPES[k], '', (st.alerts || {})[k] !== false, ' data-k="' + k + '"')).join('');
+    sw('alert-toggle', 'Bugün ekranında uyarı şeridi', '', (st.alerts || {}).banner !== false, ' data-k="banner"') + Object.keys(ALERT_TYPES).filter(k => k !== 'money').map(k => sw('alert-toggle', ALERT_TYPES[k], '', (st.alerts || {})[k] !== false, ' data-k="' + k + '"')).join('');
   return acc('custom', Lx('Kendi bölümlerin', 'Your sections'), 'plus', custom) + acc('todaycards', tr('Bugün ekranı'), 'task', orderRows('today', st.today, CARD_LABELS)) + acc('alerts', tr('Uyarılar'), 'bell', alerts) +
     (typeof gmailSettingsBody === 'function' ? acc('gmail', 'Gmail', 'mail', gmailSettingsBody()) : '') + acc('modules', Lx('Bölümler ve etiketler', 'Sections & tags'), 'plan', modules) +
-    '<div class="set-sub">' + tr('Mali alan') + '</div>' + sw('g9-money', Lx('Cüzdan', 'Wallet'), moneyOn() ? Lx('Açık', 'On') : Lx('Kapalı · kayıtların silinmedi, açınca hepsi geri gelir', 'Off · your records are kept'), moneyOn()) +
     '<div class="set-sub">' + tr('Diğer') + '</div>' + row('badges', 'medal', 'Rozetler', '') + (typeof openWeekly === 'function' ? row('weekly', 'today', 'Haftalık özet', '') : '') + row('undo-open', 'undo', 'Son işlemler', '') + (typeof dnOpen === 'function' ? row('devnotes', 'idea', 'Güncelleme notları', dnOpen().length + ' ' + tr('bekleyen not')) : '') +
     row('g8-stats', 'chart', Lx('Oyun istatistikleri', 'Game statistics'), '') + row('tour-open', 'today', 'Tanıtım', '') + row('fresh-open', 'broom', 'Temiz sayfa', tr('Google bağlantıları dışında her şeyi sıfırla'));
 }
@@ -114,7 +100,6 @@ function g9OtherBody() {
   };
 })();
 Object.assign(ACTIONS, {
-  'g9-money': async () => { const st = settings(), on = !moneyOn(); st.tabs = (st.tabs || []).map(x => x.k === 'money' ? Object.assign({}, x, { on }) : x); if (!st.tabs.some(x => x.k === 'money')) st.tabs.push({ k: 'money', on }); await saveSettings(); toast(on ? Lx('Cüzdan açıldı', 'Wallet on') : Lx('Cüzdan kapandı; kayıtlar duruyor', 'Wallet off; records kept')); },
   'g9-morning': async () => { const st = settings(); st.morning = Object.assign(g9MCfg(), { on: !g9MCfg().on }); await saveSettings(); if (typeof Bridge !== 'undefined') Bridge.syncState(true).catch(() => {}); }
 });
 document.addEventListener('change', async e => { if (e.target.id !== 'g9MTime' || !e.target.value) return; const st = settings(); st.morning = Object.assign(g9MCfg(), { time: e.target.value }); await saveSettings(); if (typeof Bridge !== 'undefined') Bridge.syncState(true).catch(() => {}); });

@@ -44,30 +44,6 @@
       ]
     },
     {
-      "name": "Gelir / gider ekle",
-      "short_name": "Gelir/gider",
-      "url": "./?go=tx",
-      "icons": [
-        {
-          "src": "icons/sc-tx.png",
-          "sizes": "96x96",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Sayaç +1",
-      "short_name": "Sayaç +1",
-      "url": "./?go=ctr",
-      "icons": [
-        {
-          "src": "icons/sc-ctr.png",
-          "sizes": "96x96",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
       "name": "Odak başlat",
       "short_name": "Odak",
       "url": "./?go=focus",

@@ -87,7 +87,6 @@ function v2Hero() {
   if (planOn('tasks')) tiles.push(['tasks', 'task', tkDone + '<small>/' + tk.length + '</small>', tr('görev')]);
   if (hb.length) tiles.push(['habits', 'habit', hbDone + '<small>/' + hb.length + '</small>', tr('alışkanlık')]);
   if (planOn('calendar')) tiles.push(['calendar', 'event', String(ev), tr('etkinlik')]);
-  if (typeof moneyOn === 'function' && moneyOn() && typeof txIn === 'function') { const exp = sumDir(txIn(t0.slice(0, 7)), 'out'); tiles.push(['money', 'wallet', fmtNum(Math.round(exp)) + '<small> ₺</small>', tr('bu ay gider')]); }
   return '<div class="v2-hero"><div class="vh-top"><div class="vh-text"><div class="vh-greet">' + tr(greet) + (st.name ? ', <span class="u">' + esc(st.name) + '</span>' : '') + '</div><div class="vh-line">' + esc(line) + '</div>' + alertChip + '</div>' +
     '<div class="vh-ring">' + v2Ring(pct) + '<div class="vh-pct"><span>' + (total ? Math.round(pct * 100) + '<small>%</small>' : icon('check')) + '</span></div></div></div>' +
     next + (tiles.length ? '<div class="v2-tiles n' + tiles.length + '">' + tiles.map(x => '<button class="v2-tile" data-act="go" data-k="' + x[0] + '">' + icon(x[1], 'sm') + '<b>' + x[2] + '</b><span>' + x[3] + '</span></button>').join('') + '</div>' : '') + '</div>';
