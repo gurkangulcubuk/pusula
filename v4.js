@@ -324,12 +324,10 @@ const huPts = w => ({ 3: 1, 4: 2, 5: 4, 6: 6, 7: 9 })[Array.from(w).length] || 1
 async function huNew(lv) {
   const L = HU_LV[lv] || HU_LV.normal, w = $('#huWrap'); if (w) w.innerHTML = '<div class="empty">' + tr('Harfler karıştırılıyor…') + '</div>';
   let W, P; try { W = await bkWords(); P = await huPrefixes(); } catch (e) { if (w) w.innerHTML = '<div class="empty">' + tr('Sözlük yüklenemedi; internete bağlanıp tekrar dene.') + '</div>'; return; }
-  let best = null;
-  for (let k = 0; k < 14; k++) {
-    const g = Array.from({ length: L.n * L.n }, () => HU_FREQ[Math.floor(Math.random() * HU_FREQ.length)]);
-    const sol = huSolve(g, L.n, L.min, W, P); if (!best || sol.length > best.sol.length) best = { g, sol };
-    if (sol.length >= (L.n === 5 ? 60 : 30)) break;
-  }
+  /* 5.4: tek atış, gerçek oyundaki gibi: en çok kelimeli tahta seçilmiyor. Yalnız sesli harfi çok az çıkan tahta yeniden atılır (zarlardaki gibi) */
+  const VW = 'aeıioöuü'; let g;
+  for (let k = 0; k < 30; k++) { g = Array.from({ length: L.n * L.n }, () => HU_FREQ[Math.floor(Math.random() * HU_FREQ.length)]); const v = g.filter(c => VW.includes(c)).length / g.length; if (v >= 0.3 && v <= 0.55) break; }
+  const best = { g, sol: huSolve(g, L.n, L.min, W, P) };
   HU = { lv, n: L.n, min: L.min, grid: best.g, sol: best.sol, found: [], score: 0, end: Date.now() + L.time * 1000, path: [], done: false, msg: '' };
   huRender(); clearInterval(huIv); huIv = setInterval(huTick, 250);
 }

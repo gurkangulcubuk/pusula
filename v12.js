@@ -66,7 +66,7 @@ function viewPencere() {
 function penEdit() {
   const o = penOrder(), c = penCfg();
   const rows = o.map((k, i) => '<div class="set-row"><div class="grow">' + Lx(PEN_SEC[k][0], PEN_SEC[k][1]) + '</div><div class="order-btns"><button class="icon-btn" data-act="pen-mv" data-i="' + i + '" data-dir="-1"' + (i ? '' : ' disabled') + ' aria-label="Yukarı">' + icon('up', 'sm') + '</button><button class="icon-btn" data-act="pen-mv" data-i="' + i + '" data-dir="1"' + (i < o.length - 1 ? '' : ' disabled') + ' aria-label="Aşağı">' + icon('down', 'sm') + '</button></div><button class="switch ' + (penOn(k) ? 'on' : '') + '" data-act="pen-tg" data-k="' + k + '" aria-label="Aç/kapat"></button></div>').join('');
-  openSheet(sheetHead(Lx('Pencere bölümleri', 'Window sections')) + '<div class="sheet-body">' + rows +
+  openSheet(sheetHead(Lx('Ufuk bölümleri', 'Horizon sections')) + '<div class="sheet-body">' + rows +
     '<div class="set-sub">Aposto</div><div class="set-row"><div class="grow"><div>' + Lx('Gönderen', 'Sender') + '</div><div class="sub">' + Lx('Gmail’de bu adresten gelen bültenler gösterilir', 'Newsletters from this address in Gmail') + '</div></div><input class="input slim" id="penApo" style="max-width:150px" value="' + esc(c.apo) + '" autocomplete="off" autocapitalize="off" enterkeyhint="done"></div>' +
     '<div class="set-row"><div class="grow"><div>' + Lx('Yeni bülten bildirimi', 'New issue notification') + '</div><div class="sub">' + apoNotifyHow() + '</div></div><button class="switch ' + (c.apoNotify ? 'on' : '') + '" data-act="pen-apo-ntf" aria-label="Aç/kapat"></button></div>' +
     '</div>', { onClose: () => setTimeout(render, 0) });
@@ -307,16 +307,16 @@ const PEN_VIEW = { apo: apoView, act: actView, soz: sozView, potd: potdView, otd
     const drop = mark => { const i = h.indexOf(mark); if (i < 0) return; const s = h.lastIndexOf('<div class="set-row', i), e = h.indexOf('</button></div>', i); if (s >= 0 && e > i) h = h.slice(0, s) + h.slice(e + 15); };
     const had = h.includes('data-k="proverb"');
     drop('data-k="proverb"'); drop('data-act="v10-otd"'); drop('data-act="g11-sw" data-k="potd"');
-    if (had) { const i = h.indexOf('<div class="set-sub">' + Lx('Bugün ekranında', 'On Today') + '</div>'); const row = '<div class="set-row click" data-act="pen-edit">' + icon('window') + '<div class="grow"><div>' + Lx('Pencere bölümleri', 'Window sections') + '</div><div class="sub">' + Lx('Aposto, günün sözü, fotoğraf, tarihte bugün ve diğerleri', 'Aposto, quote, photo, on this day and more') + '</div></div></div>'; h = i >= 0 ? h.slice(0, i) + row + h.slice(i) : h.slice(0, -6) + row + '</div>'; }
+    if (had) { const i = h.indexOf('<div class="set-sub">' + Lx('Bugün ekranında', 'On Today') + '</div>'); const row = '<div class="set-row click" data-act="pen-edit">' + icon('window') + '<div class="grow"><div>' + Lx('Ufuk bölümleri', 'Horizon sections') + '</div><div class="sub">' + Lx('Aposto, günün sözü, fotoğraf, tarihte bugün ve diğerleri', 'Aposto, quote, photo, on this day and more') + '</div></div></div>'; h = i >= 0 ? h.slice(0, i) + row + h.slice(i) : h.slice(0, -6) + row + '</div>'; }
     return h;
   };
 })();
 
 /* ===================== köprü: Aposto bildirimi uygulama kapalıyken de ===================== */
-setTimeout(() => {
+document.addEventListener('DOMContentLoaded', () => { // 5.4: setTimeout(0) bridge.js'ten önce çalışabiliyordu
   if (typeof Bridge === 'undefined') return;
   const pf = Bridge.prefs.bind(Bridge);
   Bridge.prefs = function () { const p = pf(), c = penCfg(); p.watch = c.apoNotify && penOn('apo') && typeof Mail !== 'undefined' && Mail.on() ? [c.apo] : []; return p; };
   const po = Bridge.post.bind(Bridge);
   Bridge.post = async function (path, body) { const j = await po(path, body); if (path === '/state') lsSet('pusula.bwatch', j && j.ver >= 2 ? '1' : ''); return j; };
-}, 0);
+});

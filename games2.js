@@ -27,27 +27,43 @@ const BK_SETS = 4; // günde 4 tur: her tur bir kelime + bir işlem
 /* 1.25 seviyeler: harf sayısı, joker, süre, hedef aralığı */
 const BK_LV = { easy: { n: 9, joker: true, time: 90, tmin: 101, tmax: 400, steps: 3 }, normal: { n: 8, joker: true, time: 60, tmin: 101, tmax: 999, steps: 3 }, hard: { n: 8, joker: false, time: 45, tmin: 400, tmax: 999, steps: 4 } };
 const bkP = () => BK_LV[BK && BK.lv] || BK_LV.normal;
+/* 5.4: gerçek yarışmadaki gibi: harfler torbadan rastgele (Türkçe harf sıklığına göre, 3-4 sesli), içinden n harfli kelime çıkması garanti değil */
+const BK_VOW = { a: 12, e: 9, i: 8.6, 'ı': 5.1, u: 3.2, o: 2.5, 'ü': 1.9, 'ö': 0.8 };
+const BK_CON = { n: 7.5, r: 6.9, l: 5.9, k: 4.7, d: 4.6, m: 3.8, y: 3.3, t: 3, s: 3, b: 2.8, 'ş': 1.8, z: 1.5, g: 1.3, 'ç': 1.2, h: 1.2, 'ğ': 1.1, v: 1, c: 1, p: 0.8, f: 0.5, j: 0.1 };
+function bkDraw(r, W, used) { const ks = Object.keys(W); for (let t = 0; t < 50; t++) { let x = r() * ks.reduce((a, k) => a + W[k], 0), k = ks[0]; for (const c of ks) { x -= W[c]; if (x <= 0) { k = c; break; } } const lim = /[ğj]/.test(k) ? 1 : 2; if ((used[k] || 0) < lim) { used[k] = (used[k] || 0) + 1; return k; } } return 'a'; }
 function bkKelime(r, n) {
-  const w = pick(r, BKW.byLen[n || 8] || BKW.byLen[8]); const letters = shuffleR(r, Array.from(w));
-  return { letters, seed: w };
+  n = n || 8; const v = n <= 7 ? 3 : n === 8 ? (r() < 0.5 ? 3 : 4) : (r() < 0.6 ? 4 : r() < 0.5 ? 3 : 5), used = {}, out = [];
+  for (let i = 0; i < n; i++) out.push(bkDraw(r, i < v ? BK_VOW : BK_CON, used));
+  return { letters: shuffleR(r, out), seed: '' };
 }
+/* 5.4: 5 tek basamaklı sayı + 25/50/75/100'den biri; hedef 3 basamaklı rastgele. Tam sonuca ulaşmak her zaman mümkün değil; en iyi sonuç sonradan hesaplanır */
 function bkIslem(r, P) {
   P = P || BK_LV.normal;
-  for (let attempt = 0; attempt < 400; attempt++) {
-    const nums = [1, 2, 3, 4, 5].map(() => 1 + Math.floor(r() * 9)).concat([pick(r, [10, 25, 50, 75, 100])]);
-    let pool = shuffleR(r, nums).map(v => ({ v, e: String(v) })); const steps = []; let cand = null;
-    while (pool.length > 1 && steps.length < 5) {
-      const i = Math.floor(r() * pool.length); let j = Math.floor(r() * (pool.length - 1)); if (j >= i) j++;
-      let a = pool[i], b = pool[j]; if (b.v > a.v) [a, b] = [b, a];
-      const ops = ['+']; if (a.v > b.v) ops.push('−'); if (a.v > 1 && b.v > 1 && a.v * b.v <= 5000) ops.push('×', '×'); if (b.v > 1 && a.v % b.v === 0) ops.push('÷');
-      const op = pick(r, ops); const v = op === '+' ? a.v + b.v : op === '−' ? a.v - b.v : op === '×' ? a.v * b.v : a.v / b.v;
-      steps.push(a.v + ' ' + op + ' ' + b.v + ' = ' + v);
-      pool = pool.filter(x => x !== a && x !== b).concat([{ v, e: '' }]);
-      if (v >= P.tmin && v <= P.tmax && steps.length >= P.steps) cand = { target: v, steps: steps.slice() };
+  const nums = [1, 2, 3, 4, 5].map(() => 1 + Math.floor(r() * 9)).concat([pick(r, [25, 50, 75, 100])]);
+  return { nums: shuffleR(r, nums), target: P.tmin + Math.floor(r() * (P.tmax - P.tmin + 1)), sol: null };
+}
+/* tüm işlem ağacını tarar; tam sonuç varsa hemen durur, yoksa en yakını bulur. Yalnız sonuca giden adımlar döner */
+function bkSolve(nums, target) {
+  let best = { d: Infinity, v: null, st: [] }; const st = [];
+  for (const v of nums) { const d = Math.abs(v - target); if (d < best.d) best = { d, v, st: [] }; }
+  const rec = vals => {
+    for (let i = 0; i < vals.length; i++) for (let j = i + 1; j < vals.length; j++) {
+      let a = vals[i], b = vals[j]; if (b > a) [a, b] = [b, a];
+      const rest = vals.filter((_, k) => k !== i && k !== j), res = [[a + b, '+']];
+      if (a > b) res.push([a - b, '−']); if (b > 1) res.push([a * b, '×']); if (b > 1 && a % b === 0) res.push([a / b, '÷']);
+      for (const [x, op] of res) {
+        st.push({ a, b, op, r: x }); const d = Math.abs(x - target);
+        if (d < best.d) { best = { d, v: x, st: st.slice() }; if (!d) return true; }
+        if (rest.length && rec(rest.concat(x))) return true;
+        st.pop();
+      }
     }
-    if (cand) return { nums, target: cand.target, sol: cand.steps };
-  }
-  return { nums: [1, 2, 3, 4, 5, 25], target: 150, sol: ['25 × 5 = 125', '125 + 4 = 129', '129 + 3 = 132', '132 + 2 = 134'] };
+    return false;
+  };
+  if (best.d) rec(nums.slice());
+  const need = [best.v], keep = []; // sonuca katkısı olmayan adımları at
+  for (let i = best.st.length - 1; i >= 0; i--) { const s = best.st[i], k = need.indexOf(s.r); if (k >= 0) { need.splice(k, 1); keep.unshift(s); need.push(s.a, s.b); } }
+  return { d: best.d, v: best.v, steps: keep.map(s => s.a + ' ' + s.op + ' ' + s.b + ' = ' + s.r) };
 }
 function bkRound(seedStr, P) { const r = rngOf(seedOf(seedStr)); return { k: bkKelime(r, P.n), i: bkIslem(r, P) }; }
 function bkLongest(letters, jok) { // harfler (+ joker) ile yazılabilecek en uzun kelimeler
@@ -124,7 +140,13 @@ function bkIslemHtml() {
     (best ? '<p class="muted sm bk-near">' + Lx('En yakın: ', 'Closest: ') + '<b>' + best.v + '</b> (' + (best.d ? Lx(best.d + ' uzak', best.d + ' off') : tr('tam isabet')) + ')</p>' : '');
   if (!BK.res) return h + '<div class="tool-actions"><button class="btn" data-act="bk-undo" ' + (BK.steps.length ? '' : 'disabled') + '>' + tr('Geri al') + '</button><button class="btn primary" data-act="bk-submit">' + tr('Bitir') + '</button></div>';
   const r = BK.res;
-  return h + '<div class="card bk-res"><div class="bk-score">' + (r.score ? '+' + r.score : '0') + '</div><p>' + esc(r.msg) + '</p><p class="muted sm">' + tr('Bir çözüm:') + '</p><div class="bk-steps sol">' + R.sol.map(s => '<div>' + s + '</div>').join('') + '</div></div>' + bkNextBtn();
+  return h + '<div class="card bk-res"><div class="bk-score">' + (r.score ? '+' + r.score : '0') + '</div><p>' + esc(r.msg) + '</p>' + bkSolHtml() + '</div>' + bkNextBtn();
+}
+function bkSolved() { const R = BK.R.i; if (!R.best) { const b = bkSolve(R.nums, R.target); R.best = b; R.sol = b.steps; } return R.best; }
+function bkSolHtml() {
+  const b = bkSolved(), mine = bkBest(), st = '<div class="bk-steps sol">' + b.steps.map(s => '<div>' + s + '</div>').join('') + '</div>';
+  if (!b.d) return '<p class="muted sm">' + Lx('Tam sonuç mümkündü. Bir çözüm:', 'An exact answer was possible:') + '</p>' + st;
+  return '<p class="muted sm">' + Lx('Bu sayılarla tam sonuç yok. Ulaşılabilecek en yakın: <b>' + b.v + '</b> (' + b.d + ' uzak)', 'No exact answer with these numbers. Best possible: <b>' + b.v + '</b> (' + b.d + ' off)') + (mine && mine.d === b.d ? Lx(' · sen de en iyisini buldun 👏', ' · you found the best 👏') : '') + '</p>' + st;
 }
 function bkNextBtn() {
   if (BK.mode !== 'day') return '<div class="tool-actions"><button class="btn" data-act="bk-home">' + tr('Turlar') + '</button><button class="btn primary" data-act="bk-free" data-p="' + BK.part + '">' + tr('Yeni bulmaca') + '</button></div>';
@@ -209,14 +231,18 @@ function nnSolvable(rows, cols, n) {
   return g.every(row => row.every(v => v !== -1));
 }
 const NN_LV = { easy: { n: 5, d: [0.52, 0.64] }, mid: { n: 10, d: [0.52, 0.64] }, hard: { n: 15, d: [0.5, 0.6] }, expert: { n: 20, d: [0.5, 0.58], noHelp: true } };
+/* 5.4: rastgele kumlanma yerine resme benzeyen bulmacalar: kümelenmiş, çoğu zaman simetrik şekiller; yine tek çözümlü */
 function nnGen(n, dd) {
   const r = rngOf(Date.now() ^ (Math.random() * 1e9)); dd = dd || [0.52, 0.64];
-  for (let a = 0; a < 300; a++) {
-    const dens = dd[0] + r() * (dd[1] - dd[0]); const sol = Array.from({ length: n }, () => Array.from({ length: n }, () => r() < dens ? 1 : 0));
-    const rows = sol.map(nnClues), cols = sol[0].map((_, c) => nnClues(sol.map(row => row[c])));
-    if (sol.some(row => !row.includes(1))) continue;
-    if (nnSolvable(rows, cols, n)) return { n, sol: sol.map(x => x.join('')).join('/'), rows, cols };
+  const ok = sol => { if (sol.some(row => !row.includes(1)) || sol[0].some((_, c) => !sol.some(row => row[c]))) return null; const rows = sol.map(nnClues), cols = sol[0].map((_, c) => nnClues(sol.map(row => row[c]))); return nnSolvable(rows, cols, n) ? { n, sol: sol.map(x => x.join('')).join('/'), rows, cols } : null; };
+  for (let a = 0; a < 400; a++) {
+    const p = dd[0] + r() * (dd[1] - dd[0]); let g = Array.from({ length: n }, () => Array.from({ length: n }, () => r() < p ? 1 : 0));
+    for (let k = 0, it = n <= 5 ? 0 : n <= 10 ? 1 : 2; k < it; k++) g = g.map((row, y) => row.map((v, x) => { let s = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = y + dy, xx = x + dx; s += yy < 0 || yy >= n || xx < 0 || xx >= n ? (r() < p ? 1 : 0) : g[yy][xx]; } return s >= 5 ? 1 : s <= 3 ? 0 : v; }));
+    if (r() < 0.6) for (let y = 0; y < n; y++) for (let x = 0; x < n / 2; x++) g[y][n - 1 - x] = g[y][x];
+    const fill = g.flat().reduce((x, y) => x + y, 0) / (n * n); if (fill < dd[0] - 0.12 || fill > dd[1] + 0.08) continue;
+    const res = ok(g); if (res) return res;
   }
+  for (let a = 0; a < 300; a++) { const dens = dd[0] + r() * (dd[1] - dd[0]); const res = ok(Array.from({ length: n }, () => Array.from({ length: n }, () => r() < dens ? 1 : 0))); if (res) return res; }
   return null;
 }
 let NN = null, nnIv = null;

@@ -28,7 +28,7 @@ const moneyIds = () => new Set(S.items && [...S.items.values()].filter(i => i.ty
   const po = payOn; window.payOn = (r, d) => moneyOn() && po(r, d);
   const ac = agCfg; window.agCfg = function () { const c = ac(); if (!moneyOn()) c.types = Object.assign({}, c.types, { pay: false }); return c; };
   const rd = remDue; window.remDue = function () { const out = rd(); if (moneyOn()) return out; const ids = moneyIds(); return out.filter(x => !ids.has(String(x.key || '').split('|')[0])); };
-  setTimeout(() => { if (typeof Bridge !== 'undefined') { const up = Bridge.upcoming; Bridge.upcoming = function () { let out = up.call(this); if (!moneyOn()) { const ids = moneyIds(); out = out.filter(x => !ids.has(String(x.tag || '').split('|')[0])); } return out.concat(g9Morning()).sort((a, b) => a.at - b.at); }; } }, 0); // bridge.js bu dosyadan sonra yükleniyor
+  document.addEventListener('DOMContentLoaded', () => { if (typeof Bridge !== 'undefined') { const up = Bridge.upcoming; Bridge.upcoming = function () { let out = up.call(this); if (!moneyOn()) { const ids = moneyIds(); out = out.filter(x => !ids.has(String(x.tag || '').split('|')[0])); } return out.concat(g9Morning()).sort((a, b) => a.at - b.at); }; } }); // 5.4: bridge.js sonra yükleniyor; setTimeout(0) bridge.js'ten önce çalışabiliyordu, sayfa yüklenince sar
   const na = navAvail; window.navAvail = k => k !== 'plan' && (k !== 'money' || moneyOn()) && na(k);
   const cp = cmdParse;
   window.cmdParse = function (raw) {
