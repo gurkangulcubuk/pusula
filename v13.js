@@ -197,7 +197,7 @@ const CHAL = [
   ['bkbi', 'Bir Kelime Bir İşlem’de günün 4 turunu bitir', 'Finish all 4 BKBİ rounds today', r => r.won],
   ['worden', 'Wordle’ı çöz', 'Solve Wordle', r => r.won]
 ];
-const chalToday = () => { const d = today(), p = parseYmd(d), n = Math.round((p - new Date(p.getFullYear(), 0, 0)) / 86400000); return CHAL[(n * 5 + p.getFullYear()) % CHAL.length]; };
+const chalToday = () => { const d = today(), p = parseYmd(d), n = Math.round((p - new Date(p.getFullYear(), 0, 0)) / 86400000); return CHAL[(n * 5 + p.getFullYear() + (typeof chalShift === 'function' ? chalShift() : 0)) % CHAL.length]; }; // 5.8: sıfırlama ve “Başka görev” günün görevini değiştirir
 const gDays = () => tdGet(G_NS + 'days', {}) || {};
 function gStreak() { const D = gDays(); let n = 0, d = today(); if (!D[d]) d = addDays(d, -1); while (D[d]) { n++; d = addDays(d, -1); } return n; }
 (function () {
