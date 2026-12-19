@@ -1,0 +1,74 @@
+/* PUSULA 5.6 */
+
+/* ----- oyunlar: tek satır seviye seçici ----- */
+.g15-lv{margin:0 0 8px}
+.g15-lvb{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:6px 12px;border-radius:12px;background:var(--surface2);color:var(--text);text-align:left;font-size:calc(13px*var(--fs))}
+.g15-lvb b{font-weight:600;white-space:nowrap}
+.g15-lvb span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.g15-lvb .ic{flex:0 0 auto;transition:transform .2s}
+.g15-lv.open .g15-lvb .ic{transform:rotate(180deg)}
+.g15-lv.open .g15-lvb span{visibility:hidden}
+.g15-lv:not(.open) .g8-lv{display:none}
+.g15-lv.open .g8-lv{margin:8px 0 0}
+
+/* ----- tahtalar ve sıkı yerleşim ----- */
+#toolBody .wgrid{margin-bottom:8px}
+#cdWrap .g-score{flex-direction:row;align-items:baseline;justify-content:center;gap:4px}
+#cdWrap .g-score>*{margin:0}
+.cd-board .cd-peg{width:var(--pg,30px);height:var(--pg,30px)}
+.cd-board .cd-row{gap:8px;padding:3px 8px}
+.cd-board{gap:2px}
+.cd-secret{margin:6px 0 8px;padding:8px}
+.cd-pal{margin:10px 0 4px;gap:6px;flex-wrap:nowrap}
+.cd-pal .cd-pc{flex:0 1 40px;width:auto;min-width:0;height:auto;aspect-ratio:1}
+@media(max-width:380px){.cd-board .cd-peg{width:var(--pg,26px);height:var(--pg,26px)}.cd-pal .cd-pc{flex-basis:38px}}
+#sdWrap .tool-actions{flex-wrap:nowrap;gap:6px}
+#sdWrap .tool-actions .btn{min-width:0;padding-inline:10px;white-space:nowrap}
+#toolBody .ms,#toolBody .sd8,#toolBody .sd,#toolBody .nn-grid,#toolBody .hu-grid{transition:max-width .15s}
+
+/* ----- oyun salonu: son 7 gün ----- */
+.g15-gw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 18px;font-size:calc(12px*var(--fs));color:var(--muted)}
+.g15-gw .g13-bars{height:30px}
+
+/* ----- Bugün ----- */
+.g15-top{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 10px;border-radius:14px;background:var(--sec-soft,var(--accent-soft))}
+.g15-top>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.g15-top small{font-size:calc(11px*var(--fs));color:var(--muted)}
+.g15-top b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g15-top.done b{text-decoration:line-through;color:var(--muted)}
+.g15-share{margin-left:auto}
+.t4-head .g15-share{width:30px;height:30px}
+
+/* ----- Ajanda ----- */
+.g15-post{display:inline-block;padding:0 5px;border-radius:6px;background:var(--warn-soft,rgba(230,150,40,.16));color:var(--warn,#c47a12);font-weight:600;font-size:.92em}
+.g15-agq{margin-bottom:10px}
+
+/* ----- Bilgi ----- */
+#notesList mark,.note-card mark{background:var(--sec-soft,var(--accent-soft));color:inherit;border-radius:3px;padding:0 1px}
+
+/* ----- Posta ----- */
+.g15-allread{margin-left:6px}
+
+/* ----- Ufuk ----- */
+.ck15{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.ck15:nth-child(2){border-top:0}
+.ck15 b{flex:1;font-weight:500}
+.ck15 small{color:var(--faint);font-size:calc(12px*var(--fs))}
+.ck15 i{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;font-size:calc(17px*var(--fs));min-width:50px;text-align:right}
+.sz15{display:flex;align-items:center;gap:8px;margin-top:10px}
+.sz15 .btn{min-width:42px;padding-inline:10px}
+.sz15 .link{margin-left:auto}
+.sz15-q{padding:12px 0;border-top:1px solid var(--line)}
+.sz15-q:first-child{border-top:0}
+.sz15-q q{display:block;line-height:1.45}
+.sz15-q span{display:block;margin-top:4px;color:var(--muted);font-size:calc(13px*var(--fs))}
+
+/* ----- Menü ----- */
+.mn15-fav{margin:0 0 12px}
+.mn15-fav>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mn15-tip{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.mn15-tip>div{flex:1}
+.mn15-tip p{margin:4px 0 0;color:var(--muted);line-height:1.4;font-size:calc(13px*var(--fs))}
+
+/* ----- Ayarlar ----- */
+.hs15{flex:0 0 40px;font-weight:700;color:var(--sec,var(--accent));font-variant-numeric:tabular-nums}
