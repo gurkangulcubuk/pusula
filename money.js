@@ -83,7 +83,7 @@ function acctBal(a) {
 }
 const defAcct = () => { const st = settings(); const a = st.moneyDefAcct && S.items.get(st.moneyDefAcct); return a && !a.deleted ? a.id : (accts().find(x => x.kind !== 'card') || accts()[0] || {}).id || ''; }; // varsayılan yoksa kredi kartı olmayan ilk hesap
 
-const moneyOn = () => { const x = (settings().tabs || []).find(y => y.k === 'money'); return !x || x.on !== false; };
+const moneyOn = () => { if (window.MONEY_OFF) return false; const x = (settings().tabs || []).find(y => y.k === 'money'); return !x || x.on !== false; }; // 5.5: MONEY_OFF = Cüzdan uygulamadan kaldırıldı (yeniden kurulana kadar)
 /* ----- işe bağlı tutar (görev ve tekrarlı iş) ----- */
 function moneyEditor(m, item) {
   m = m || {}; const dir = m.dir || '';

@@ -1,0 +1,30 @@
+/* 5.5 — oyun salonu */
+.gh14{margin:4px 0 12px;padding:16px;border-radius:var(--r2,18px);background:linear-gradient(135deg,color-mix(in srgb,#A78BFA 22%,var(--surface)),color-mix(in srgb,#34D399 14%,var(--surface)) 55%,var(--surface));border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.gh14-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.gh14-t{display:block;font-size:calc(22px*var(--fs));font-weight:700;letter-spacing:-.01em}
+.gh14-s{display:block;margin-top:2px;font-size:calc(13px*var(--fs));color:var(--muted)}
+.gh14-fire{flex:0 0 auto;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,#FB923C 22%,transparent);font-weight:700;font-size:calc(14px*var(--fs))}
+.gh14-b{display:flex;gap:8px;margin-top:14px}
+.gh14-b .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.gh14-h{margin:16px 2px 8px;font-weight:700;font-size:calc(15px*var(--fs))}
+.tool-tile[data-act=game-open]{background:linear-gradient(165deg,color-mix(in srgb,var(--tc) 13%,var(--surface)),var(--surface) 62%);border-color:color-mix(in srgb,var(--tc) 28%,var(--line))}
+.tool-tile[data-act=game-open] .tt-name{font-weight:700}
+/* oyun ekranları: her oyun kendi renginde */
+#sheetRoot .sheet:has(#msWrap){--g:#F87171}
+#sheetRoot .sheet:has(#sdWrap){--g:#60A5FA}
+#sheetRoot .sheet:has(#wdWrap){--g:#34D399}
+#sheetRoot .sheet:has(#bkWrap){--g:#FBBF24}
+#sheetRoot .sheet:has(#nnWrap){--g:#A78BFA}
+#sheetRoot .sheet:has(#huWrap){--g:#FB923C}
+#sheetRoot .sheet:has(#cdWrap){--g:#F472B6}
+[data-theme=light] #sheetRoot .sheet:has(#msWrap){--g:#DC2626}
+[data-theme=light] #sheetRoot .sheet:has(#sdWrap){--g:#2563EB}
+[data-theme=light] #sheetRoot .sheet:has(#wdWrap){--g:#059669}
+[data-theme=light] #sheetRoot .sheet:has(#bkWrap){--g:#B45309}
+[data-theme=light] #sheetRoot .sheet:has(#nnWrap){--g:#7C3AED}
+[data-theme=light] #sheetRoot .sheet:has(#huWrap){--g:#C2410C}
+[data-theme=light] #sheetRoot .sheet:has(#cdWrap){--g:#DB2777}
+#sheetRoot .sheet:is(:has(#msWrap),:has(#sdWrap),:has(#wdWrap),:has(#bkWrap),:has(#nnWrap),:has(#huWrap),:has(#cdWrap)){--accent:var(--g);--sec:var(--g);--accent-ink:#141418;--sec-ink:#141418;--accent-soft:color-mix(in srgb,var(--g) 18%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--g) 9%,var(--bg)),var(--bg) 220px)}
+[data-theme=light] #sheetRoot .sheet:is(:has(#msWrap),:has(#sdWrap),:has(#wdWrap),:has(#bkWrap),:has(#nnWrap),:has(#huWrap),:has(#cdWrap)){--accent-ink:#fff;--sec-ink:#fff}
+#sheetRoot .sheet:has(#toolBody>[id$=Wrap]) .ed-top .tool-title{color:var(--g,inherit);font-weight:700}
+#sheetRoot .sheet:has(#toolBody>[id$=Wrap]) .ed-top{box-shadow:inset 0 -3px 0 var(--g,transparent)}
