@@ -387,7 +387,7 @@ ACTIONS['ln19-exp'] = () => {
 
 /* ===================== Bilgi: sürüm geçmişi, silinenler, liste ilerlemesi, yazdır, zaman damgası ===================== */
 let NV19 = null;
-const nv19Txt = n => JSON.stringify([n.title || '', n.body || '', (n.items || []).map(i => (i.d ? '1' : '0') + i.t)]);
+const nv19Txt = n => JSON.stringify([n.title || '', n.body || '', (n.items || []).map(i => (i.done ? '1' : '0') + i.t)]);
 (function () {
   const on = openNote;
   window.openNote = function (n) {
@@ -405,7 +405,7 @@ const nv19Txt = n => JSON.stringify([n.title || '', n.body || '', (n.items || []
 function nv19Open() {
   const E = S.noteEd, it = E && S.items.get(E.d.id), H = (it && it.hist) || [];
   openSheet(sheetHead(Lx('Önceki sürümler', 'Previous versions')) + '<div class="sheet-body"><p class="muted sm" style="margin-top:0">' + Lx('Her düzenlemeden önceki hâl saklanır (son 5). Geri dönersen şu anki hâli de geçmişe eklenir.', 'The last 5 versions are kept.') + '</p>' +
-    (H.length ? H.map((x, i) => '<div class="card nv19"><div class="nv19-h"><b>' + new Date(x.at).toLocaleString(TR, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</b><button class="btn sm-btn" data-act="nv19-go" data-i="' + i + '">' + Lx('Bu sürüme dön', 'Restore') + '</button></div>' + (x.title ? '<div class="u"><b>' + esc(x.title) + '</b></div>' : '') + '<div class="nv19-b u">' + esc((x.body || (x.items || []).map(y => (y.d ? '☑ ' : '☐ ') + y.t).join('\n')).slice(0, 600)).replace(/\n/g, '<br>') + '</div></div>').join('') : '<div class="empty">' + Lx('Bu notun henüz önceki sürümü yok. Notu değiştirdikçe burada birikir.', 'No versions yet.') + '</div>') + '</div>');
+    (H.length ? H.map((x, i) => '<div class="card nv19"><div class="nv19-h"><b>' + new Date(x.at).toLocaleString(TR, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</b><button class="btn sm-btn" data-act="nv19-go" data-i="' + i + '">' + Lx('Bu sürüme dön', 'Restore') + '</button></div>' + (x.title ? '<div class="u"><b>' + esc(x.title) + '</b></div>' : '') + '<div class="nv19-b u">' + esc((x.body || (x.items || []).map(y => (y.done ? '☑ ' : '☐ ') + y.t).join('\n')).slice(0, 600)).replace(/\n/g, '<br>') + '</div></div>').join('') : '<div class="empty">' + Lx('Bu notun henüz önceki sürümü yok. Notu değiştirdikçe burada birikir.', 'No versions yet.') + '</div>') + '</div>');
 }
 ACTIONS['nv19-go'] = async el => {
   const E = S.noteEd, id = E ? E.d.id : null, it = id && S.items.get(id); if (!it) return closeSheet(); const x = (it.hist || [])[+el.dataset.i]; if (!x) return;
@@ -414,7 +414,7 @@ ACTIONS['nv19-go'] = async el => {
   NV19 = null; await save(it, { silent: true }); closeSheet(); setTimeout(() => openNote(S.items.get(id)), 80); toast(Lx('Sürüme dönüldü', 'Version restored'));
 };
 ACTIONS['nv19'] = () => { if (typeof noteSave === 'function' && S.noteEd) { try { noteSave(); } catch (e) { /* yok */ } } setTimeout(nv19Open, 60); };
-ACTIONS['pr19-note'] = () => { const E = S.noteEd; if (!E) return; const d = E.d; pr19(d.title || Lx('Not', 'Note'), '<h1>' + esc(d.title || '') + '</h1>' + (d.kind === 'list' ? '<ul>' + (d.items || []).map(i => '<li class="' + (i.d ? 'd' : '') + '">' + esc(i.t) + '</li>').join('') + '</ul>' : '<pre>' + esc(d.body || '') + '</pre>') + '<p class="m">PUSULA · ' + new Date().toLocaleDateString(TR) + '</p>'); };
+ACTIONS['pr19-note'] = () => { const E = S.noteEd; if (!E) return; const d = E.d; pr19(d.title || Lx('Not', 'Note'), '<h1>' + esc(d.title || '') + '</h1>' + (d.kind === 'list' ? '<ul>' + (d.items || []).map(i => '<li class="' + (i.done ? 'd' : '') + '">' + esc(i.t) + '</li>').join('') + '</ul>' : '<pre>' + esc(d.body || '') + '</pre>') + '<p class="m">PUSULA · ' + new Date().toLocaleDateString(TR) + '</p>'); };
 ACTIONS['ts19'] = () => { const b = $('#noteBody'); if (!b) return; const s = new Date().toLocaleString(TR, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), p = b.selectionStart != null ? b.selectionStart : b.value.length, pre = b.value.slice(0, p), ins = (pre && !pre.endsWith('\n') ? '\n' : '') + '— ' + s + '\n'; b.value = pre + ins + b.value.slice(p); b.selectionStart = b.selectionEnd = p + ins.length; b.dispatchEvent(new Event('input', { bubbles: true })); b.focus(); };
 const tr19 = () => [...S.items.values()].filter(i => i.type === 'note' && i.deleted && (i.title || i.body || (i.items || []).length || i.kind === 'ink') && (i.updated || 0) > Date.now() - 30 * 86400000).sort((a, b) => (b.updated || 0) - (a.updated || 0));
 function tr19Open() {
@@ -431,7 +431,7 @@ Object.assign(ACTIONS, {
   const vn = viewNotes;
   window.viewNotes = function () {
     let h = vn.apply(this, arguments);
-    list('note').forEach(n => { if (n.kind !== 'list' || !(n.items || []).length) return; const d = n.items.filter(i => i.d).length, t = n.items.length; const re = new RegExp('(<[^>]+data-id="' + n.id + '"[^>]*>)'); if (re.test(h)) h = h.replace(re, '$1<span class="lp19" style="--p:' + Math.round(d / t * 100) + '%" title="' + d + '/' + t + '"><i></i><b>' + d + '/' + t + '</b></span>'); });
+    // liste ilerlemesi 5.4'te (v13) vardı; burada ikinci kez eklenmez
     const n = tr19().length; if (n) h += '<div class="ed18-h c"><button class="link sm" data-act="tr19">🗑 ' + Lx('Silinen notlar · ' + n, 'Deleted notes · ' + n) + '</button></div>';
     return h;
   };
