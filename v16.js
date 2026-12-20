@@ -359,7 +359,7 @@ function qc16Calc(q) {
   q = String(q || '').trim(); if (!q) return null;
   const u = typeof unitConv === 'function' ? unitConv(q) : null; if (u) return u[1];
   const d = typeof dateCalc === 'function' ? dateCalc(q) : null; if (d) return d[1];
-  const v = calcEval(q); if (v != null) return (Math.round(v * 1e6) / 1e6).toLocaleString(TR, { maximumFractionDigits: 6 });
+  const v = calcEvalQ(q); if (v != null) return (Math.round(v * 1e6) / 1e6).toLocaleString(TR, { maximumFractionDigits: 6 });
   return '';
 }
 (function () {

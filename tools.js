@@ -188,14 +188,14 @@ Object.assign(ACTIONS, {
     const k = el.dataset.k; let x = CALC.expr;
     if (k === 'C') x = '';
     else if (k === '⌫') x = x.slice(0, -1);
-    else if (k === '=') { const v = calcEval(x); if (x && isFinite(v)) { const r = calcFmt(v); CALC.hist.push({ e: x, r, t: Date.now() }); CALC.hist = CALC.hist.slice(-30); tdSet('calc', CALC.hist); x = r; } }
+    else if (k === '=') { const v = calcEval(x); if (x && isFinite(v)) { const r = calcFmt(v); CALC.hist.push({ e: x, r, t: Date.now() }); CALC.hist = CALC.hist.slice(-30); tdSet('calc', CALC.hist); x = r.replace(/^-/, '−'); } }
     else if (k === '±') { const m = x.match(/(−?)([0-9,]+)$/); if (m) x = x.slice(0, x.length - m[0].length) + (m[1] ? '' : '−') + m[2]; else x += '−'; }
     else if ('+−×÷'.includes(k)) { if (!x && k !== '−') return; if (/[+−×÷]$/.test(x)) x = x.slice(0, -1); x += k; }
     else if (k === ',') { const last = x.split(/[+−×÷]/).pop(); if (!last.includes(',')) x += (last === '' ? '0,' : ','); }
     else x += k;
     CALC.expr = x; calcRender();
   },
-  'calc-use': el => { const h = CALC.hist[+el.dataset.i]; if (!h) return; CALC.expr = h.r; calcRender(); try { navigator.clipboard.writeText(calcGrp(h.r)).then(() => toast(tr('Sonuç kopyalandı'))).catch(() => {}); } catch (e) { /* yok */ } },
+  'calc-use': el => { const h = CALC.hist[+el.dataset.i]; if (!h) return; CALC.expr = String(h.r).replace(/^-/, '−'); calcRender(); try { navigator.clipboard.writeText(calcGrp(h.r)).then(() => toast(tr('Sonuç kopyalandı'))).catch(() => {}); } catch (e) { /* yok */ } },
   'calc-clear': () => { if (!CALC.hist.length || !ask('Hesap geçmişi silinsin mi?')) return; CALC.hist = []; tdSet('calc', []); calcRender(); }
 });
 

@@ -169,8 +169,8 @@ const toolUse = () => tdGet('toolUse', {}) || {};
     return h;
   };
 })();
-function calcEval(q) {
-  let s = String(q).trim().replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '').replace(/(\d)\.(?=\d{3}(\D|$))/g, '$1').replace(/,/g, '.');
+function calcEvalQ(q) { // hızlı hesap (arama ve Araçlar): hesap makinesinin calcEval'ini ezmesin diye ayrı ad (5.11.1)
+  let s = String(q).trim().replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '').replace(/(\d)\.(?=\d{3}(\D|$))/g, '$1').replace(/,/g, '.');
   if (/^\d{4}-\d{1,2}(-\d{1,2})?$/.test(s) || !/^[\d.+\-*/()%^]+$/.test(s) || !/\d[+\-*/%^]/.test(s) || s.length > 80) return null;
   s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)').replace(/\^/g, '**');
   try { const v = Function('"use strict";return (' + s + ')')(); return typeof v === 'number' && isFinite(v) ? v : null; } catch (e) { return null; }
@@ -178,7 +178,7 @@ function calcEval(q) {
 (function () {
   const gs = gsearchResults;
   window.gsearchResults = function (q) {
-    const v = calcEval(q), base = String(q || '').trim().length >= 2 ? gs.apply(this, arguments) : '';
+    const v = calcEvalQ(q), base = String(q || '').trim().length >= 2 ? gs.apply(this, arguments) : '';
     if (v == null) return base || gs.apply(this, arguments);
     const out = v.toLocaleString(TR, { maximumFractionDigits: 8 });
     return '<div class="card g13-calc"><span class="muted sm">' + esc(String(q).trim()) + ' =</span><b>' + out + '</b><button class="btn" data-act="g13-copy" data-v="' + esc(out) + '">' + Lx('Kopyala', 'Copy') + '</button></div>' + (/class="section-title"/.test(base) ? base : '');
