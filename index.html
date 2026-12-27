@@ -9,6 +9,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="PUSULA — kişisel planlama ve bilgi pusulası">
 <title>PUSULA</title>
+<script>
+/* son görünüm ilk karede: tema, renk, yazı tipi (v27.js save27 yazar) */
+(function () { window.VER27 = '7.3.0'; try {
+  var R = document.documentElement, b = JSON.parse(localStorage.getItem('pusula.boot') || 'null'); if (!b || !b.a) return;
+  if (b.sys && (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') !== b.a['data-theme']) return;
+  for (var k in b.a) R.setAttribute(k, b.a[k]); R.className = 'boot27 ' + (b.cls || '');
+  var m = document.querySelector('meta[name=theme-color]'); if (m && b.m) m.content = b.m;
+  (b.f || []).forEach(function (u) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = ''; l.href = u; document.head.appendChild(l); });
+  window.BOOT27 = b;
+} catch (e) { /* ilk açılış */ } })();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -38,16 +49,31 @@
 <link rel="stylesheet" href="v24.css">
 <link rel="stylesheet" href="v25.css">
 <link rel="stylesheet" href="v26.css">
+<link rel="stylesheet" href="v27.css">
 </head>
 <body>
 <div id="app">
-  <header class="topbar"><div class="topbar-inner"><h1 id="pageTitle" class="u">PUSULA</h1><div id="topActions" class="top-actions"></div></div></header>
+  <header class="topbar"><div class="topbar-inner"><h1 id="pageTitle" class="u">&nbsp;</h1><div id="topActions" class="top-actions"></div></div></header>
   <main id="view"></main>
-  <button id="fab" class="fab" data-act="fab" aria-label="Ekle"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="fab" class="fab" hidden data-act="fab" aria-label="Ekle"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   <nav id="tabbar" class="tabbar"></nav>
 </div>
 <div id="sheetRoot"></div>
 <div id="toast" class="toast" role="status"></div>
+<script>
+/* son sayfa, kod yüklenene kadar olduğu gibi durur; bu sırada alt menüye dokunursan açılınca oraya gider */
+(function () {
+  document.addEventListener('click', function (e) { if (window.READY27) return; var t = e.target.closest && e.target.closest('[data-act]'); if (!t) return; e.stopImmediatePropagation(); e.preventDefault(); if (t.dataset.act === 'tab') window.TAP27 = t.dataset.k; }, true);
+  setTimeout(function () { window.READY27 = true; document.documentElement.classList.remove('boot27'); }, 9000);
+  try {
+    var b = window.BOOT27; if (!b || b.v !== window.VER27) return; var n = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; }, g = function (i) { return document.getElementById(i); };
+    var P = b.d !== n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()) || /[?&]go=/.test(location.search) ? null : Date.now() - b.t < (b.keep == null ? 1800000 : b.keep) ? b.last : b.home, bar = P || b.home || b.last;
+    if (bar) g('tabbar').innerHTML = bar.tb; if (!P || !P.h) return;
+    g('pageTitle').textContent = P.ti; g('pageTitle').className = P.tc; g('topActions').innerHTML = P.ta; g('view').innerHTML = P.h; window.SHOWN27 = P.k;
+    if (P.s) { g('sheetRoot').innerHTML = P.s; g('sheetRoot').className = 'open'; } if (P.y) window.scrollTo(0, P.y);
+  } catch (e) { /* boş başlar */ }
+})();
+</script>
 <script src="vendor/morphdom.min.js"></script>
 <script src="app.js"></script>
 <script src="vendor/freehand.js"></script>
@@ -87,6 +113,7 @@
 <script src="v24.js"></script>
 <script src="v25.js"></script>
 <script src="v26.js"></script>
+<script src="v27.js"></script>
 <script src="bridge.js"></script>
 </body>
 </html>

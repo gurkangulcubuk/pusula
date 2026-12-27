@@ -44,7 +44,7 @@ function ui21Auto(d) { // her 5 günlük blokta karışık sıra: her arayüz bi
 }
 const ui21Try = () => { try { const t = JSON.parse(lsGet('pusula.ui21t', 'null')); return t && t.d === today() && (UI21[t.k] || t.k === 'klasik') ? t.k : null; } catch (e) { return null; } };
 function ui21Cur() { const m = settings().ui21 || 'auto'; if (m === 'klasik' || UI21[m]) return m; return ui21Try() || ui21Auto(); }
-const ui21Name = k => k === 'klasik' ? Lx('Klasik', 'Classic') : Lx(UI21[k].n[0], UI21[k].n[1]);
+const ui21Name = k => k === 'klasik' ? Lx('Klasik', 'Classic') : !UI21[k] ? Lx('Her güne biri', 'One per day') : Lx(UI21[k].n[0], UI21[k].n[1]);
 function ui21Pal(k, dark) { const u = UI21[k], p = (dark ? u.D : u.L).slice(); if (u.sec) { const c = (SEC21[S.tab] || SEC21.today)[dark ? 1 : 0]; p[7] = c; p[8] = dark ? '#111111' : '#FFFFFF'; } return p; }
 const UI21_VARS = ['--r', '--r2', '--disp', '--sec', '--sec-ink', '--sec-soft'];
 function ui21Vars() {

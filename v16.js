@@ -404,7 +404,7 @@ Object.assign(ACTIONS, {
 })();
 ACTIONS['st16-start'] = async el => { const st = settings(); st.startTab = el.dataset.k; await save(st, { silent: true }); $$('[data-act="st16-start"]').forEach(b => b.classList.toggle('on', b === el)); toast(Lx('Açılış sayfası kaydedildi', 'Start page saved')); };
 document.addEventListener('DOMContentLoaded', () => {
-  const t0 = Date.now(), f = () => { if (!S.loaded) return Date.now() - t0 < 8000 && setTimeout(f, 150);
+  if (typeof W27 !== 'undefined') return; const t0 = Date.now(), f = () => { if (!S.loaded) return Date.now() - t0 < 8000 && setTimeout(f, 150);
     if (new URLSearchParams(location.search).get('go')) return; const st = settings(); let k = st.startTab || 'today'; if (k === 'last') k = lsGet('pusula.lastTab', 'today');
     if (k && k !== 'today' && k !== 'settings' && S.tab === 'today' && (k === 'pencere' || k === 'menu' || navAvail(k) || NAV5.includes(k))) try { navTo(k); } catch (e) { /* yok */ } };
   setTimeout(f, 200);
