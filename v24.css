@@ -119,7 +119,6 @@ html[data-ui21] #view .search input{background:none;border:0;padding:0;height:10
 .f24{width:100%;font-size:calc(16px*var(--fs));text-align:left}
 html[data-ui21] #view .notes-grid:not(.nl23) .note-card,html[data-ui21] #view .notes-grid:not(.nl23) .note-card:nth-child(n){background:var(--cb,var(--surface));border:0!important;border-radius:var(--r2);box-shadow:none;padding:13px 14px;margin:0 0 10px}
 html[data-ui21] #view .note-card.colored{box-shadow:inset 4px 0 0 var(--nc)!important}
-html:is([data-ui21=kapak],[data-ui21=tek],[data-ui21=siki]){--cb:var(--surface2)}
 
 html[data-ui21] #view .note-card .nc13-p{display:none}
 
@@ -226,90 +225,11 @@ html[data-theme=dark] .wg24 .wt.b{background:#4A4F57}
 .we24{flex:none;max-width:460px;width:100%;margin:0 auto;text-align:center}.we24 p{margin:4px 0;font-size:calc(18px*var(--fs))}
 .we24-b{display:flex;gap:8px;margin-top:10px}.we24-b .btn{flex:1}
 
-/* ===== KAPAK ===== */
-html[data-ui21=kapak] .topbar{background:var(--hd);color:#fff}
-html[data-ui21=kapak] .topbar h1,html[data-ui21=kapak] #topActions .icon-btn{color:#fff}
-html[data-ui21=kapak] #view{padding-top:16px}
-html[data-ui21=kapak][data-pg=today] #view{padding-top:0}
-html[data-ui21=kapak] .h24{background:var(--hd);color:#fff;margin:0 calc(var(--side)*-1);padding:0 var(--side) 20px;position:relative}
-html[data-ui21=kapak] .h24 :is(p,.vh-wx,.v2-alert,.h24-d){color:rgba(255,255,255,.86)}html[data-ui21=kapak] .h24 .v2-alert{color:#FFD28A}
-html[data-ui21=kapak] .h24-c{--text:#fff;--muted:rgba(255,255,255,.7);--faint:rgba(255,255,255,.5);--line:rgba(255,255,255,.3);--surface:transparent;--surface2:rgba(255,255,255,.2);--accent:#FFD28A;--sec:#FFD28A;color:#fff}
-html[data-ui21=kapak] .n24{margin-top:0;border-radius:0;margin-inline:calc(var(--side)*-1);width:auto;min-width:calc(100% + 2*var(--side));padding:12px var(--side)}
-html[data-ui21=kapak] #view .card,html[data-ui21=kapak] #view .tool-grid{background:none;border-radius:0;padding:0}
-html[data-ui21=kapak] #view .card.g24{padding:0 0 8px;border-bottom:8px solid var(--surface2);margin-inline:calc(var(--side)*-1);padding-inline:var(--side)}
-html[data-ui21=kapak] #view .card.g24:last-child{border:0}
-html[data-ui21=kapak] :is(.rk24,.gg24 button,.tr24 button,.f24,.pt23),html[data-ui21=kapak] #view .search{background:var(--surface2)}
-html[data-ui21=kapak] .tabbar .tab.on svg.i{width:54px!important;height:28px!important;padding:3px 0!important;box-sizing:border-box;border-radius:14px;background:var(--accent-soft)!important}
-
-/* ===== TEK ===== */
-html[data-ui21=tek] .h24{display:block}
-html[data-ui21=tek] .h24-c{display:none}
-html[data-ui21=tek] .n24{background:none;border-radius:0;padding:18px 0 26px;margin:0}
-html[data-ui21=tek] .n24 small{font-size:calc(15px*var(--fs))}
-html[data-ui21=tek] .n24 span{display:block;font-size:calc(40px*var(--fs));line-height:1.08;font-weight:750;letter-spacing:-.025em}
-html[data-ui21=tek] .n24 b{display:block;color:var(--accent)}html[data-ui21=tek] .n24 em{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-html[data-ui21=tek] .h24:not(:has(+.n24)) p{font-size:calc(34px*var(--fs));line-height:1.12;font-weight:750;letter-spacing:-.02em;color:var(--text);padding:14px 0 18px}
-html[data-ui21=tek] #view .card,html[data-ui21=tek] #view .card.g24,html[data-ui21=tek] #view .tool-grid{background:none;border-radius:0;padding:0}
-html[data-ui21=tek] .ag-row,html[data-ui21=tek] .r24,html[data-ui21=tek] #view .tool-tile{border-top-color:transparent}
-html[data-ui21=tek] :is(.rk24,.f24),html[data-ui21=tek] #view .search{background:none;border-bottom:1.5px solid var(--text);border-radius:0;padding-inline:0}
-html[data-ui21=tek] :is(.gg24 button,.tr24 button){background:none;padding-inline:0}html[data-ui21=tek] .tr24 button{background:var(--surface2)}
-html[data-ui21=tek] .tabbar{border-top:0;background:var(--bg);--nav-h:54px}html[data-ui21=tek]{--nav-h:54px}
-html[data-ui21=tek] .tabbar .tab span,html[data-ui21=tek] .tabbar .tab:not(.on) span,html[data-ui21=tek] .tabbar .tab.on span{display:none}
-html[data-ui21=tek] .tabbar .tab.on{box-shadow:none}html[data-ui21=tek] .tabbar .tab.on::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--accent)}
-html[data-ui21=tek] #add24{border-radius:50%}
-
-/* ===== KUTU ===== */
-html[data-ui21=kutu]{--side:12px}
-html[data-ui21=kutu] .topbar-inner{padding-inline:18px}
-html[data-ui21=kutu] .h24{padding-inline:6px}
-html[data-ui21=kutu] .n24{background:var(--accent);color:var(--accent-ink);padding:16px 18px}html[data-ui21=kutu] .n24 small{color:inherit;opacity:.9}html[data-ui21=kutu] .n24 span{font-size:calc(21px*var(--fs))}
-html[data-ui21=kutu] #view :is(.t4-list,.ag-card){background:none;padding:0}
-html[data-ui21=kutu] .ag-row{background:var(--surface);border:0;border-radius:var(--r);padding:14px 16px;margin-bottom:8px;min-height:62px}
-html[data-ui21=kutu] .ag-row .check{width:28px;height:28px;border-color:var(--accent)}
-html[data-ui21=kutu] #view .card.g24,html[data-ui21=kutu] #view .tool-grid{background:none;padding:0}
-html[data-ui21=kutu] #view :is(.r24,.tool-tile){background:var(--surface);border:0;border-radius:var(--r);padding:0 16px;margin-bottom:8px;min-height:60px}
-html[data-ui21=kutu] #view :is(.c21s,.set-sub,.ag-sec,.t4-head),html[data-ui21=kutu] .h3-24{padding-inline:6px}
-html[data-ui21=kutu] .m24>summary,html[data-ui21=kutu] #view .t4-tom>summary{background:var(--surface);border:0;border-radius:var(--r);padding:0 16px;margin-bottom:8px;min-height:60px}
-html[data-ui21=kutu] #view .t4-close{background:var(--surface);border-radius:var(--r);padding:14px 16px;margin-bottom:8px}
-html[data-ui21=kutu]{--nav-h:62px}
-html[data-ui21=kutu] .tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:5px;border:0;border-radius:31px;box-shadow:0 4px 16px rgba(0,0,0,.14);max-width:520px;margin:0 auto}
-html[data-ui21=kutu] .tabbar .tab{height:52px;flex:1 1 0;flex-direction:row;gap:7px;border-radius:26px}html[data-ui21=kutu] .tabbar .tab.on{height:52px;flex:0 0 auto;padding:0 16px;flex-direction:row;gap:7px;background:var(--accent);color:var(--accent-ink);border-radius:26px}
-html[data-ui21=kutu] .tabbar .tab:not(.on) span{display:none}html[data-ui21=kutu] .tabbar .tab.on span{font-size:14.5px}
-html[data-ui21=kutu] #add24{bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom))}
-html[data-ui21=kutu] .toast,html[data-ui21=kutu].has-cmd .toast{bottom:calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))}
-
-/* ===== SIKI ===== */
-html[data-ui21=siki]{--side:12px;--nav-h:52px}
-html[data-ui21=siki] .topbar-inner{min-height:46px;padding-block:4px}
-html[data-ui21=siki] .topbar h1,html[data-ui21=siki] .topbar h1.long{font-size:calc(20px*var(--fs))}
-html[data-ui21=siki] .h24-c{display:none}
-html[data-ui21=siki] .h24-m{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}html[data-ui21=siki] .h24-d{margin:0;color:var(--text);font-weight:650}
-html[data-ui21=siki] .h24 :is(p,.h24-d,.v2-alert){font-size:calc(14px*var(--fs));margin-top:0}
-html[data-ui21=siki] .n24{margin-top:8px;padding:7px 10px;display:flex;align-items:center;gap:10px;flex-direction:row-reverse;justify-content:space-between}html[data-ui21=siki] .n24 small{margin:0;flex:none}html[data-ui21=siki] .n24 span{font-size:calc(15px*var(--fs));min-width:0}
-html[data-ui21=siki] #view .dh24{margin:12px 0 2px;font-size:calc(14.5px*var(--fs))}html[data-ui21=siki] #view .dh24 b{font-size:calc(15px*var(--fs))}
-html[data-ui21=siki] #view .t4-head,html[data-ui21=siki] .h3-24{margin:12px 0 2px}
-html[data-ui21=siki] #view :is(.c21s,.set-sub,.ag-sec){margin:12px 0 2px;font-size:calc(14.5px*var(--fs))}
-html[data-ui21=siki] #view .card,html[data-ui21=siki] #view .card.g24,html[data-ui21=siki] #view .tool-grid{background:none;padding:0;border-radius:0;margin-bottom:6px}
-html[data-ui21=siki] .ag-row{min-height:36px;padding:5px 6px;gap:9px;border:0;border-radius:4px}
-html[data-ui21=siki] :is(.ag-row:nth-child(odd),.r24:nth-child(odd)),html[data-ui21=siki] #view .tool-tile:nth-child(odd){background:var(--surface2)}
-html[data-ui21=siki] .ag-row .check,html[data-ui21=siki] .ag-nochk{width:20px;height:20px}html[data-ui21=siki] .ag-row .check{border-radius:4px}
-html[data-ui21=siki] .ag-main{flex-direction:row;align-items:baseline;gap:8px}html[data-ui21=siki] .ag-title{font-size:calc(15px*var(--fs));-webkit-line-clamp:1;flex:0 1 auto}html[data-ui21=siki] .ag-meta{flex:none}
-html[data-ui21=siki] .ag-time{flex-direction:row;gap:4px;font-size:calc(13px*var(--fs))}html[data-ui21=siki] .ag-time small{display:none}
-html[data-ui21=siki] #view :is(.r24,.tool-tile){min-height:40px;padding:0 8px;border:0;border-radius:4px;font-size:calc(15px*var(--fs))}
-html[data-ui21=siki] .m24>summary,html[data-ui21=siki] #view .t4-tom>summary{min-height:40px;font-size:calc(14.5px*var(--fs))}
-html[data-ui21=siki] .f24,html[data-ui21=siki] #view .search{height:38px;background:var(--surface2);margin-bottom:8px}
-html[data-ui21=siki] :is(.rk24,.gg24 button,.tr24 button){background:var(--surface2)}html[data-ui21=siki] .gg24 button{min-height:46px;padding-block:5px}html[data-ui21=siki] .gg24,html[data-ui21=siki] .tr24{gap:5px}html[data-ui21=siki] .tr24 button{flex-direction:row;justify-content:center;padding:10px 4px}html[data-ui21=siki] .tr24 svg.i{width:20px;height:20px}
-html[data-ui21=siki] .tabbar .tab svg.i,html[data-ui21=siki] .tabbar .tab.on svg.i{width:21px!important;height:21px!important}
-html[data-ui21=siki] .tabbar .tab.on{box-shadow:inset 0 2px 0 var(--accent)}
-html[data-ui21=siki] #add24{width:48px;height:48px;border-radius:8px}
-@media (min-width:820px){html[data-ui21=siki][data-pg=agenda] #view{columns:2;column-gap:28px}html[data-ui21=siki][data-pg=agenda] #view>:is(.plan-seg,.ag-strip){column-span:all}html[data-ui21=siki][data-pg=agenda] #view>*{break-inside:avoid}}
-
 #noteColors,.nc-row{flex-wrap:nowrap!important;gap:6px!important;justify-content:space-between;max-width:340px}
 .mo24-g.few button:nth-child(n+9){display:none}
 .mo24-all{width:100%;height:42px;border:0;background:none;color:var(--accent);font-weight:600;font-size:calc(15px*var(--fs))}
 @media (min-width:700px){#sheetRoot .sheet:not(.full){border-radius:20px}}
 html[data-ui21] .t4-pin{background:var(--surface2);border:0;color:var(--text)}
-html[data-ui21=kapak] #view .card.y24{margin-top:16px;background:var(--surface2);border-radius:var(--r2);padding:13px 14px}
 #toolBody .end22,#toolBody .end22.ok{background:var(--surface2)}
 /* harf çevirme yerine sakin renk geçişi: kutular şekil değiştirmez */
 .wg24 .wr.flip .wt{animation:w24in .35s ease both!important}@keyframes w24in{from{opacity:.35}to{opacity:1}}

@@ -64,7 +64,7 @@ function g16SaltWatch() {
 document.addEventListener('DOMContentLoaded', () => { const f = () => { if (!S.loaded) return setTimeout(f, 400); g16SaltWatch(); g16Sweep(); }; setTimeout(f, 600); });
 
 /* Mayın: tahminsiz tahta. İlk dokunuştan sonra her hamle mantıkla bulunabilir; şansa kalan 50/50 yok. */
-G7DEF.mines.unshift(['noguess', 'bool', 'Tahminsiz tahta', true, 'Her tahta mantıkla çözülebilir; şansa kalan 50/50 olmaz']);
+G7DEF.mines.unshift(['noguess', 'bool', 'Şansa kalmasın', true, 'Her oyun mantıkla çözülebilir; şansa kalan 50/50 olmaz']);
 function msSolvable(cells, W, H, safe, near) {
   const N = W * H, open = new Uint8Array(N), flag = new Uint8Array(N); let mines = 0; cells.forEach(c => { if (c.m) mines++; });
   const openAt = i => { const st = [i]; while (st.length) { const j = st.pop(); if (open[j]) continue; if (cells[j].m) return false; open[j] = 1; if (!cells[j].c) near(j).forEach(k => { if (!open[k] && !flag[k]) st.push(k); }); } return true; };

@@ -669,7 +669,7 @@ function sdCheckDone() {
     SD.done = true; SD.acc += Date.now() - SD.start; const secs = Math.round(SD.acc / 1000);
     gRec('sudoku', SD.lv, { won: true, v: secs, noBest: SD.hints > 0, x: { note: (SD.mist ? Lx(SD.mist + ' hata', SD.mist + ' mistakes') : '') + (SD.hints ? Lx(' · ' + SD.hints + ' ipucu', ' · ' + SD.hints + ' hints') : '') } });
     toast(Lx('Tebrikler! ' + fmtClock(SD.acc), 'Well done! ' + fmtClock(SD.acc)));
-  } else if (SD.cur.every(v => v) && !sdShowErr()) toast(tr('Tahta doldu ama bir yerde hata var'));
+  } else if (SD.cur.every(v => v) && !sdShowErr()) toast(tr('Bütün kareler dolu ama bir yerde hata var'));
 }
 Object.assign(ACTIONS, {
   'sd-cell': el => { sdSel = +el.dataset.i; sudokuRender(); },
@@ -815,7 +815,7 @@ document.addEventListener('keydown', e => {
     '8 harf + joker · 60 sn': '8 letters + joker · 60 s', '8 harf, jokersiz · 45 sn · büyük hedef': '8 letters, no joker · 45 s · big target', '20×20 · ipucu ve kontrol yok': '20×20 · no hints or checks', 'oyun bitince değiştirebilirsin': 'change it after this game',
     'İstatistikler': 'Statistics', 'Oyun': 'Games', 'Kazanma': 'Win rate', 'En iyi': 'Best', 'Ortalama': 'Average', 'Seri': 'Streak', 'En uzun seri': 'Longest streak', 'Son': 'Last', 'Son oyunlar': 'Recent games', 'kaybedildi': 'lost', 'uzun = iyi': 'taller = better', 'kısa = iyi': 'shorter = better', 'kayıp': 'loss',
     'Seviye': 'Level', 'Gün': 'Days', 'Ort.': 'Avg.', 'Rekor': 'Record', 'pes edildi': 'gave up', 'Bu seviyenin istatistiklerini sıfırla': 'Reset stats for this level', 'İstatistikler sıfırlandı': 'Stats reset', 'Pes et': 'Give up', 'Çözüm gösterildi': 'Solution shown',
-    'Pes edip çözümü görmek istiyor musun? Kayıp sayılır.': 'Give up and see the solution? It counts as a loss.', 'Tahta doldu ama bir yerde hata var': 'The board is full but something is wrong', 'Boş': 'Empty', 'Pes et, kelimeyi göster': 'Give up, show the word',
+    'Pes edip çözümü görmek istiyor musun? Kayıp sayılır.': 'Give up and see the solution? It counts as a loss.', 'Bütün kareler dolu ama bir yerde hata var': 'The board is full but something is wrong', 'Boş': 'Empty', 'Pes et, kelimeyi göster': 'Give up, show the word',
     'Pes edip kelimeyi görmek istiyor musun? Kayıp sayılır.': 'Give up and see the word? It counts as a loss.', 'günün': 'daily', 'Süre sınırı': 'Time limit', 'Zorluk değişsin mi? Bu oyun kaydedilmez.': 'Change difficulty? This game will not be saved.',
     'Kelime: harflerle en uzun kelimeyi kur. İşlem: 6 sayıyla hedefe ulaş. Her gün her seviyede 4 tur yeni bulmaca gelir; telefonda ve tablette aynıdır.': 'Word: make the longest Turkish word. Numbers: reach the target with 6 numbers. 4 new rounds every day on every level, the same on phone and tablet.' };
   for (const k in add) if (!(k in EN)) EN[k] = add[k];

@@ -159,7 +159,7 @@ function tkRender() {
 function tkCheck() {
   if (TK.cur.some(x => x < 0)) return;
   if (TK.cur.every((v, i) => v === TK.sol[i])) { TK.done = true; TK.won = true; gRec('takuzu', TK.lv, { won: true, v: Math.max(1, Math.round(TK.ms / 1000)), noBest: TK.hints > 0, x: { note: TK.hints ? TK.hints + Lx(' ipucu', ' hints') : '' } }); beep(2, 880); if (typeof g8Confetti === 'function') g8Confetti(); }
-  else if (!TK_Z[TK.z].err) toast(Lx('Tahta doldu ama bir yerde kural bozuk', 'Board is full but a rule is broken somewhere'));
+  else if (!TK_Z[TK.z].err) toast(Lx('Bütün kareler dolu ama bir yerde kural bozuk', 'Board is full but a rule is broken somewhere'));
 }
 function openTakuzu() {
   const t = tdGet(G_NS + 'takuzu', null); TK = t && t.cur && !t.done && GDEF.takuzu.lv.some(x => x[0] === t.lv) ? t : null; tkUndo = [];

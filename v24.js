@@ -13,27 +13,10 @@ const FONT24 = [['carlito', 'Calibri'], ['plex', 'Plex'], ['source', 'Source'], 
 /* ===================== 2) Beş arayüz ===================== */
 // renk dizisi: [zemin, yüzey, yüzey2, yazı, soluk, silik, çizgi, vurgu, vurgu üstü yazı]
 Object.keys(UI21).forEach(k => delete UI21[k]);
-Object.assign(UI21, {
-  yalin: { n: ['Yalın', 'Plain'], d: ['Gri zemin, gruplanmış beyaz listeler', 'Grey ground, grouped white lists'], r: [12, 14],
-    L: ['#F1F2F4', '#FFFFFF', '#E9EBEE', '#14161A', '#5A6069', '#8E949D', '#E2E4E8', '#0B62D6', '#FFFFFF'],
-    D: ['#000000', '#17181B', '#232529', '#F2F3F5', '#A3A8B0', '#6C717A', '#2A2C31', '#5AA2FF', '#04142B'] },
-  kapak: { n: ['Kapak', 'Cover'], d: ['Üstte renkli kapak, altında çizgisiz düz sayfa', 'A colored cover above a flat page'], r: [8, 10], hd: ['#0B5A45', '#0A3E31'],
-    L: ['#FFFFFF', '#FFFFFF', '#EEF3F1', '#10201B', '#51635D', '#87958F', '#DEE7E3', '#0B6E54', '#FFFFFF'],
-    D: ['#0E1412', '#0E1412', '#1B2421', '#E9F1EE', '#9BABA5', '#66756F', '#25302C', '#4FCBA3', '#04180F'] },
-  tek: { n: ['Tek', 'Single'], d: ['Sıradaki iş kocaman, gerisi sessiz', 'The next thing is big, the rest is quiet'], r: [10, 12],
-    L: ['#FCFBFC', '#FCFBFC', '#F1EEF1', '#1B1419', '#665C63', '#9A9097', '#E8E3E7', '#8C1D56', '#FFFFFF'],
-    D: ['#151115', '#151115', '#221C21', '#F3EDF1', '#ADA2A9', '#746A71', '#2D262C', '#F07CB0', '#2C0518'] },
-  kutu: { n: ['Kutu', 'Box'], d: ['Her iş ayrı kutuda, parmakla rahat', 'Every item in its own box, easy to tap'], r: [18, 20],
-    L: ['#E4E8EC', '#FFFFFF', '#EEF1F4', '#17202A', '#55616E', '#8B96A2', '#D6DCE2', '#C94A00', '#FFFFFF'],
-    D: ['#14181D', '#212830', '#2C343D', '#EDF1F5', '#A2ADB9', '#6D7884', '#313A44', '#FF8B42', '#2A0E00'] },
-  siki: { n: ['Sıkı', 'Dense'], d: ['Küçük satırlar, tek bakışta bütün gün', 'Small rows, the whole day at a glance'], r: [4, 6],
-    L: ['#FFFFFF', '#FFFFFF', '#F2F1F8', '#17151F', '#5D5A6B', '#918EA0', '#E3E1EC', '#5636C9', '#FFFFFF'],
-    D: ['#111018', '#111018', '#1E1C29', '#EFEDF7', '#A5A2B5', '#6E6B7E', '#292637', '#A08BFF', '#130A38'] }
-});
+/* arayüzlerin kendisi v25.js'te */
 UI21_K.splice(0, UI21_K.length, ...Object.keys(UI21));
-const Y24 = '2027-01-01';
+const Y24 = '2027-01-02';
 window.ui21Rot = () => UI21_K.slice();
-window.ui21Auto = d => { d = d || today(); return d < Y24 ? UI21_K[((daysBetween('2026-12-27', d) % 5) + 5) % 5] : 'yalin'; }; // yılbaşına kadar her gün biri, sonra sabit
 window.ui21Cur = () => { const m = settings().ui21; return UI21[m] ? m : (k => UI21[k] ? k : ui21Auto())(ui21Try()); };
 window.ui21Name = k => UI21[k] ? Lx(UI21[k].n[0], UI21[k].n[1]) : '';
 window.ui21Vars = function () {
@@ -45,21 +28,7 @@ window.ui21Vars = function () {
   const meta = $('meta[name=theme-color]'); if (meta) meta.content = hd || p[0];
 };
 window.shell23 = function () { const R = document.documentElement; R.dataset.nav = 'b24'; R.dataset.pg = S.tab === 'tools' && S.toolsSub === 'games' ? 'games' : S.tab; };
-window.ui21Mini = function (k) {
-  if (!UI21[k]) return '';
-  const dk = currentTheme() === 'dark', u = UI21[k], p = dk ? u.D : u.L, a = p[7], r = (x, y, w, h, f, q, o) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (q == null ? 1.5 : q) + '" fill="' + f + '"' + (o ? ' opacity="' + o + '"' : '') + '/>', c = (x, y, f) => '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="none" stroke="' + f + '" stroke-width="1.3"/>';
-  const row = (y, w) => c(15, y, p[5]) + r(22, y - 1.5, w, 3, p[4]);
-  const B = {
-    yalin: r(10, 12, 30, 6, p[3]) + r(10, 22, 44, 3, p[5]) + r(8, 32, 74, 45, p[1], 6) + [41, 55, 69].map((y, i) => row(y, [40, 30, 46][i]) + (i < 2 ? r(22, y + 6.5, 60, .8, p[6]) : '')).join('') + r(0, 92, 90, .8, p[6]),
-    kapak: r(0, 0, 90, 36, UI21.kapak.hd[dk ? 1 : 0], 0) + r(10, 12, 30, 6, '#fff') + r(10, 23, 46, 3, '#fff', 1, .7) + [47, 60, 73].map((y, i) => row(y, [40, 30, 46][i])).join('') + r(0, 92, 90, .8, p[6]),
-    tek: r(10, 16, 18, 3, a) + r(10, 24, 60, 8, p[3]) + r(10, 35, 42, 8, p[3]) + r(10, 47, 24, 3, p[5]) + [62, 72, 82].map((y, i) => row(y, [34, 26, 40][i])).join(''),
-    kutu: r(10, 10, 30, 6, p[3]) + [24, 45, 66].map((y, i) => r(8, y, 74, 17, p[1], 6) + c(17, y + 8.5, a) + r(25, y + 7, [38, 28, 42][i], 3, p[4])).join(''),
-    siki: r(8, 9, 22, 4, p[3]) + r(60, 10, 22, 3, p[5]) + [21, 30, 39, 48, 57, 66, 75, 84].map((y, i) => (i % 2 ? '' : r(4, y - 4.5, 82, 9, p[2], 1)) + r(8, y - 1.3, 9, 2.6, a) + r(21, y - 1.3, [40, 30, 46, 26, 38, 44, 32, 40][i], 2.6, p[4])).join('')
-  };
-  const nav = k === 'kutu' ? r(12, 92, 66, 13, p[1], 6.5) + r(15, 94, 22, 9, a, 4.5) + [46, 57, 68].map(x => r(x, 96.5, 4, 4, p[5])).join('') : [13, 29, 45, 61, 77].map((x, i) => (k === 'kapak' && !i ? r(x - 7, 94, 14, 9, p[2], 4.5) : '') + r(x - 2.5, 96, 5, 5, i ? p[5] : a)).join('');
-  return '<svg class="mini24" viewBox="0 0 90 110" aria-hidden="true"><rect width="90" height="110" rx="9" fill="' + p[0] + '"/><clipPath id="m24' + k + '"><rect width="90" height="110" rx="9"/></clipPath><g clip-path="url(#m24' + k + ')">' + B[k] + nav + '</g><rect x=".5" y=".5" width="89" height="109" rx="8.5" fill="none" stroke="' + p[6] + '"/></svg>';
-};
-const ui24Note = () => settings().ui21 !== 'auto' && UI21[settings().ui21] ? Lx('Sabitledin, her gün bu gelir.', 'Pinned: this one stays.') : today() < Y24 ? Lx('31 Aralık’a kadar her gün biri gelir. Beğendiğine dokun, o kalır; yeni yıla onunla girersin.', 'One a day until Dec 31. Tap the one you like to keep it.') : Lx('Birine dokun, o kalır.', 'Tap one to keep it.');
+const ui24Note = () => settings().ui21 !== 'auto' && UI21[settings().ui21] ? Lx('Sabitledin, her gün bu gelir.', 'Pinned: this one stays.') : today() < Y24 ? Lx('1 Ocak’a kadar her gün biri gelir. Beğendiğine dokun, o kalır.', 'One a day until Jan 1. Tap the one you like to keep it.') : Lx('Birine dokun, o kalır.', 'Tap one to keep it.');
 const ui24Grid = () => { const c = ui21Cur(), pin = settings().ui21; return '<div class="ui24">' + UI21_K.map(k => '<button class="' + (k === c ? 'on' : '') + '" data-act="ui21-pin" data-k="' + k + '" aria-pressed="' + (k === c) + '">' + ui21Mini(k) + '<b>' + esc(ui21Name(k)) + (pin === k ? ' ✓' : '') + '</b></button>').join('') + '</div>'; };
 window.ui21Open = function () {
   openSheet(sheetHead(Lx('Arayüz', 'Look')) + '<div class="sheet-body">' + ui24Grid() + '<p class="muted sm">' + esc(Lx(UI21[ui21Cur()].d[0], UI21[ui21Cur()].d[1])) + '. ' + ui24Note() + '</p></div>');
@@ -92,8 +61,8 @@ Object.assign(ACTIONS, {
   'mo24-set': () => { closeSheet(); setTimeout(() => ACTIONS['open-settings'](), 60); }
 });
 
-/* alt menü: beş yer; gerisi Menü'de */
-const NAV24 = ['today', 'agenda', 'info', 'tools', 'menu'];
+/* alt menü: bütün sayfalar */
+const NAV24 = ['today', 'agenda', 'info', 'pencere', 'mail', 'tools', 'menu'];
 NAV5_DEF.splice(0, NAV5_DEF.length, ...NAV24);
 (function () {
   const rn = render;

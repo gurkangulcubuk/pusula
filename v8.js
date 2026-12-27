@@ -145,7 +145,7 @@ window.sdCheckDone = function () {
     SD.done = true; SD.acc += Date.now() - SD.start; const secs = Math.round(SD.acc / 1000);
     gRec('sudoku', SD.lv, { won: true, v: secs, noBest: SD.hints > 0, x: { note: (SD.mist ? Lx(SD.mist + ' hata', SD.mist + ' mistakes') : '') + (SD.hints ? Lx(' · ' + SD.hints + ' ipucu', ' · ' + SD.hints + ' hints') : '') } });
     toast(Lx('Tebrikler! ' + fmtClock(SD.acc), 'Well done! ' + fmtClock(SD.acc)));
-  } else if (SD.cur.every(v => v) && !sd8Err()) toast(tr('Tahta doldu ama bir yerde hata var'));
+  } else if (SD.cur.every(v => v) && !sd8Err()) toast(tr('Bütün kareler dolu ama bir yerde hata var'));
 };
 Object.assign(ACTIONS, {
   'sd-num': el => {
@@ -256,7 +256,7 @@ Object.assign(ACTIONS, {
 
 /* ===================== ayarlar: yeni seçenekler ve gruplar ===================== */
 G7DEF.common = [['autoNew', 'bool', 'Bitince yeni oyunu kendiliğinden başlat', false, '2 saniye sonra'], ['fx', 'bool', 'Kazanınca kutlama', true],
-  ['big', 'bool', 'Büyük tahta', false, 'Kareler ve harfler daha iri'], ['hideTime', 'bool', 'Süreyi gizle', false, 'Süre yine kaydedilir'], ['stats', 'bool', 'İstatistikleri oyunun altında göster', true], ['vib', 'bool', 'Titreşim', true]];
+  ['big', 'bool', 'Büyük kareler', false, 'Kareler ve harfler daha iri'], ['hideTime', 'bool', 'Süreyi gizle', false, 'Süre yine kaydedilir'], ['stats', 'bool', 'İstatistikleri oyunun altında göster', true], ['vib', 'bool', 'Titreşim', true]];
 G7DEF.mines = G7DEF.mines.concat([['qmark', 'bool', 'Soru işareti', false, 'Basılı tutunca: bayrak → ? → boş']]);
 G7DEF.sudoku = G7DEF.sudoku.concat([['lives', 'bool', '3 hatada oyun biter', false, 'Klasik zorlu mod; hatalar sayılır']]);
 G7DEF.wordtr = G7DEF.wordtr.concat([['kb', 'seg', 'Klavye', [['q', 'Q klavye'], ['f', 'F klavye']], 'q']]);
@@ -360,7 +360,7 @@ ICONS.chart = ICONS.chart || '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
 
 (function () {
   const add = { 'Tip': 'Type', 'Zorluk': 'Difficulty', '4 harf': '4 letters', '5 harf': '5 letters', '6 harf': '6 letters', '7 harf': '7 letters', '8 harf': '8 letters', '9 harf': '9 letters', '4 yer': '4 slots', '5 yer': '5 slots', '6 yer': '6 slots', '6×6 Mini': '6×6 Mini', '9×9 Klasik': '9×9 Classic',
-    'Oynanış': 'Gameplay', 'Görünüm': 'Appearance', 'Ses ve titreşim': 'Sound & vibration', 'Bitince yeni oyunu kendiliğinden başlat': 'Start a new game automatically', '2 saniye sonra': 'after 2 seconds', 'Kazanınca kutlama': 'Celebrate wins', 'Büyük tahta': 'Large board',
+    'Oynanış': 'Gameplay', 'Görünüm': 'Appearance', 'Ses ve titreşim': 'Sound & vibration', 'Bitince yeni oyunu kendiliğinden başlat': 'Start a new game automatically', '2 saniye sonra': 'after 2 seconds', 'Kazanınca kutlama': 'Celebrate wins', 'Büyük kareler': 'Large board',
     'Kareler ve harfler daha iri': 'Bigger cells and letters', 'Süreyi gizle': 'Hide the timer', 'Süre yine kaydedilir': 'Time is still recorded', 'Soru işareti': 'Question marks', 'Basılı tutunca: bayrak → ? → boş': 'Long press: flag → ? → empty', '3 hatada oyun biter': 'Game over after 3 mistakes',
     'Klasik zorlu mod; hatalar sayılır': 'Classic hard mode; mistakes count', 'Klavye': 'Keyboard', 'Q klavye': 'Q keyboard', 'F klavye': 'F keyboard', 'Bulduklarını alfabetik sırala': 'Sort found words A–Z', 'Hata': 'Mistakes', 'Not': 'Notes', 'Günün kelimesi': 'Word of the day', 'Serbest': 'Free play' };
   for (const k in add) if (!(k in EN)) EN[k] = add[k];
