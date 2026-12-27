@@ -1,4 +1,4 @@
-/* PUSULA 7.1 — beş yaşayan arayüz, her sayfada hızlı yönetim ve "tek tek hallet", oyun istatistikleri geri, tahmini süreler, bütün sayfalar altta */
+/* PUSULA 7.1 — tek tek hallet kartları, oyun istatistikleri geri, tahmini süreler, bütün sayfalar altta (arayüzler v26.js'te) */
 
 Object.assign(ICONS, {
   one25: '<rect x="4" y="7" width="13" height="13" rx="2.5"/><path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16M7.5 13.5l2.2 2.2 4-4.4"/>',
@@ -31,104 +31,6 @@ function day25() {
 const PAR25 = { mines: { 8: 90, 10: 150, 12: 240, 16: 420 }, sudoku: { 6: 240, 9: 660 }, wordtr: { 4: 120, 5: 180, 6: 240 }, nono: { 5: 60, 10: 300, 15: 900, 20: 1920 }, code: { 4: 150, 5: 240, 6: 330 }, takuzu: { 6: 90, 8: 210, 10: 420, 12: 720 }, memory: { 16: 60, 20: 90, 24: 120, 30: 180 } };
 PAR25.worden = PAR25.wordtr; const ZK25 = { easy: 0.75, mid: 1, normal: 1, hard: 1.45, expert: 2.1 };
 function gt25(g, lv) { const s = gS(g, lv); if (GDEF[g].unit === 'time' && s.n >= 3) return Math.max(1, Math.round(s.sum / s.n / 60)); const [t, z] = g8Split(g, lv); if (g === 'hunt') return Math.max(1, Math.round(({ easy: 180, normal: 120, hard: 90 })[z] / 60)); if (g === 'bkbi') return 2; return Math.max(1, Math.round(((PAR25[g] || {})[t] || 180) * (ZK25[z] || 1) / 60)); }
-
-/* ===================== 2) Beş arayüz ===================== */
-const LN25 = [['#C8102E', '#FF6B7E'], ['#00793A', '#3FD07F'], ['#0067B1', '#5DB4FF'], ['#B34700', '#FF9A4D'], ['#6B2C91', '#C792EA'], ['#00757F', '#3CCFDB'], ['#A8005C', '#FF6FB5']]; // her günün hattı ayrı renk
-Object.assign(UI21, {
-  gok: { n: ['Gökyüzü', 'Sky'], d: ['Üstte o anki gökyüzü: güneş, ay ve yıldızlar gerçek yerinde, işlerin yolunun üstünde', 'The real sky right now, with your day along its path'], r: [14, 18],
-    L: ['#EDF1F6', '#FFFFFF', '#E3E9F1', '#101A2E', '#4F5B72', '#8792A6', '#D9E0EA', '#1256B5', '#FFFFFF'], D: ['#0A1022', '#151D36', '#202A48', '#EAF0FB', '#A0ACC6', '#6B7794', '#273253', '#86B7FF', '#061229'] },
-  hat: { n: ['Hat', 'Line'], d: ['Günün bir metro hattı, işlerin durak. Her günün hattı başka renk', 'Your day as a metro line, a new color each day'], r: [6, 8],
-    L: ['#FFFFFF', '#FFFFFF', '#EEF0F3', '#11151C', '#505966', '#8A929E', '#E0E4E9', '#C8102E', '#FFFFFF'], D: ['#0F1216', '#0F1216', '#1D2229', '#EDF0F4', '#A1A9B4', '#6B7480', '#2A3038', '#FF6B7E', '#24040A'] },
-  kadran: { n: ['Kadran', 'Dial'], d: ['24 saatlik kocaman bir saat, günün üstünde duruyor', 'A big 24-hour dial with your day on it'], r: [22, 24],
-    L: ['#D9DCDF', '#F3F4F5', '#E6E8EA', '#131517', '#50565C', '#878E95', '#C9CDD1', '#B4231F', '#FFFFFF'], D: ['#17191B', '#232629', '#2E3236', '#F0F1F2', '#A6ACB2', '#70777E', '#383D42', '#FF6F61', '#2A0503'] },
-  fis: { n: ['Fiş', 'Receipt'], d: ['Günün yazar kasa fişi gibi: işler, süreleri ve altta toplam', 'Your day printed as a receipt, with a total'], r: [2, 3],
-    L: ['#C5CBD2', '#FFFFFF', '#EDEFF2', '#15171A', '#545A62', '#8B929B', '#D5D9DE', '#3A2FB0', '#FFFFFF'], D: ['#0E1013', '#1F2226', '#2B2F34', '#F1F1EE', '#A9ADB2', '#73787F', '#3A3F45', '#A9A2FF', '#120C3C'] },
-  tus: { n: ['Tuş', 'Keys'], d: ['Her şey basılan bir tuş, üstte ekranı olan bir cihaz gibi', 'Everything is a key you press, with a screen on top'], r: [10, 12],
-    L: ['#CDD1D6', '#FAFBFC', '#E4E7EA', '#15191D', '#4C545C', '#7F8790', '#C2C7CD', '#00687A', '#FFFFFF'], D: ['#1A1C1F', '#33373C', '#3F444A', '#F1F3F5', '#B0B6BD', '#7D848C', '#484E55', '#3CC4D8', '#04222A'] }
-});
-UI21_K.splice(0, UI21_K.length, ...Object.keys(UI21));
-window.ui21Auto = d => { d = d || today(); return d < Y24 ? UI21_K[cl25(daysBetween('2026-12-28', d), 0, 4)] : 'gok'; };
-/* gökyüzü: saate göre renk */
-function sun25() { const L = settings().wxLoc, f = d => d.getHours() + d.getMinutes() / 60; let s = null; try { s = sunTimes(today(), L ? L.lat : 41.01, L ? L.lon : 28.98); } catch (e) { /* */ } return s ? [f(s.rise), f(s.set)] : [7, 19]; }
-const SKY25 = { gece: ['#0A1230', '#24306A'], safak: ['#2A3B80', '#A8485E'], gun: ['#0E4FA8', '#2F7FD3'], ikindi: ['#1B4A92', '#A65A2A'], aksam: ['#191B4F', '#8E2F62'] };
-function skyKey25(h, s) { return h < s[0] - 1.1 || h > s[1] + 1.2 ? 'gece' : h < s[0] + 0.6 ? 'safak' : h < s[1] - 1.4 ? 'gun' : h < s[1] ? 'ikindi' : 'aksam'; }
-(function () {
-  const uv = ui21Vars;
-  window.ui21Vars = function () {
-    const c = LN25[dow(today())]; UI21.hat.L[7] = c[0]; UI21.hat.D[7] = c[1]; const sk = SKY25[skyKey25(hNow25(), sun25())]; UI21.gok.hd = [sk[0], sk[0]];
-    uv.apply(this, arguments); const R = document.documentElement; R.style.setProperty('--sky1', sk[0]); R.style.setProperty('--sky2', sk[1]);
-  };
-})();
-window.ui21Mini = function (k) {
-  if (!UI21[k]) return ''; const dk = currentTheme() === 'dark', u = UI21[k], p = dk ? u.D : u.L, a = k === 'hat' ? LN25[dow(today())][dk ? 1 : 0] : p[7];
-  const r = (x, y, w, h, f, q) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (q == null ? 1.5 : q) + '" fill="' + f + '"/>', c = (x, y, q, f, s, w) => '<circle cx="' + x + '" cy="' + y + '" r="' + q + '" fill="' + f + '"' + (s ? ' stroke="' + s + '" stroke-width="' + (w || 1.5) + '"' : '') + '/>', W = [40, 30, 46, 34];
-  const sk = SKY25.aksam, B = {
-    gok: () => '<linearGradient id="g25m" x1="0" y1="0" x2="0" y2="1"><stop stop-color="' + sk[0] + '"/><stop offset="1" stop-color="' + sk[1] + '"/></linearGradient><rect width="90" height="54" fill="url(#g25m)"/><path d="M-5 58Q45 0 95 58" fill="none" stroke="#fff" stroke-opacity=".5"/>' + c(66, 34.5, 5, '#FFE3A3') + c(24, 36, 1.8, '#fff') + c(42, 29, 1.8, '#fff') + '<path d="M0 54V49Q20 42 42 49T90 46V54Z" fill="' + p[0] + '"/>' + [62, 75].map((y, i) => r(8, y, 74, 10, p[1], 3) + r(14, y + 3.7, W[i], 2.6, p[4])).join(''),
-    hat: () => c(17, 17, 9, a) + r(32, 13, 34, 4, p[3]) + r(32, 20, 22, 2.6, p[5]) + r(8, 32, 74, 14, '#15191F', 2) + r(13, 37.5, 36, 3, '#FFC53D') + r(68, 37.5, 9, 3, '#FFC53D') + r(15.5, 54, 3, 36, a, 0) + [58, 70, 82].map((y, i) => c(17, y, 3.4, p[0], a, 2) + r(27, y - 1.5, W[i], 3, p[4])).join(''),
-    kadran: () => c(45, 36, 27, p[1]) + Array.from({ length: 24 }, (_, i) => { const t = i * 15 * Math.PI / 180, m = i % 3 ? 24 : 22; return '<line x1="' + (45 + Math.sin(t) * m) + '" y1="' + (36 - Math.cos(t) * m) + '" x2="' + (45 + Math.sin(t) * 25.5) + '" y2="' + (36 - Math.cos(t) * 25.5) + '" stroke="' + p[4] + '" stroke-width=".9"/>'; }).join('') + '<path d="M' + (45 + Math.sin(2.4) * 19) + ' ' + (36 - Math.cos(2.4) * 19) + 'A19 19 0 0 1 ' + (45 + Math.sin(3.3) * 19) + ' ' + (36 - Math.cos(3.3) * 19) + '" fill="none" stroke="' + p[3] + '" stroke-width="4"/><line x1="45" y1="36" x2="62" y2="22" stroke="' + a + '" stroke-width="1.8"/>' + c(45, 36, 2, a) + [72, 83].map((y, i) => c(16, y, 2.6, 'none', p[5]) + r(23, y - 1.5, W[i], 3, p[4])).join(''),
-    fis: () => '<path d="M12 8H78V84l-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4Z" fill="' + p[1] + '"/>' + r(30, 14, 30, 4, p[3]) + r(36, 21, 18, 2.4, p[5]) + [31, 39, 47, 55].map((y, i) => r(18, y, W[i] * .7, 2.4, p[4]) + r(62, y, 10, 2.4, p[4])).join('') + r(18, 63, 54, .9, p[5], 0) + Array.from({ length: 18 }, (_, i) => r(22 + i * 2.6, 67, i % 3 ? 1 : 1.8, 8, p[3], 0)).join(''),
-    tus: () => r(8, 8, 74, 28, dk ? '#20302A' : '#C3D0BB', 3) + '<text x="45" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="' + (dk ? '#9BE8C1' : '#1B2A1B') + '">10:24</text>' + [43, 59, 75].map((y, i) => r(8, y + 2, 74, 12, dk ? '#0B0C0D' : '#9CA3AB', 3) + r(8, y, 74, 12, p[1], 3) + r(24, y + 4.7, W[i], 2.6, p[4]) + r(13, y + 3, 6, 6, i ? p[2] : a, 1.5)).join('')
-  };
-  const nav = k === 'tus' ? [0, 1, 2, 3, 4].map(i => r(8 + i * 15, 95, 13.5, 11, i ? p[1] : a, 3)).join('') : (k === 'hat' ? r(0, 94, 90, 1.6, a, 0) : '') + [13, 29, 45, 61, 77].map((x, i) => k === 'hat' ? c(x, 95, 2.6, i ? p[0] : a, a, 1.4) + r(x - 2.5, 100, 5, 4, p[5]) : r(x - 2.5, 97, 5, 5, i ? p[5] : a)).join('');
-  return '<svg class="mini24" viewBox="0 0 90 110" aria-hidden="true"><clipPath id="m25' + k + '"><rect width="90" height="110" rx="9"/></clipPath><g clip-path="url(#m25' + k + ')"><rect width="90" height="110" fill="' + p[0] + '"/>' + B[k]() + nav + '</g><rect x=".5" y=".5" width="89" height="109" rx="8.5" fill="none" stroke="' + p[6] + '"/></svg>';
-};
-
-/* ----- Bugün'ün üstü: her arayüzde başka ----- */
-const op25 = x => 'data-act="ag-open" data-t="' + (x.k === 'gev' ? 'gev' : x.t) + '" data-id="' + esc(x.id || '') + '" data-gid="' + esc(x.gid || '') + '" data-d="' + x.d + '"';
-function moon25(cx, cy, R) { const a = moonInfo(Date.now()).age, S0 = 29.530588, w = a < S0 / 2, b = w ? a : S0 - a, k = Math.cos(2 * Math.PI * b / S0), rx = Math.abs(k) * R; return '<g transform="translate(' + cx + ' ' + cy + ')' + (w ? '' : ' scale(-1 1)') + '"><circle r="' + R + '" fill="#fff" fill-opacity=".16"/><path d="M0 ' + -R + 'A' + R + ' ' + R + ' 0 0 1 0 ' + R + 'A' + rx.toFixed(2) + ' ' + R + ' 0 0 ' + (k > 0 ? 0 : 1) + ' 0 ' + -R + 'Z" fill="#FFF6DC"/></g>'; }
-const HERO25 = {
-  gok(o) {
-    const W = Math.min(innerWidth, 1000), H = 158, s = sun25(), h = hNow25(), noon = (s[0] + s[1]) / 2, f = x => Math.cos(2 * Math.PI * (x - noon) / 24), f0 = f(s[0]), yh = H - 46, A = (yh - 20) / (1 - f0), X = x => x / 24 * W, Y = x => { const v = f(x) - f0; return v < 0 ? yh + 28 * (1 - Math.exp(v * A / 28)) : yh - v * A; };
-    let d = ''; for (let i = 0; i <= 48; i++) d += (i ? 'L' : 'M') + X(i / 2).toFixed(1) + ' ' + Y(i / 2).toFixed(1);
-    const day = h >= s[0] && h <= s[1], k = skyKey25(h, s), star = k === 'gece' || k === 'aksam' ? Array.from({ length: 34 }, (_, i) => '<circle cx="' + ((i * 197 + 31) % 1000) / 1000 * W + '" cy="' + ((i * 83) % 96) + '" r="' + (0.6 + (i % 4) * 0.28) + '" opacity="' + (0.35 + (i % 5) * 0.13) + '"/>').join('') : '';
-    const it = o.D.all.filter(x => x.time).map(x => { const t = hOf25(x.time); return '<g ' + op25(x) + ' role="button"><circle cx="' + X(t) + '" cy="' + Y(t) + '" r="17" fill="transparent"/><circle class="sk-i' + (x.done || t < h ? ' p' : '') + '" cx="' + X(t) + '" cy="' + Y(t) + '" r="5.5"/></g>'; }).join('');
-    const cx = cl25(X(h), 20, W - 20), cy = Y(h), left = Math.round(((day ? s[1] : h < s[0] ? s[0] : s[0] + 24) - h) * 60);
-    return '<section class="h25 gok"><div class="gk-t"><div class="h24-d">' + o.date + ', ' + (day ? Lx('gün batımına ', 'sunset in ') : Lx('gün doğumuna ', 'sunrise in ')) + fmtM(left) + '</div><p>' + o.ln + '</p>' + o.wx + o.al + '</div><svg viewBox="0 0 ' + W + ' ' + H + '" style="height:' + H + 'px" aria-hidden="true"><g fill="#fff">' + star + '</g><path d="M0 ' + yh + 'H' + W + '" stroke="#fff" stroke-opacity=".28" stroke-dasharray="2 5"/><path d="' + d + '" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>' +
-      (day ? '<circle cx="' + cx + '" cy="' + cy + '" r="24" fill="#FFD777" opacity=".25"/><circle cx="' + cx + '" cy="' + cy + '" r="13" fill="#FFE08A"/>' : moon25(cx, cl25(cy - 20, 24, yh - 6), 14)) + it + '<path class="gk-h" d="M0 ' + H + 'V' + (H - 20) + 'Q' + W * .16 + ' ' + (H - 34) + ' ' + W * .34 + ' ' + (H - 19) + 'T' + W * .7 + ' ' + (H - 21) + 'T' + W + ' ' + (H - 26) + 'V' + H + 'Z"/></svg></section>' + o.next;
-  },
-  hat(o) {
-    const dt = parseYmd(today()), n = hNow25(), L = o.D.open.filter(x => x.time && hOf25(x.time) >= n).slice(0, 3);
-    return '<section class="h25 hat"><div class="ht-r"><b>' + dt.getDate() + '</b><div><strong>' + esc(dt.toLocaleDateString(TR, { weekday: 'long' })) + Lx(' hattı', ' line') + '</strong><p>' + o.ln + '</p>' + o.wx + o.al + '</div></div><div class="ht-b">' + (L.length ? L.map((x, i) => '<button ' + op25(x) + '><b>' + x.time + '</b><span class="u">' + esc(x.title) + '</span><small>' + (i ? '' : v2Until(today(), x.time)) + '</small></button>').join('') : '<div><span>' + (o.D.open.length ? Lx('Saatli durak kalmadı, saatsizler listede', 'No timed stops left') : Lx('Son durak. Bugün bitti', 'Last stop. All done')) + '</span></div>') + '</div></section>';
-  },
-  kadran(o) {
-    const P = (h, r) => { const a = h / 12 * Math.PI; return (150 + Math.sin(a) * r).toFixed(1) + ' ' + (150 - Math.cos(a) * r).toFixed(1); }, arc = (a, b, r) => 'M' + P(a, r) + 'A' + r + ' ' + r + ' 0 ' + ((b - a + 24) % 24 > 12 ? 1 : 0) + ' 1 ' + P(b, r), s = sun25(), n = hNow25(); let tk = '', nm = '';
-    for (let i = 0; i < 96; i++) { const h = i / 4; tk += '<path d="M' + P(h, i % 4 ? 141 : i % 12 ? 137 : 133) + 'L' + P(h, 145) + '" class="' + (i % 12 ? i % 4 ? 'a' : 'b' : 'c') + '"/>'; } for (let h = 0; h < 24; h += 3) { const q = P(h, 121).split(' '); nm += '<text x="' + q[0] + '" y="' + q[1] + '">' + (h || 24) + '</text>'; }
-    const it = o.D.all.filter(x => x.time).map(x => { const t = hOf25(x.time), e = x.end ? hOf25(x.end) : t + (x.t === 'event' ? 1 : est25(S.items.get(x.id)) / 60), p = x.done || e < n; return '<g ' + op25(x) + ' role="button"><path d="' + arc(t, Math.max(e, t + 0.3) % 24, 97) + '" class="kd-i' + (p ? ' p' : '') + '"/><path d="' + arc(t, Math.max(e, t + 1.2) % 24, 97) + '" class="kd-x"/></g>'; }).join('');
-    const nx = o.nx, nd = nx && nx.d === today();
-    return '<section class="h25 kadran"><svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="148" class="kd-f"/><path d="' + arc(s[1], s[0], 97) + '" class="kd-n"/><g class="kd-t">' + tk + '</g><g class="kd-m">' + nm + '</g>' + it + '<path d="M' + P(n, 68) + 'L' + P(n, 143) + '" class="kd-h"/><circle cx="' + P(n, 68).split(' ')[0] + '" cy="' + P(n, 68).split(' ')[1] + '" r="4" class="kd-c"/><text x="150" y="147" class="kd-s">' + hm(new Date()) + '</text><text x="150" y="172" class="kd-l">' + esc(nd ? Lx('sıradaki ', 'next ') + nx.x.time : Lx('gün sakin', 'all quiet')) + '</text></svg><div class="kd-d"><div class="h24-d">' + o.date + '</div><p>' + o.ln + '</p>' + o.wx + o.al + '</div></section>' + o.next;
-  },
-  fis(o) {
-    const t0 = today(), y = +t0.slice(0, 4), n = daysBetween(y + '-01-01', t0) + 1, N = daysBetween(y + '-01-01', (y + 1) + '-01-01');
-    return '<section class="h25 fis"><b class="fs-n u">' + esc(settings().name ? settings().name + Lx(' için', '') : 'PUSULA') + '</b><div>' + o.date + ', ' + hm(new Date()) + '</div><div>' + Lx('Fiş ', 'No. ') + n + '/' + N + '</div>' + o.wx + o.al + '</section>';
-  },
-  tus(o) {
-    const SG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcfgd' }, PT = { a: 'M5 3H25L21 8H9Z', b: 'M27 5V26L22 23V10Z', c: 'M27 30V51L22 46V33Z', d: 'M5 53H25L21 48H9Z', e: 'M3 30V51L8 46V33Z', f: 'M3 5V26L8 23V10Z', g: 'M6 28L9 25H21L24 28L21 31H9Z' };
-    const T = hm(new Date()), dg = (c, x) => '<g transform="translate(' + x + ' 0)">' + 'abcdefg'.split('').map(k => '<path d="' + PT[k] + '"' + (SG[c].includes(k) ? '' : ' class="off"') + '/>').join('') + '</g>', X = [0, 34, 82, 116], ds = T.replace(':', '').split('');
-    const wd = Array.from({ length: 7 }, (_, i) => '<i class="' + (i === dow(today()) ? 'on' : '') + '">' + DAYS[i].slice(0, 2) + '</i>').join(''), tot = o.D.tot, pc = tot ? Math.round(o.D.done / tot * 12) : 0, nx = o.nx;
-    return '<section class="h25 tus"><div class="lcd"><div class="lcd-w">' + wd + '</div><div class="lcd-m"><svg viewBox="0 0 146 56" aria-label="' + T + '">' + ds.map((c, i) => dg(c, X[i])).join('') + '<rect x="71" y="16" width="5" height="6"/><rect x="71" y="34" width="5" height="6"/></svg><div><b>' + (tot ? o.D.done + '/' + tot : '0') + '</b><small>' + Lx('biten iş', 'done') + '</small></div></div><div class="lcd-p">' + Array.from({ length: 12 }, (_, i) => '<i class="' + (i < pc ? 'on' : '') + '"></i>').join('') + '</div>' + (nx ? '<button data-act="' + nx.x.act + '" ' + nx.x.attr + '><b>' + (nx.d === today() ? '' : tr('Yarın') + ' ') + nx.x.time + '</b> <span class="u">' + esc(nx.x.title) + '</span></button>' : '<p>' + o.ln + '</p>') + '</div>' + (o.wx || o.al ? '<div class="ts-x">' + o.wx + o.al + '</div>' : '') + '</section>';
-  }
-};
-(function () {
-  window.hero24 = function (H) {
-    const q = s => H.querySelector(s), al = q('.v2-alert'), wx = q('.vh-wx:not(.ask)'), nx = v2Next(), nd = nx && nx.d === today(), D = day25();
-    const o = { D, nx, al: al ? al.outerHTML : '', wx: wx ? wx.outerHTML : '', date: esc(parseYmd(today()).toLocaleDateString(TR, { day: 'numeric', month: 'long', weekday: 'long' })), ln: esc(((q('.vh-line') || {}).textContent || '').replace(/\s*\(~[^)]*\)/, '')),
-      next: nx ? '<button class="n24" data-act="' + nx.x.act + '" ' + nx.x.attr + '><small>' + (nd ? tr('Sıradaki') + ', ' + v2Until(nx.d, nx.x.time) : tr('Yarın')) + '</small><span><b>' + nx.x.time + '</b><em class="u">' + esc(nx.x.title) + '</em></span></button>' : '' };
-    return (HERO25[ui21Cur()] || HERO25.gok)(o);
-  };
-  const pt = PAGE24.today;
-  PAGE24.today = function (c) {
-    pt(c); const h = c.querySelector('.h25'); if (!h) return; const D = day25(), k = ui21Cur(), hd = c.querySelector('.t4-head'), li = c.querySelector('.t4-list'), eta = D.min ? '<small>' + ab25(D.min) + (D.end ? Lx(', ' + D.end + ' gibi biter', ', done by ' + D.end) : Lx(', bugüne sığmaz', ', too much for today')) + '</small>' : '';
-    if (hd && k !== 'fis') hd.insertAdjacentHTML('beforeend', eta);
-    if (k === 'hat' && li) { const n = hNow25(), R = [...li.querySelectorAll('.ag-row')], i = R.findIndex(r => { const t = (r.querySelector('.ag-time') || {}).textContent || ''; return /^\d/.test(t) && hOf25(t.slice(0, 5)) > n; }), tr25 = '<div class="tr25"><i></i><span>' + Lx('Şu an buradasın', 'You are here') + '</span><b>' + hm(new Date()) + '</b></div>'; i >= 0 ? R[i].insertAdjacentHTML('beforebegin', tr25) : li.insertAdjacentHTML('beforeend', tr25); }
-    if (k === 'fis') {
-      const p = document.createElement('div'); p.className = 'paper25'; h.before(p); p.append(h); const e = li || c.querySelector('.t4-empty'); if (hd) hd.remove(); if (e) p.append(e);
-      const w = D.left, bars = (today().replace(/-/g, '') + '0427').split('').map(x => '<i style="width:' + (1 + x % 4) + 'px"></i><i class="s" style="width:' + (1 + (x * 3) % 4) + 'px"></i><i style="width:' + (1 + (+x + 1) % 3) + 'px"></i><i class="s" style="width:2px"></i>').join('');
-      p.insertAdjacentHTML('beforeend', '<dl class="fs-t"><div><dt>' + Lx('Kalan iş', 'Left') + '</dt><dd>' + w + '</dd></div><div><dt>' + Lx('Biten', 'Done') + '</dt><dd>' + D.done + '</dd></div><div class="t"><dt>' + Lx('Toplam süre', 'Total time') + '</dt><dd>' + (D.min ? fmtM(D.min) : '0' + Lx(' dk', ' min')) + '</dd></div>' + (D.min ? '<div><dt>' + Lx('Tahmini bitiş', 'Done by') + '</dt><dd>' + (D.end || Lx('bugüne sığmaz', 'not today')) + '</dd></div>' : '') + '</dl><div class="fs-b" aria-hidden="true">' + bars + '</div>');
-    }
-  };
-})();
-setInterval(() => { if (S.tab !== 'today' || document.hidden || $('#sheetRoot').classList.contains('open')) return; const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; if (ui21Cur() === 'gok') ui21Vars(); render(); }, 60000); // gökyüzü, saat ve hat dakikada bir ilerler
-document.addEventListener('pointerdown', e => { if (document.documentElement.dataset.ui21 === 'tus' && e.target.closest && e.target.closest('button,.ag-row') && navigator.vibrate && !e.target.closest('#toolBody')) try { navigator.vibrate(6); } catch (x) { /* */ } }, { passive: true });
 
 /* ===================== 3) Hızlı yönetim: her sayfada aynı yerde, bekleyenleri tek tek ===================== */
 const svT25 = async t => { await save(t, { silent: true }); if (t.type === 'task') Cal.upsertTask(t); };
@@ -171,27 +73,7 @@ const Q25 = {
   menu: () => Q25.today().concat(free25(), Q25.mail(), Q25.pencere()),
   settings: () => { const st = settings(); return [set25('ui21', Lx('Arayüz', 'Look'), UI21_K.map(k => [k, ui21Name(k)]), ui21Cur()), set25('theme', Lx('Açık mı, koyu mu?', 'Light or dark?'), [['light', Lx('Açık', 'Light')], ['dark', Lx('Koyu', 'Dark')], ['auto', Lx('Telefona uy', 'Auto')]], st.theme), set25('font', Lx('Yazı tipi', 'Font'), FONT24.map(f => [f[0], f[1]]), st.font), set25('fs', Lx('Yazı boyu', 'Text size'), [['0.8', '%80'], ['0.9', '%90'], ['1.0', '%100']], (Number(st.fs) || 1).toFixed(1))]; }
 };
-const QB25 = { // düğmeler: [⋯ içindeki işin kimliği, simge, ad]
-  today: [['fit', 'fit25', ['Yerleştir', 'Fit in']], ['focus', 'goal', ['Odaklan', 'Focus']], ['close', 'moon', ['Günü kapat', 'Close day']]],
-  agenda: [['free', 'gap25', ['Boş saat', 'Free time']], ['today', 'today', ['Bugün', 'Today']], ['cd', 'flag', ['Geri sayım', 'Countdown']]],
-  info: [['list', 'list', ['Liste', 'List']], ['sort', 'sort', ['Sırala', 'Sort']], ['arch', 'archive', ['Arşiv', 'Archive']]],
-  pencere: [['line', 'line25', ['Satır yaz', 'Write']], ['wiki', 'idea', ['Merak', 'Curious']], ['edit', 'settings', ['Düzenle', 'Edit']]],
-  mail: [['refresh', 'fresh25', ['Yenile', 'Refresh']], ['unread', 'unread', ['Okunmamış', 'Unread']], ['clean', 'broom', ['Temizlik', 'Clean']]],
-  tools: [['t5', 'clock', ['5 dk say', '5 min']], ['t25', 'clock', ['25 dk say', '25 min']], ['calc', 'calc', ['Hesap', 'Calc']]],
-  games: [['stats', 'chart25', ['İstatistik', 'Stats']], ['rand', 'dice', ['Rastgele', 'Random']], ['ged', 'settings', ['Düzenle', 'Edit']]],
-  menu: [['find', 'search', ['Ara', 'Find']], ['!ui21', 'pal21', ['Arayüz', 'Look']], ['nav', 'menu', ['Alt menü', 'Bar']]],
-  settings: [['!ui21', 'pal21', ['Arayüz', 'Look']], ['sync', 'sync', ['Eşitle', 'Sync']], ['backup', 'down', ['Yedekle', 'Back up']]]
-};
 const QT25 = { info: ['Notları tek tek gez', 'Go through notes'], tools: ['Araçları tek tek düzenle', 'Edit tools'], games: ['Sıradaki oyunlar', 'Next games'], settings: ['Sırayla ayarla', 'Set up'], menu: ['Hepsini tek tek hallet', 'Clear everything'], pencere: ['Okunacakları bitir', 'Clear reading'], mail: ['Okunmamışları bitir', 'Clear unread'] };
-const rest25 = k => QB25[k].filter(q => q[0][0] === '!' || q16All(k).some(x => x[0] === q[0])).map(q => '<button data-act="' + (q[0][0] === '!' ? q[0].slice(1) : 'q16-run') + '" data-k="' + k + '" data-id="' + q[0] + '">' + icon(q[1], 'sm') + '<span>' + Lx(q[2][0], q[2][1]) + '</span></button>').join('');
-function bar25(k) {
-  if (!QB25[k] || (k === 'mail' && !Mail.on())) return ''; let L = []; try { L = Q25[k](); } catch (e) { console.warn('q25', e); } const n = L.length, t = QT25[k] || ['Tek tek hallet', 'One by one'], sec = k === 'info' || k === 'mail';
-  const go = k === 'pencere' && !n ? penOrder().filter(penOn).filter(x => x !== 'soz').length : 0; if (go) return '<div class="qm25"><button class="qm25-g" data-act="q16-run" data-k="pencere" data-id="flow"><b>' + go + '</b><span>' + Lx('Kutuları sırayla gez', 'Browse all tiles') + '</span></button>' + rest25(k) + '</div>';
-  return '<div class="qm25"><button class="qm25-g" data-act="dk25" data-k="' + k + '"' + (n ? '' : ' disabled') + '><b>' + (n || icon('check', 'sm')) + '</b><span>' + (n ? Lx(t[0], t[1]) : Lx('Bekleyen yok', 'Nothing waiting')) + (n && sec ? '<small>' + ab25(Math.max(1, Math.ceil(n * 8 / 60))) + '</small>' : '') + '</span></button>' +
-    rest25(k) + '</div>';
-}
-Object.keys(QB25).forEach(k => { const f = PAGE24[k]; PAGE24[k] = function (c) { if (f) f(c); const h = bar25(k); if (!h) return; const a = k === 'today' ? c.querySelector('.n24,.paper25') || c.querySelector('.h25') : null; if (a) (ui21Cur() === 'hat' || ui21Cur() === 'tus' ? c.querySelector('.h25') : a).insertAdjacentHTML('afterend', h); else { const t = document.createElement('template'); t.innerHTML = h; c.prepend(t.content); } }; });
-
 let DK25 = null, dkBusy = 0;
 (function () { const tt = toast; window.toast = function (m, a) { if (dkBusy && DK25) { DK25.msg = m; if (a && /geri al|undo/i.test(a.label)) DK25.un = a.fn; return; } return tt.apply(this, arguments); }; })();
 function dk25Open(k) { const L = Q25[k](); if (!L.length) return; DK25 = { k, L, i: 0, n: 0, h: [], at: Date.now() }; dk25Draw(); }

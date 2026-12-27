@@ -13,7 +13,7 @@ const FONT24 = [['carlito', 'Calibri'], ['plex', 'Plex'], ['source', 'Source'], 
 /* ===================== 2) Beş arayüz ===================== */
 // renk dizisi: [zemin, yüzey, yüzey2, yazı, soluk, silik, çizgi, vurgu, vurgu üstü yazı]
 Object.keys(UI21).forEach(k => delete UI21[k]);
-/* arayüzlerin kendisi v25.js'te */
+/* arayüzlerin kendisi v26.js'te */
 UI21_K.splice(0, UI21_K.length, ...Object.keys(UI21));
 const Y24 = '2027-01-02';
 window.ui21Rot = () => UI21_K.slice();
