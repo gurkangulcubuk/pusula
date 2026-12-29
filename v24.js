@@ -62,7 +62,7 @@ Object.assign(ACTIONS, {
 });
 
 /* alt menü: bütün sayfalar */
-const NAV24 = ['today', 'agenda', 'info', 'pencere', 'mail', 'tools', 'menu'];
+const NAV24 = ['today', 'agenda', 'pencere', 'info', 'menu']; // 8.0: Posta, Araçlar ve Oyunlar Menü'de
 NAV5_DEF.splice(0, NAV5_DEF.length, ...NAV24);
 (function () {
   const rn = render;

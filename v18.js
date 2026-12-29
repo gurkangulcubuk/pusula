@@ -4,7 +4,7 @@
 /* ===================== Bölüm adları ===================== */
 const NM18 = { // [normal], [ironik], [esprili]; ilk normal varsayılan
   today: [['Bugün', 'Gün özeti', 'Bugünün işleri', 'Günlük', 'Bugün ne var', 'Gündem', 'Günün planı'], ['Yine bir gün', 'Bitmeyen bugün', 'Bugün de geçer', 'Planlı kaos', 'Kahramanlık günü', 'Bugünlük bu kadar', 'Sabah sözleri'], ['Ne var ne yok', 'Günün kokpiti', 'Kahve ve plan', 'Şimdiki zaman', 'Günün manşeti', 'Bugünün menüsü', 'Gün ışığı']],
-  pencere: [['Ufuk', 'Pencere', 'Keşif', 'Dünya', 'Günün seçkisi', 'İlham', 'Bakış'], ['Haber yok, iyi haber', 'Dünyadan kaçış', 'Ekran dışı hayat', 'Biraz da başka şeyler', 'Dalgın bakış', 'Uzaklara dalış', 'Pencereden ibaret'], ['Ufuk çizgisi', 'Dürbün', 'Seyir terası', 'Manzara odası', 'Cam kenarı', 'Pencere önü', 'Gözlem kulesi']],
+  pencere: [['Hayatım', 'Ben', 'Yaşam', 'Günlük hayat', 'Kendim', 'Genel durum', 'Takip'], ['Kontrol bende', 'Her şey yolunda', 'Planlı hayat', 'Disiplin abidesi', 'Örnek vatandaş', 'Yeni ben', 'Mükemmel düzen'], ['Hayat bilgisi', 'Yönetim kurulu', 'Kontrol odası', 'Karne', 'Bakım onarım', 'Ana kumanda', 'Benim cumhuriyet']],
   agenda: [['Ajanda', 'Program', 'Takvim', 'Plan', 'Akış', 'Randevular', 'Günler'], ['Zamanın efendisi', 'Hepsi bir güne sığar', 'Yarın hallederim', 'Programsız program', 'Söz verdiklerim', 'Kaçış yok', 'Bitmeyen takvim'], ['Takvim-i Vekayi', 'Zaman makinesi', 'Sıra sende', 'Gelecek zaman', 'Randevu-ı Hümayun', 'Takvim yaprağı', 'Saat kulesi']],
   info: [['Bilgi', 'Notlar', 'Arşiv', 'Defter', 'Kayıtlar', 'Bilgi bankası', 'Belgeler'], ['Unutmayayım diye', 'Bir yerde yazıyordu', 'Sonra okurum', 'Hafızam burada', 'Kayıp eşyalar', 'Hepsi aklımda', 'Bir ara bakarım'], ['Hafıza sarayı', 'Kara kutu', 'İkinci beyin', 'Not defter-i kebir', 'Hafıza kartı', 'Bilgi küpü', 'Kütüphane köşesi']],
   mail: [['Posta', 'E-posta', 'Gelen kutusu', 'Mesajlar', 'Yazışmalar', 'Mailler', 'Posta kutusu'], ['Okunmamış hayatım', 'Spam olmayanlar', 'Cevap bekleyenler', 'Yine mi mail', 'Sıfır gelen kutusu hayali', 'Bülten mezarlığı', 'Bir ara cevaplarım'], ['Postacı', 'Mektup var', 'Zarf açacağı', 'Güvercin', 'Posta güvercini', 'Kuşla gelen', 'Mektup kutusu']],
@@ -32,12 +32,8 @@ const NM18_STY = ['classic', 'ironic', 'witty'];
 const nm18Cat = (k, v) => { if (!v) return -1; const L = NM18[k] || []; for (let i = 0; i < 3; i++) if ((L[i] || []).includes(v)) return i; return 3; };
 /* kullanıcı isteği (20 Aralık 00:10): adlar sıfırlansın; eskileri geri alınabilsin diye saklanır */
 NEW_FLAGS.g59names = 1;
-async function nm18Reset() {
-  const st = settings(); if (st.g59names) return; if (!migReady()) return setTimeout(nm18Reset, 3000);
-  const had = Object.keys(st.titles || {}).length || Object.keys(st.ironicKeep || {}).length || (st.titleStyle && st.titleStyle !== 'classic');
-  if (had) st.titlesBak = { titles: st.titles || {}, ironicKeep: st.ironicKeep || {}, titleStyle: st.titleStyle || 'classic', at: Date.now() };
-  st.titles = {}; st.ironicKeep = {}; st.titleStyle = 'classic'; st.g59names = 1; await save(st, { silent: true }); render();
-}
+/* 8.0: kendiliğinden çalışan sıfırlama KALDIRILDI. İşaret kaybolunca (yalnız ayarlar sıfırlanınca, eski yedek, yeni cihaz) bütün kayıtları siliyordu. Yalnız işareti koyar, hiçbir kayda dokunmaz. */
+async function nm18Reset() { const st = settings(); if (st.g59names) return; if (!migReady()) return setTimeout(nm18Reset, 3000); st.g59names = 1; await save(st, { silent: true }); }
 document.addEventListener('DOMContentLoaded', () => setTimeout(nm18Reset, 2600));
 let NM18S = { top: 0 };
 window.openNames = function () {

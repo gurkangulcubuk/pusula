@@ -30,7 +30,8 @@
 /* ===================== Planla artık Ajanda'nın içinde ===================== */
 function agSubs() {
   const out = [['flow', Lx('Akış', 'Timeline')]];
-  planSubs().forEach(x => { if (x.k !== 'calendar') out.push([x.k, x.label]); });
+  planSubs().forEach(x => { if (x.k !== 'calendar' && x.k !== 'habits') out.push([x.k, x.label]); }); // 8.0: alışkanlıklar Hayatım'da
+  out.push(['proj', Lx('Projeler', 'Projects')], ['wait', Lx('Beklenen', 'Waiting')]);
   return out;
 }
 (function () {
@@ -41,16 +42,17 @@ function agSubs() {
     let body;
     if (k === 'tasks') body = viewTasks().replace(/<form class="quick-add" data-form="quick-task">[\s\S]*?<\/form>/, '');
     else if (k === 'routines') body = viewRoutines();
-    else if (k === 'habits') body = viewHabits();
+    else if (k === 'proj') body = viewProj30();
+    else if (k === 'wait') body = viewWait30();
     else if (k.startsWith('c:')) body = viewCustom(k.slice(2));
     else body = va();
     return seg + body;
   };
   const go = ACTIONS.go;
   const SUBOF = { tasks: 'tasks', routines: 'routines', habits: 'habits', calendar: 'flow' };
-  ACTIONS.go = el => { const k = el.dataset.k; const sub = SUBOF[k] || (k && k.startsWith('c:') && (cmod(k.slice(2)) || {}).home === 'plan' ? k : null); if (sub) { if (k === 'tasks') S.taskFilter = 'open'; if (k === 'calendar') { S.calSel = today(); S.calMonth = null; S.agView = null; } S.agSub = sub; lsSet('pusula.agSub', sub); return navTo('agenda'); } return go(el); };
+  ACTIONS.go = el => { const k = el.dataset.k; if (k === 'habits' || k === 'goals') return life30('alis'); const sub = SUBOF[k] || (k && k.startsWith('c:') && (cmod(k.slice(2)) || {}).home === 'plan' ? k : null); if (sub) { if (k === 'tasks') S.taskFilter = 'open'; if (k === 'calendar') { S.calSel = today(); S.calMonth = null; S.agView = null; } S.agSub = sub; lsSet('pusula.agSub', sub); return navTo('agenda'); } return go(el); };
   const nt = navTo;
-  window.navTo = function (k, sub) { if (k === 'plan') { S.agSub = sub === 'calendar' || !sub ? 'flow' : sub; lsSet('pusula.agSub', S.agSub); k = 'agenda'; sub = null; } return nt(k, sub); };
+  window.navTo = function (k, sub) { if (k === 'plan' && sub === 'habits') return life30('alis'); if (k === 'plan') { S.agSub = sub === 'calendar' || !sub ? 'flow' : sub; lsSet('pusula.agSub', S.agSub); k = 'agenda'; sub = null; } return nt(k, sub); };
 })();
 ACTIONS['ag-sub'] = el => { S.agSub = el.dataset.k; lsSet('pusula.agSub', S.agSub); window.scrollTo(0, 0); render(); };
 
@@ -110,6 +112,7 @@ function g9DaySummary(d) {
   const cfg = agCfg(), its = agDay(d, cfg).filter(x => !x.done), ov = d === today() ? agOverdue(cfg).filter(x => !x.done).length : 0;
   const n = t => its.filter(x => x.t === t).length, parts = [];
   if (n('task')) parts.push(Lx(n('task') + ' görev', n('task') + ' tasks')); if (n('event')) parts.push(Lx(n('event') + ' etkinlik', n('event') + ' events')); if (n('routine')) parts.push(Lx(n('routine') + ' tekrarlı iş', n('routine') + ' routines'));
+  if (n('life')) parts.push(its.filter(x => x.t === 'life').map(x => x.title).slice(0, 2).join(', '));
   const first = its.find(x => x.time);
   let body = parts.length ? parts.join(' · ') + (first ? Lx(' · ilki ' + first.time + ' ' + first.title, ' · first ' + first.time + ' ' + first.title) : '') : Lx('Takvimin boş görünüyor.', 'Your day looks free.');
   if (ov) body += Lx(' · ' + ov + ' gecikmiş', ' · ' + ov + ' overdue');

@@ -1,6 +1,6 @@
 'use strict';
 /* PUSULA — kişisel planlama ve bilgi pusulası */
-const VERSION = '7.5.0';
+const VERSION = '8.0.0';
 // Google Cloud OAuth istemci kimliği (herkese açık bir kimliktir, gizli değildir). Boşsa Ayarlar'dan girilir.
 const DRIVE_CLIENT_ID = '723542278040-0hso9u3j7q5og7htu6dradpgaaudpp4m.apps.googleusercontent.com';
 
@@ -502,7 +502,10 @@ const Drive = {
       if (!it || !it.id || !it.type) return; seen.add(it.id);
       const loc = S.items.get(it.id);
       if (it.id === 'settings' && loc) { // alan alan birleştir
-        const m = setMerge(loc, it); if (JSON.stringify(setFlat(m.rec)) === JSON.stringify(setFlat(loc))) { if (m.up && !loc._dd) { loc._dd = 1; toPut.push(loc); } return; }
+        // 8.0: Drive'a ilk kez bağlanan yeni cihaz varsayılan ayarlarını ötekilerin üstüne yazmasın; Drive'daki ayar kazanır
+        const neu = !this.cfg.lastRemote && loc.created && it.created && loc.created > it.created; let L = loc;
+        if (neu) { const fr = setFlat(it); L = Object.assign({}, loc, { updated: 0, created: it.created, _ft: {} }); Object.keys(loc._ft || {}).forEach(k => { if (!(k in fr)) L._ft[k] = loc._ft[k]; }); }
+        const m = setMerge(L, it); if (JSON.stringify(setFlat(m.rec)) === JSON.stringify(setFlat(loc))) { if (m.up && !loc._dd) { loc._dd = 1; toPut.push(loc); } return; }
         if (m.up) m.rec._dd = 1; S.items.set('settings', m.rec); S.setSnap = setFlat(m.rec); S.setSnapFor = m.rec; toPut.push(m.rec); changed = true; return;
       }
       if (!loc || (it.updated || 0) > (loc.updated || 0)) { delete it._dirty; delete it._dd; S.items.set(it.id, it); toPut.push(it); changed = true; }
@@ -1938,7 +1941,7 @@ async function importData(file) {
     if (data.app !== 'PUSULA' || !Array.isArray(data.items)) throw new Error('Bu bir PUSULA yedeği değil');
     const toPut = [], valid = data.items.filter(it => it && it.id && it.type && !(typeof MONEY_TYPES !== 'undefined' && MONEY_TYPES.includes(it.type)));
     const gone = valid.filter(it => { const loc = S.items.get(it.id); return loc && loc.deleted && !it.deleted; }), back = gone.length && ask('Yedekte olup sonradan sildiğin ' + gone.length + ' kayıt var. Onlar da geri gelsin mi?') ? new Set(gone) : new Set();
-    valid.forEach(it => { const loc = S.items.get(it.id); if (back.has(it)) it.updated = Date.now(); if (!loc || (it.updated || 0) > (loc.updated || 0)) { it._dd = 1; S.items.set(it.id, it); toPut.push(it); } });
+    valid.forEach(it => { const loc = S.items.get(it.id); if (back.has(it)) it.updated = Math.max(Date.now(), (loc.updated || 0) + 1); if (!loc || (it.updated || 0) > (loc.updated || 0)) { it._dd = 1; S.items.set(it.id, it); toPut.push(it); } });
     await DB.putMany(toPut); thumbCache.clear(); render(); Drive.schedule(500);
     toast(toPut.length + ' kayıt içe aktarıldı');
   } catch (e) { toast('İçe aktarılamadı: ' + e.message); }

@@ -1,8 +1,8 @@
 /* PUSULA 5.4 — Pencere'nin adı Ufuk; her sayfaya yenilikler; oyunlar gerçekçi (games2.js, v4.js'te) */
 
 /* ===================== Ufuk (eski adı Pencere; anahtar hâlâ 'pencere') ===================== */
-TITLES.pencere = { tr: ['Ufuk', 'Ufuk çizgisi'], en: ['Horizon', 'Skyline'] };
-TITLE_OPTS.pencere = { tr: [['Ufuk', 'Pencere'], ['Ufuk çizgisi', 'Dürbün', 'Seyir terası']], en: [['Horizon', 'Window'], ['Skyline', 'Binoculars', 'Viewing deck']] };
+TITLES.pencere = { tr: ['Hayatım', 'Hayat bilgisi'], en: ['My life', 'Life skills'] };
+TITLE_OPTS.pencere = { tr: [['Hayatım', 'Ben'], ['Hayat bilgisi', 'Yönetim kurulu', 'Kontrol odası']], en: [['My life', 'Me'], ['Life skills', 'The board', 'Control room']] };
 TITLE_SUGGEST.pencere = { tr: TITLE_OPTS.pencere.tr[1], en: TITLE_OPTS.pencere.en[1] };
 Object.assign(NEW_FLAGS, { g54ufuk: 1 });
 (function () { // bir kez: elle "Pencere" seçilmiş başlığı kaldır

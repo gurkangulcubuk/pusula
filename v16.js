@@ -7,28 +7,8 @@ DEFAULT_SETTINGS.today = DEFAULT_SETTINGS.today.filter(x => x.k !== 'money' && x
 DEFAULT_SETTINGS.tabs = DEFAULT_SETTINGS.tabs.filter(x => x.k !== 'money');
 NEW_FLAGS.g57money = 1; NEW_FLAGS.g57tip = 1;
 const g16Strip = i => { if (i.money) { i = Object.assign({}, i); delete i.money; } if (i.type === 'routine' && i.cost != null) { i = Object.assign({}, i); i.cost = null; i.hist = (i.hist || []).map(h => ({ d: h.d })); } if (i.id === 'settings') { i = Object.assign({}, i); MONEY_KEYS.forEach(k => delete i[k]); } return i; };
-async function g16MoneyWipe() { // kullanıcı isteği (19 Aralık 22:03): "cüzdana dair her şeyi sil"
-  const st = settings(); if (st.g57money) return; if (!migReady()) return setTimeout(g16MoneyWipe, 3000);
-  const all = [...S.items.values()].filter(i => !i.deleted), mItems = all.filter(i => MONEY_TYPES.includes(i.type));
-  const linked = all.filter(i => (i.type === 'task' || i.type === 'routine') && (i.money || (i.type === 'routine' && i.cost != null)));
-  let safe = null;
-  if (mItems.length || linked.length || MONEY_KEYS.some(k => k in st)) {
-    await autoSnapshot(true, Lx('Cüzdan silinmeden önce', 'Before wallet removal'));
-    const snaps = (await DB.getMeta('snaps')) || []; safe = snaps.filter(x => String(x.id).startsWith('pre-')).sort((a, b) => b.at - a.at)[0];
-    for (const x of snaps) { if (safe && x.id === safe.id) continue; const d = await DB.getMeta('snap:' + x.id); if (!d || !Array.isArray(d.items)) continue; const n0 = d.items.length; d.items = d.items.filter(i => !MONEY_TYPES.includes(i.type)).map(g16Strip); await DB.setMeta('snap:' + x.id, d); x.n = d.items.length; if (n0 !== x.n) { /* sayı güncellendi */ } }
-    await DB.setMeta('snaps', snaps);
-  }
-  const now = Date.now();
-  for (const it of mItems) { const o = { id: it.id, type: it.type, deleted: true, created: it.created || now }; if (it.gev) o.gev = it.gev; S.items.set(it.id, o); await save(o, { silent: true }); }
-  for (const it of linked) { const o = g16Strip(it); Object.assign(it, o); delete it.money; await save(it, { silent: true }); }
-  MONEY_KEYS.forEach(k => { delete st[k]; });
-  st.today = (st.today || []).filter(x => x.k !== 'money' && x.k !== 'counters'); st.tabs = (st.tabs || []).filter(x => x.k !== 'money');
-  if (Array.isArray(st.nav5)) st.nav5 = st.nav5.filter(k => k !== 'money'); if (Array.isArray(st.nav)) st.nav = st.nav.filter(k => k !== 'money');
-  if (st.alerts) delete st.alerts.money;
-  st.g57money = 1; await save(st, { silent: true });
-  if (typeof Cal !== 'undefined' && Cal.ready()) Cal.flushRoutines().catch(() => {});
-  if (mItems.length) render();
-}
+/* 8.0: kendiliğinden çalışan sıfırlama KALDIRILDI. İşaret kaybolunca (yalnız ayarlar sıfırlanınca, eski yedek, yeni cihaz) bütün kayıtları siliyordu. Yalnız işareti koyar, hiçbir kayda dokunmaz. */
+async function g16MoneyWipe() { const st = settings(); if (st.g57money) return; if (!migReady()) return setTimeout(g16MoneyWipe, 3000); st.g57money = 1; await save(st, { silent: true }); }
 document.addEventListener('DOMContentLoaded', () => setTimeout(g16MoneyWipe, 2500));
 
 /* ===================== Oyunlar: sıfırlamadan sonra eski oyunlar geri gelmesin ===================== */

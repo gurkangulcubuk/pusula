@@ -481,6 +481,7 @@ add27('settings', 1, [['week', 'week27', 'Her güne biri', 'Weekly', 'Her güne 
 /* ===================== 14) Beş arayüz: her birinin kendi inceliği ===================== */
 const pvT27 = L => { const o = []; L.forEach(e => (e.matches('b,h3,.u') ? [e] : [...e.querySelectorAll('h3,b.u,.ag-t,.pt23 b,.set-row .grow>div:first-child,.otd-h b,b')]).forEach(x => { const t = x.textContent.trim().replace(/\s+/g, ' '); if (t.length > 2 && t.length < 34 && !/^[\d%.,:/ ]+$/.test(t) && !o.includes(t)) o.push(t); })); return o.slice(0, 3).join(', '); };
 function pv27(k, s) { // kapalı çekmecenin altında ne olduğu
+  if (k === 'pencere' || s.id === 'proj' || s.id === 'wait') return pv30(s.id);
   try {
     const t0 = today(), nm = (L, f) => L.slice(0, 2).map(f).join(', ');
     if (k === 'agenda') { const od = list('task').filter(t => !t.done); return { list: () => { const L = agDay(t0, agCfg()).filter(x => !x.done); return L.length ? Lx('Bugün ' + L.length + ' iş', L.length + ' today') : Lx('Bugün boş', 'Free today'); }, week: () => { const h = hrs27(weekStart(S.calSel || t0)).tot; return h ? hm27(h) + Lx(' dolu', ' planned') : Lx('Saatli iş yok', 'Nothing timed'); }, month: () => parseYmd(S.calSel || t0).toLocaleDateString(TR, { month: 'long', year: 'numeric' }), tasks: () => { const u = od.filter(t => !t.due).length; return Lx(od.length + ' bekliyor', od.length + ' open') + (u ? Lx(', ' + u + ' tarihsiz', ', ' + u + ' undated') : ''); }, routines: () => nm(list('routine'), r => r.title), habits: () => nm(list('habit'), h => h.title) }[s.id]?.() || ''; }

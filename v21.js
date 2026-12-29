@@ -239,12 +239,12 @@ setInterval(() => {
 const NM21_K = ['today', 'pencere', 'agenda', 'info', 'mail', 'tools', 'menu', 'settings'];
 const NM21 = [
   ['sade', ['Sade', 'Plain'], ['Varsayılan adlar', 'The defaults'], null],
-  ['kisa', ['Tek kelime', 'One word'], ['Kısa, alt menüye sığar', 'Short, fits the bar'], ['Gün', 'Dünya', 'Takvim', 'Notlar', 'Mektup', 'Alet', 'Daha', 'Ayar']],
-  ['defter', ['Defter dili', 'Notebook'], ['Kâğıt ve kalem çağrışımı', 'Paper and pen'], ['Sayfa', 'Kenar notu', 'Fihrist', 'Defter', 'Zarf', 'Çekmece', 'Dizin', 'Kalemlik']],
-  ['seyir', ['Seyir', 'Voyage'], ['Pusulaya yakışan denizci adları', 'Sailor names for a compass'], ['Rota', 'Dürbün', 'Seyir', 'Harita', 'Liman', 'Güverte', 'Kamara', 'Makine']],
-  ['gok', ['Gökyüzü', 'Sky'], ['Gün ışığından yıldızlara', 'From daylight to stars'], ['Güneş', 'Ufuk', 'Mevsim', 'Yıldızlar', 'Rüzgâr', 'Pusula', 'Bulut', 'Ayar']],
-  ['ev', ['Ev hali', 'At home'], ['Evdeki odalar gibi', 'Like rooms at home'], ['Mutfak', 'Balkon', 'Duvar takvimi', 'Kitaplık', 'Posta kutusu', 'Alet kutusu', 'Dolap', 'Sigorta']],
-  ['espri', ['Esprili', 'Witty'], ['Biraz gülümset', 'A little smile'], ['Kahve', 'Cam kenarı', 'Randevu', 'Hafıza', 'Güvercin', 'İsviçre çakısı', 'Gerisi', 'Vida']]
+  ['kisa', ['Tek kelime', 'One word'], ['Kısa, alt menüye sığar', 'Short, fits the bar'], ['Gün', 'Ben', 'Takvim', 'Notlar', 'Mektup', 'Alet', 'Daha', 'Ayar']],
+  ['defter', ['Defter dili', 'Notebook'], ['Kâğıt ve kalem çağrışımı', 'Paper and pen'], ['Sayfa', 'Ajandam', 'Fihrist', 'Defter', 'Zarf', 'Çekmece', 'Dizin', 'Kalemlik']],
+  ['seyir', ['Seyir', 'Voyage'], ['Pusulaya yakışan denizci adları', 'Sailor names for a compass'], ['Rota', 'Köprüüstü', 'Seyir', 'Harita', 'Liman', 'Güverte', 'Kamara', 'Makine']],
+  ['gok', ['Gökyüzü', 'Sky'], ['Gün ışığından yıldızlara', 'From daylight to stars'], ['Güneş', 'Dünya', 'Mevsim', 'Yıldızlar', 'Rüzgâr', 'Pusula', 'Bulut', 'Ayar']],
+  ['ev', ['Ev hali', 'At home'], ['Evdeki odalar gibi', 'Like rooms at home'], ['Mutfak', 'Salon', 'Duvar takvimi', 'Kitaplık', 'Posta kutusu', 'Alet kutusu', 'Dolap', 'Sigorta']],
+  ['espri', ['Esprili', 'Witty'], ['Biraz gülümset', 'A little smile'], ['Kahve', 'Karne', 'Randevu', 'Hafıza', 'Güvercin', 'İsviçre çakısı', 'Gerisi', 'Vida']]
 ];
 const nm21Def = k => { const t = TITLES[k]; if (!t) return k; const a = Array.isArray(t) ? t : (settings().lang === 'en' ? t.en : t.tr) || t.tr; return a[0]; };
 const nm21Cur = k => ((settings().titles || {})[k]) || nm21Def(k);
@@ -461,12 +461,12 @@ const S21 = {
   today: () => { const t0 = t21(), h = new Date().getHours(), tk = list('task'), o = [];
     const od = tk.filter(t => !t.done && t.due && t.due < t0).length; if (od) o.push(['od', '⏩', Lx(od + ' gecikmiş işi bugüne al', 'Move ' + od + ' overdue to today'), Lx('Tek dokunuşla hepsi bugünde', 'All at once'), A21('ov-all-today'), 9]);
     const un = tk.filter(t => !t.done && t.due === t0 && !t.time).length; if (un >= 2 && typeof sch19Open === 'function') o.push(['un', '🧩', Lx(un + ' saatsiz işi boşluklara yerleştir', 'Fit ' + un + ' untimed tasks'), Lx('Takvimdeki boş aralıklara dağıtır', 'Into free slots'), () => sch19Open(), 7]);
-    const dy = typeof dayGet === 'function' ? dayGet(t0) : null; if (!dy || dy.mood == null) o.push(['md', '🙂', Lx('Bugün nasılsın? İşaretle', 'How are you today?'), Lx('Ufuk’taki ruh hâli takvimine işlenir', 'Feeds your mood calendar'), () => { const e = $('.md18'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 4]);
+    const dy = typeof dayGet === 'function' ? dayGet(t0) : null; if (!dy || dy.mood == null) o.push(['md', '🙂', Lx('Bugün nasılsın? İşaretle', 'How are you today?'), Lx('Hayatım’daki ruh hâli takvimine işlenir', 'Feeds your mood calendar'), () => { const e = $('.md18'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 4]);
     if (h >= 17 && !tk.some(t => !t.done && t.due === addDays(t0, 1)) && typeof ym20Open === 'function') o.push(['ym', '🗓', Lx('Yarın boş görünüyor: planla', 'Tomorrow is empty: plan it'), Lx('Bugün yetişmeyenleri de taşıyabilirsin', 'Carry over what’s left'), () => ym20Open(), 8]);
     const hb = list('habit').filter(x => habitScheduled(x, t0) && !(x.log || {})[t0]).length; if (h >= 19 && hb) o.push(['hb', '🔁', Lx(hb + ' alışkanlık bugün işaretlenmedi', hb + ' habits not ticked today'), Lx('Gün bitmeden bak', 'Before the day ends'), A21('go', { k: 'habits' }), 6]);
     const at = +lsGet('pusula.br21', '0'); if (h >= 9 && h < 19 && !at) o.push(['br', '☕', Lx('50 dakika sonrası için mola kur', 'Set a break in 50 min'), Lx('Uzun oturuşlara küçük ara', 'A short pause helps'), () => ACTIONS['br21-set']({ dataset: { m: 50 } }), 2]);
     if (!tk.some(t => t.due === t0) && typeof pk20Open === 'function') o.push(['pk', '📦', Lx('Bugün sakin: bir iş paketi ekle', 'Quiet day: add a pack'), Lx('Hazır iş listeleri', 'Ready-made task sets'), () => pk20Open(), 3]);
-    o.push(['ln', '✎', Lx('Bugüne bir satır yaz', 'Write today’s line'), Lx('Ufuk › Günlük', 'Horizon › Journal'), A21('go', { k: 'pencere' }), 1]);
+    o.push(['ln', '✎', Lx('Bugüne bir satır yaz', 'Write today’s line'), Lx('Hayatım, Ufuk', 'My life, Horizon'), A21('go', { k: 'pencere' }), 1]);
     return o; },
   agenda: () => { const t0 = t21(), tk = list('task').filter(t => !t.done), o = [];
     const cnt = {}; tk.forEach(t => { if (t.due && t.due > t0 && t.due <= addDays(t0, 7)) cnt[t.due] = (cnt[t.due] || 0) + 1; }); const bz = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];

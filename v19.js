@@ -13,25 +13,8 @@ NEW_FLAGS.g510reset = 1;
 const R19_KEEP_TD = k => /^g2\.(set\.|bkbi\.cfg$|cfg$)/.test(k) || k === 'pomoCfg';
 const R19_SET = ['titlesBak', 'gameFav', 'gameHide', 'toolHide', 'menuHide', 'gm17', 'noteTpl', 'qa16', 'tk19', 'gw19'];
 const r19Info = () => { try { const r = JSON.parse(lsGet('pusula.r510', 'null')); return r && Date.now() < r.until ? r : null; } catch (e) { return null; } };
-async function r19Reset() {
-  const st = settings(); if (st.g510reset) return; if (!migReady()) return setTimeout(r19Reset, 3000);
-  const gone = [...S.items.values()].filter(i => !i.deleted && i.type !== 'settings' && i.type !== 'devnote' && !(i.type === 'tooldata' && R19_KEEP_TD(String(i.key || ''))));
-  if (gone.length) {
-    const data = backupData(); data.label = Lx('5.10 sıfırlaması öncesi', 'Before the 5.10 reset');
-    try { await DB.setMeta('snap:r510', data); lsSet('pusula.r510', JSON.stringify({ at: Date.now(), n: gone.length, until: Date.now() + 14 * 86400000 })); } catch (e) { console.warn('r510 yedek', e); return; } // yedek yoksa silme
-  }
-  const now = Date.now(), put = [];
-  for (const it of gone) { const o = { id: it.id, type: it.type, deleted: true, created: it.created || now, updated: now, _dd: 1 }; if (it.type === 'tooldata') o.key = it.key; if (it.type === 'tag' && it.scope) o.scope = it.scope; if (it.gev) o.gev = it.gev; S.items.set(o.id, o); put.push(o); }
-  if (put.length) { await DB.putMany(put); if (typeof thumbCache !== 'undefined') thumbCache.clear(); }
-  st.titles = {}; st.ironicKeep = {}; st.titleStyle = 'classic'; R19_SET.forEach(k => { delete st[k]; });
-  if (Array.isArray(st.custom) && st.custom.length) { st.custom = []; st.today = (st.today || []).filter(x => !String(x.k).startsWith('c:')); }
-  st.gSalt = uid(); st.g510reset = 1; await save(st, { silent: true });
-  S.noteColor = ''; S.noteArch = false;
-  if (typeof Cal !== 'undefined' && Cal.ready()) Cal.flushRoutines().catch(() => {}); // PUSULA'nın Google Takvim'e yazdığı kopyalar; kendi etkinliklerine dokunulmaz
-  Drive.schedule(300); setTimeout(() => Drive.flushNow(), 600);
-  render();
-  if (gone.length) toast(Lx('Veriler sıfırlandı · ' + gone.length + ' kayıt yedekte', 'Data reset · ' + gone.length + ' records backed up'), { label: Lx('Geri yükle', 'Restore'), fn: () => r19Restore() }, 9000);
-}
+/* 8.0: kendiliğinden çalışan sıfırlama KALDIRILDI. İşaret kaybolunca (yalnız ayarlar sıfırlanınca, eski yedek, yeni cihaz) bütün kayıtları siliyordu. Yalnız işareti koyar, hiçbir kayda dokunmaz. */
+async function r19Reset() { const st = settings(); if (st.g510reset) return; if (!migReady()) return setTimeout(r19Reset, 3000); st.g510reset = 1; await save(st, { silent: true }); }
 document.addEventListener('DOMContentLoaded', () => setTimeout(r19Reset, 2700));
 async function r19Restore() {
   const d = await DB.getMeta('snap:r510'); if (!d) return toast(Lx('Yedek bulunamadı', 'Backup not found'));

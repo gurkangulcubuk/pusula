@@ -145,12 +145,7 @@ function g6MonthSum() {
   const tick = () => {
     if (!migReady()) return;
     clearInterval(tm); const st = settings(); if (st.g43reset) return;
-    Object.keys(playPending).forEach(k => { if (k.startsWith(G_NS)) { clearTimeout(playT[k]); delete playPending[k]; } });
-    tdDelPrefix('g2');
-    try { Object.keys(localStorage).filter(k => /^pusula\.(gs|g2|word|mines|sudoku|nono|bkbi|hunt|code)\./.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* yok */ }
-    try { MS = null; SD = null; NN = null; CD = null; } catch (e) { /* yok */ }
-    st.g43reset = 1;
-    save(st, { silent: true }).then(() => { render(); setTimeout(() => toast(Lx('🎮 Oyun verileri sıfırlandı — yeni sezon. Artık aylık rekorlar da var.', '🎮 Game data reset — new season. Monthly records are here too.'), null, 7000), 700); });
+    st.g43reset = 1; save(st, { silent: true }); // 8.0: oyun verisi artık kendiliğinden silinmez, yalnız işaret konur
   };
   const tm = setInterval(tick, 2500); setTimeout(tick, 1800);
 })();

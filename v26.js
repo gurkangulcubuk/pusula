@@ -134,7 +134,7 @@ const is26 = k => { try { return (IS26[k] || Q25[k] || (() => []))(); } catch (e
 const IT26 = { tools: ['Araçlar', 'Tools'], games: ['Oyunlar', 'Games'], pencere: ['Kutular', 'Tiles'], settings: ['Ayarlar', 'Settings'], info: ['Notlar', 'Notes'], mail: ['Postalar', 'Mail'] };
 function kz26(k) {
   if (k === 'mail' && !Mail.on()) return ''; const I = is26(k), A = al26(k); if (!I.length && !A.length) return '';
-  let m = Z26.m[k] || (I.length && (!IS26[k] || k === 'games') ? 'i' : A.length ? 'a' : 'i'); if (m === 'i' && !I.length && !Z26.m[k]) m = 'a';
+  let m = Z26.m[k] || (I.length && (!IS26[k] || k === 'games' || k === 'pencere') ? 'i' : A.length ? 'a' : 'i'); if (m === 'i' && !I.length && !Z26.m[k]) m = 'a';
   const L = m === 'i' ? I : A, n = L.length, ky = k + m; let ix = Z26.i[ky] || 0; if (ix >= n) ix = Z26.i[ky] = 0; const c = L[ix], seg = (id, t, q) => '<button class="' + (m === id ? 'on' : '') + '" data-act="kz26-m" data-k="' + k + '" data-m="' + id + '">' + t + '<b>' + q + '</b></button>', it = IT26[k] || ['İşler', 'Tasks'];
   let b;
   if (!c) b = '<div class="kz-g"><span>' + (m === 'i' ? (k === 'info' ? Lx('Sırada not yok', 'No notes waiting') : Lx('Bekleyen iş yok', 'Nothing waiting')) : Lx('Bu sayfanın alanları tamam', 'All areas done')) + '</span>' + (m === 'i' && A.length ? '<button class="kz-x" data-act="kz26-m" data-k="' + k + '" data-m="a">' + Lx('Alanlara geç', 'Go to areas') + '</button>' : '') + '</div>';
@@ -144,7 +144,7 @@ function kz26(k) {
   else b = '<div class="kz-g"><div class="kz-t">' + icon(c.ic, 'sm') + '<b>' + esc(c.k) + '</b></div><button class="kz-x p w" data-act="kz26-g" data-k="' + k + '" data-id="' + c.id + '">' + c.b + '</button></div>';
   return '<section class="kz26"><div class="kz-h">' + (I.length || !IS26[k] ? seg('i', Lx(it[0], it[1]), I.length) : '') + seg('a', Lx('Alanlar', 'Areas'), A.length) + (n > 1 ? '<span class="kz-c"><button data-act="kz26-n" data-k="' + k + '" data-n="-1" aria-label="' + Lx('Önceki', 'Previous') + '">' + icon('left', 'sm') + '</button><i>' + (ix + 1) + '/' + n + '</i><button data-act="kz26-n" data-k="' + k + '" data-n="1" aria-label="' + Lx('Sonraki', 'Next') + '">' + icon('right', 'sm') + '</button></span>' : '') + '</div><div class="kz-b">' + b + '</div></section>';
 }
-const kzMode = k => Z26.m[k] || (is26(k).length && (!IS26[k] || k === 'games') ? 'i' : 'a');
+const kzMode = k => Z26.m[k] || (is26(k).length && (!IS26[k] || k === 'games' || k === 'pencere') ? 'i' : 'a');
 const kzCur = k => { const L = is26(k); return L[(Z26.i[k + 'i'] || 0) % (L.length || 1)]; };
 const kzNext = (k, m, d) => { const n = (m === 'i' ? is26(k) : al26(k)).length; Z26.i[k + m] = n ? (((Z26.i[k + m] || 0) + d) % n + n) % n : 0; };
 let kzBusy = 0;
@@ -164,7 +164,7 @@ document.addEventListener('input', e => { if (!e.target.classList || !e.target.c
 /* ===================== 4) Sayfanın bölümleri ===================== */
 const O26 = {}; let IN26 = false;
 const open26 = id => { O26[q16Key()] = id; if (typeof S.tab === 'string') O26[S.tab] = id; if (ui21Cur() === 'ekran') in26(true); };
-const SI26 = { list: 'list', week: 'agenda', month: 'grid', tasks: 'task', routines: 'repeat', habits: 'habit', inbox: 'mail', subs: 'bell', clean: 'broom', tools: 'tools', games: 'dice', look: 'pal21', use: 'settings', data: 'cloud', adv: 'more24' };
+const SI26 = { list: 'list', week: 'agenda', month: 'grid', tasks: 'task', routines: 'repeat', habits: 'habit', proj: 'box26', wait: 'later', inbox: 'mail', subs: 'bell', clean: 'broom', tools: 'tools', games: 'dice', look: 'pal21', use: 'settings', data: 'cloud', adv: 'more24' };
 const el26 = h => { const t = document.createElement('template'); t.innerHTML = h; return t.content; };
 function seg26(c) { // sayfadaki sekme satırı bölümlere dönüşür
   const g = [...c.children].find(e => e.matches('.seg.plan-seg')); if (!g) return null; const L = [...g.querySelectorAll('button')].map(b => ({ id: b.dataset.v || b.dataset.k || b.textContent.trim(), name: b.textContent.trim().replace(/\s*\d+$/, ''), on: b.classList.contains('on'), act: b.dataset.act, ds: Object.assign({}, b.dataset) })); g.remove(); L.forEach(s => { s.ic = SI26[s.id] || 'note'; }); return L.length > 1 ? L : null;
@@ -184,7 +184,7 @@ const SEC26 = {
 };
 ACTIONS['nk26'] = el => { const v = el.dataset.v; S.noteArch = v === 'arch'; S.noteKind = v === 'arch' ? 'all' : v; lsSet('pusula.noteKind', S.noteKind); render(); };
 const in26 = on => { if (on && !IN26) { IN26 = true; try { history.pushState({ tab: 1, s26: 1 }, ''); } catch (e) { /* */ } } else if (!on) IN26 = false; };
-window.addEventListener('popstate', () => { if (S.ignorePop || !IN26 || $('#sheetRoot').classList.contains('open')) return; IN26 = false; setTimeout(render, 0); }, true);
+window.addEventListener('popstate', () => { if (S.ignorePop || !IN26 || (history.state && history.state.s26) || $('#sheetRoot').classList.contains('open')) return; IN26 = false; setTimeout(render, 0); }, true);
 Object.assign(ACTIONS, {
   's26': el => { const p = q16Key(), id = el.dataset.i, s = (S.s26 || []).find(x => x.id === id), sk = ui21Cur(); if (!s) return;
     if (sk === 'cekmece' && el.getAttribute('aria-expanded') === 'true') { O26[p] = '-'; return render(); }
@@ -230,6 +230,7 @@ window.hero24 = function (H) {
 const secBtn = (s, cls, on) => '<button class="' + cls + (on ? ' on' : '') + '" data-act="s26" data-i="' + esc(s.id) + '"' + (cls === 'dr-h' ? ' aria-expanded="' + !!on + '"' : ' aria-pressed="' + !!on + '"') + ' style="--sc:' + ch26(s.ic) + '"><i>' + icon(s.ic) + '</i><span>' + esc(s.name) + '</span>' + (s.n ? '<em>' + s.n + '</em>' : '') + (cls === 'dr-h' ? icon('down', 'sm') : '') + '</button>';
 const app26 = (ic, name, at, n) => '<button class="ap26" ' + at + ' style="--sc:' + ch26(ic + name) + '"><i>' + ic + (n ? '<em>' + n + '</em>' : '') + '</i><span>' + esc(name) + '</span></button>';
 function wd26(k, c) { // ekran arayüzünde sayfanın özeti
+  if (k === 'pencere') return '<div class="wd26">' + genel30() + '</div>';
   if (k === 'today') { const L = c.querySelector('.t4-list'); if (!L) return ''; const R = [...L.querySelectorAll('.ag-row')]; return '<div class="wd26">' + R.slice(0, 4).map(r => r.outerHTML).join('') + (R.length > 4 ? '<button class="wd-m" data-act="s26" data-i="isler">' + Lx('Hepsi (' + R.length + ')', 'All (' + R.length + ')') + '</button>' : '') + '</div>'; }
   if (k === 'agenda') { const d = S.calSel || today(), R = agDay(d, agCfg()); return agStrip(d, agCfg()) + '<div class="wd26">' + (R.length ? R.slice(0, 4).map(agRow).join('') : '<p class="wd-e">' + relDay(d) + Lx(' boş', ' is free') + '</p>') + '</div>'; }
   if (k === 'info') { const R = list('note').filter(n => !n.archived).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updated || 0) - (a.updated || 0)).slice(0, 3); return R.length ? '<div class="wd26">' + R.map(n => '<button class="wd-n" data-act="open-note" data-id="' + n.id + '"><b class="u">' + esc(n.title || (n.body || '').split('\n')[0] || Lx('Adsız not', 'Untitled')) + '</b><small>' + relDay(ymd(new Date(n.updated || Date.now()))) + '</small></button>').join('') + '</div>' : ''; }
@@ -248,12 +249,12 @@ function build26(k, c) {
   else if (sk === 'kenar') { add(ks + kz); if (many) { const w = document.createElement('div'); w.className = 'kn26'; w.innerHTML = '<nav class="kn-r">' + secs.map(s => secBtn(s, 'kn-b', s === cur)).join('') + '</nav>'; w.append(body); box.append(w); } else box.append(body); }
   else if (sk === 'ekran') {
     const qn = k === 'info' && (S.noteQuery || '').trim(), qs = k === 'settings' && (S.setQ || '').trim().length >= 2;
-    if (['menu', 'tools', 'games', 'pencere'].includes(k)) {
+    if (['menu', 'tools', 'games'].includes(k)) {
       if (secs.length && st) add('<div class="kp-t">' + secs.map(s => secBtn(s, 'kt-b', s === cur)).join('') + '</div>'); add(kz); const all = st || !secs.length ? body : (() => { const d = document.createElement('div'); secs.forEach(s => s.els.forEach(e => d.append(e))); return d; })();
       const apps = [...all.querySelectorAll('.r24,.tool-tile,.gg24>button,.pt23')], g = document.createElement('div'); let h = '';
       apps.forEach(b => { const nm = (b.querySelector('.tt-name') || b.querySelector('b') || b.querySelector('span') || b).textContent.trim(), ic = b.querySelector('svg.i') ? b.querySelector('svg.i').outerHTML : '<b class="ap-e">' + ((b.querySelector('i') || {}).textContent || '•') + '</b>', at = [...b.attributes].filter(a => /^data-/.test(a.name)).map(a => a.name + '="' + esc(a.value) + '"').join(' '); h += app26(ic, nm, at, b.matches('.gg24>button') && g7Unfinished(b.dataset.k) ? '…' : ''); });
       all.querySelectorAll('.r24,.tool-tile,.gg24,.pt23,.pn23,.card.g24,.tool-grid,.h3-24:last-of-type,.f24').forEach(e => e.remove()); if (all.textContent.trim() || all.querySelector('input')) box.append(all); g.className = 'gi26'; g.innerHTML = h; box.append(g); const b = ks26Btns(k); if (b.length) add('<div class="gi-h">' + Lx('Kısayollar', 'Shortcuts') + '</div>' + ks);
-    } else if (many && !IN26 && !qn && !qs) { add(wd26(k, body) + kz + '<div class="gi26">' + secs.filter(s => !(k === 'today' && s.id === 'isler')).map(s => app26(icon(s.ic), s.name, 'data-act="s26" data-i="' + esc(s.id) + '"', s.n)).join('') + '</div>'); if (ks) add('<div class="gi-h">' + Lx('Kısayollar', 'Shortcuts') + '</div>' + ks); }
+    } else if (many && !IN26 && !qn && !qs) { add(wd26(k, body) + kz + '<div class="gi26">' + secs.filter(s => !(k === 'today' && s.id === 'isler') && !(k === 'pencere' && s.id === 'genel')).map(s => app26(icon(s.ic), s.name, 'data-act="s26" data-i="' + esc(s.id) + '"', s.n)).join('') + '</div>'); if (ks) add('<div class="gi-h">' + Lx('Kısayollar', 'Shortcuts') + '</div>' + ks); }
     else { if (many && IN26) add('<button class="bk26" data-act="s26-b">' + icon('left', 'sm') + '<span>' + esc((cur || {}).name || '') + '</span></button>'); else add(kz + ks); box.append(body); }
   }
   else { add(ks + kz); if (many) add('<div class="kl-t">' + secs.map(s => secBtn(s, 'kl-b', s === cur)).join('') + '</div>'); body.className += many ? ' kl-p' : ''; if (many && cur) body.style.setProperty('--sc', ch26(cur.ic)); box.append(body); }
@@ -375,15 +376,7 @@ let r26Busy = 0;
 async function r26Reset() {
   const st = settings(); if (st.g72reset || r26Busy) return true; if (!migReady() || !st.g71) return false; r26Busy = 1;
   try {
-    const gone = r21Gone();
-    if (gone.length) { const data = backupData(); data.label = Lx('7.2 güncellemesi öncesi', 'Before 7.2'); try { await DB.setMeta('snap:r720', data); const chk = await DB.getMeta('snap:r720'); if (!chk) throw new Error('yedek okunamadı'); lsSet('pusula.r720', JSON.stringify({ at: Date.now(), n: gone.length, until: Date.now() + 14 * 86400000 })); lsSet('pusula.r720dis', ''); } catch (e) { console.warn('r720 yedek', e); return true; } }
-    const now = Date.now(), put = [];
-    for (const it of gone) { const o = { id: it.id, type: it.type, deleted: true, created: it.created || now, updated: now, _dd: 1 }; if (it.type === 'tooldata') o.key = it.key; if (it.type === 'tag' && it.scope) o.scope = it.scope; if (it.gev) o.gev = it.gev; S.items.set(o.id, o); put.push(o); }
-    if (put.length) { await DB.putMany(put); if (typeof thumbCache !== 'undefined') thumbCache.clear(); }
-    st.titles = {}; st.ironicKeep = {}; st.titleStyle = 'classic'; R19_SET.forEach(k => { delete st[k]; }); if (Array.isArray(st.custom) && st.custom.length) { st.custom = []; st.today = (st.today || []).filter(x => !String(x.k).startsWith('c:')); }
-    st.gSalt = uid(); st.g72reset = 1; st.y24 = 1; await save(st, { silent: true }); S.noteColor = ''; S.noteArch = false; S.noteQuery = '';
-    if (typeof Cal !== 'undefined' && Cal.ready()) Cal.flushRoutines().catch(() => {});
-    Drive.schedule(300); setTimeout(() => Drive.flushNow(), 600); render();
+    st.g72reset = 1; await save(st, { silent: true }); // 8.0: kendiliğinden sıfırlama kaldırıldı, yalnız işaret konur
   } finally { r26Busy = 0; }
   return true;
 }
