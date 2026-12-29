@@ -205,7 +205,7 @@ document.addEventListener('pointerdown', e => {
   }, 330); DG27 = st;
 });
 function mv27(st, x, y) {
-  let i = st.cols.findIndex(c => x >= c[0].left && x < c[0].right); if (i < 0) i = x < st.cols[0][0].left ? 0 : 6; const len = st.it.type === 'event' && st.it.end ? Math.max(15, mm26(st.it.end) - mm26(st.it.start)) : 30, top = st.g.getBoundingClientRect().top, m = Math.max(0, Math.min(1440 - len, Math.round(((y - st.dy - top) / st.H * 60 + st.a) / 15) * 15));
+  let i = st.cols.findIndex(c => x >= c[0].left && x < c[0].right); if (i < 0) { let bd = 1e9; st.cols.forEach((c, j) => { if (!c[0].width) return; const q = Math.min(Math.abs(x - c[0].left), Math.abs(x - c[0].right)); if (q < bd) { bd = q; i = j; } }); } const len = st.it.type === 'event' && st.it.end ? Math.max(15, mm26(st.it.end) - mm26(st.it.start)) : 30, top = st.g.getBoundingClientRect().top, m = Math.max(0, Math.min(1440 - len, Math.round(((y - st.dy - top) / st.H * 60 + st.a) / 15) * 15));
   st.d = st.cols[i][1]; st.m = m; st.len = len; st.b.style.transform = 'translate(' + (st.cols[i][0].left - st.cols[st.cols.findIndex(c => st.r.left >= c[0].left - 1 && st.r.left < c[0].right)][0].left) + 'px,' + (top + (m - st.a) / 60 * st.H - (st.r.top - (st.sy0 || 0))) + 'px)'; const t = st.b.querySelector('.dgt27'); if (t) t.textContent = m2hm(m);
 }
 document.addEventListener('pointermove', e => { const s = DG27; if (!s) return; if (!s.on) { if (Math.hypot(e.clientX - s.x, e.clientY - s.y) > 9) { clearTimeout(s.t); DG27 = null; } return; } mv27(s, e.clientX, e.clientY); });
@@ -451,7 +451,7 @@ function try27() {
 }
 const IT27 = { games: () => Lx('Oyunlar', 'Games'), settings: () => tr('Ayarlar') };
 ACTIONS['tr27'] = el => { const p = el.dataset.p, id = el.dataset.id, s = lsj('pusula.try27', {}) || {}; s[p + id] = 1; lsSet('pusula.try27', JSON.stringify(s)); closeSheet(); setTimeout(() => { if (p === 'games') { S.toolsSub = 'games'; if (S.tab !== 'tools') navTo('tools', 'games'); else render(); } else if (p === 'settings') { S.prevTab = S.tab; S.tab = 'settings'; render(); } else if (S.tab !== p) navTo(p); setTimeout(() => { const x = QA16[p].find(y => y[0] === id); if (x) x[3](); }, 60); }, 90); };
-add27('menu', 1, [['nx', 'week27', '7 gün', '7 days', 'Önündeki 7 gün', () => sheet27(Lx('Önündeki 7 gün', 'Next 7 days'), next27())], ['nums', 'num27', 'Sayılarla', 'Numbers', 'PUSULA sayılarla', nums27], ['try', 'sparkle', 'Yenilikler', 'New', 'Yenilikleri tek tek dene', try27]]);
+add27('menu', 1, [['nx', 'week27', '7 gün', '7 days', 'Önündeki 7 gün', () => sheet27(Lx('Önündeki 7 gün', 'Next 7 days'), next27())], ['nums', 'num27', 'Sayılarla', 'Numbers', 'PUSULA sayılarla', nums27], ['try', 'sparkle', 'Yeni', 'New', 'Yenilikleri tek tek dene', try27]]);
 
 /* ===================== 13) Ayarlar: her güne bir arayüz, düğme tarafı, kaldığın yer süresi ===================== */
 const wk27 = () => { const w = settings().wk27 || {}; return Array.from({ length: 7 }, (_, i) => UI21[w[i]] ? w[i] : UI21_K[i % UI21_K.length]); };

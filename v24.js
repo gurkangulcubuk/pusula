@@ -72,6 +72,7 @@ NAV5_DEF.splice(0, NAV5_DEF.length, ...NAV24);
       const ta = $('#topActions');
       if (ta) {
         [...ta.children].forEach(b => { const a = b.dataset.act; if (!(a === 'gsearch' || a === 'close-settings' || (b.id === 'syncBtn' && b.classList.contains('warn')))) b.remove(); });
+        if (typeof TOURS28 !== 'undefined' && TOURS28[q16Key()]) ta.insertAdjacentHTML(S.tab === 'settings' ? 'afterbegin' : 'beforeend', '<button class="icon-btn" data-act="tour28" aria-label="' + esc(Lx('Bu sayfa nasıl kullanılır?', 'How to use this page')) + '">' + icon('help28') + '</button>');
         if (S.tab !== 'settings') ta.insertAdjacentHTML('beforeend', '<button class="icon-btn" data-act="more24" aria-label="' + esc(Lx('Bu sayfada', 'On this page')) + '">' + icon('more24') + '</button>');
       }
       if (S.tab === 'today') { const h = new Date().getHours(), nm = settings().name, T1 = $('#pageTitle'), tx = tr(h < 6 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar') + (nm ? ', ' + nm : ''); T1.textContent = tx; T1.classList.toggle('long', tx.length > 16); }
