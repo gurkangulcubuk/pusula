@@ -91,7 +91,7 @@ let gp27 = null; (function () { const gp = gPanel; window.gPanel = function (g, 
 function low27(w, st) { let b = 0; w.querySelectorAll('button, .sd-pad, .cd-pal, .cd-help, .hu-acts, .w-acts').forEach(e => { if (e.closest('#g7Panel,.g-stats') || (st && (st.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING))) return; const r = e.getBoundingClientRect(); if (r.height && r.bottom > b) b = r.bottom; }); return b; }
 function fit27() {
   const w = $('#toolBody > [id$=Wrap]'); if (!w || !w.offsetParent) return;
-  if (gp27 && !$('#gs25') && w.querySelector('button')) strip25(gp27[0], gp27[1]); // özet satırı sonradan gelip oyunu 43 piksel itiyordu
+  if (gp27 && G15_GAMEW.includes(w.id) && !$('#gs25') && w.querySelector('button')) strip25(gp27[0], gp27[1]); // özet satırı sonradan gelip oyunu 43 piksel itiyordu
   if (w.id === 'bkWrap' || w.id === 'wdWrap') return;
   const b = w.querySelector(BRD27), cb = b ? null : w.querySelector('.cd-board'); if (!b && !cb) return;
   const ky = [w.id, innerWidth, innerHeight, b ? String(b.className).split(' ')[0] + b.childElementCount + (b.style.cssText.replace(/max-width[^;]*;?|margin[^;]*;?/g, '')) : 'pg' + cb.childElementCount + '-' + cb.querySelectorAll('.cd-row:first-child .cd-peg, .cd-row:first-child .cd-slot').length].join('|');

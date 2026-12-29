@@ -273,7 +273,7 @@ function nm21Pool(k) { const i = NM21_K.indexOf(k), a = NM21.filter(p => p[3]).m
 Object.assign(ACTIONS, {
   'nm21-pack': el => { const p = NM21.find(x => x[0] === el.dataset.k); const map = {}; if (p[3]) NM21_K.forEach((k, i) => { map[k] = p[3][i]; }); nm21Apply(map, Lx('Ad paketi: ', 'Pack: ') + Lx(p[1][0], p[1][1])); },
   'nm21-surprise': () => { const map = {}; nm21Keys().forEach(k => { const a = nm21Pool(k); map[k] = a[Math.floor(Math.random() * a.length)]; }); nm21Apply(map, Lx('Sürpriz adlar ✦', 'Surprise names ✦')); },
-  'nm21-dice': async el => { const k = el.dataset.k, a = nm21Pool(k), v = a[Math.floor(Math.random() * a.length)]; await nm18Set(k, v); render(); const i = $('[data-nm21="' + k + '"]'); if (i) i.value = v; const b = $('.nm21-now'); if (b) b.innerHTML = nm21Bar(nm21Cur); },
+  'nm21-dice': async el => { const k = el.dataset.k, i0 = $('[data-nm21="' + k + '"]'), a0 = nm21Pool(k), a1 = a0.filter(x => !i0 || x !== i0.value), a = a1.length ? a1 : a0, v = a[Math.floor(Math.random() * a.length)]; await nm18Set(k, v); render(); const i = $('[data-nm21="' + k + '"]'); if (i) i.value = v; const b = $('.nm21-now'); if (b) b.innerHTML = nm21Bar(nm21Cur); },
   'nm21-def': async el => { const k = el.dataset.k; await nm18Set(k, ''); render(); const i = $('[data-nm21="' + k + '"]'); if (i) i.value = nm21Def(k); const b = $('.nm21-now'); if (b) b.innerHTML = nm21Bar(nm21Cur); }
 });
 document.addEventListener('change', async e => { const k = e.target && e.target.dataset && e.target.dataset.nm21; if (!k) return; const v = e.target.value.trim(); await nm18Set(k, v && v !== nm21Def(k) ? v : ''); render(); const b = $('.nm21-now'); if (b) b.innerHTML = nm21Bar(nm21Cur); toast(Lx('Ad kaydedildi', 'Name saved')); });

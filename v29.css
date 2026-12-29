@@ -1,0 +1,25 @@
+/* PUSULA 7.5 */
+/* küçük düğmelere geniş dokunma alanı; görünüşleri değişmez */
+.toast button,.v2-alert,html[data-ui21] .ag-row .check,.wg16-i .check,.yg18 .check{position:relative}
+.toast button::after,.v2-alert::after,html[data-ui21] .ag-row .check::after,.wg16-i .check::after,.yg18 .check::after{content:'';position:absolute;inset:-10px -9px}
+.toast button::after{inset:-14px -14px}
+/* sekme dizilerinde her düğme en az 42 piksel */
+.seg:not(.plan-seg):not(.w-tabs):not(.cal-views){gap:0}
+.seg:not(.plan-seg):not(.w-tabs):not(.cal-views) button{min-width:44px;padding-left:11px;padding-right:11px;text-align:center}
+.seg button:not(.on){color:var(--muted)}
+/* mayın ve hatalı rakam her iki modda okunur */
+#msWrap .mc.boom{color:#fff!important;background:#B3372D!important}
+.btn.danger-bg,.btn.danger{background:#B3372D!important;color:#fff!important}
+/* yıl özeti */
+.yr29{display:flex;gap:6px;margin:0 0 12px}.yr29 button{flex:1;height:40px;border:0;border-radius:var(--r);background:var(--surface2);color:var(--muted);font-weight:600;font-size:calc(15px*var(--fs))}.yr29 button.on{background:var(--accent);color:var(--accent-ink)}
+/* küçük çip, bağlantı ve anahtarlara üstten alttan ek dokunma payı */
+.chip.sm,button.link,.or27 button,.tl19,.g17-rr button,.kp-h{position:relative}
+.chip.sm::after,button.link::after,.or27 button::after,.tl19::after{content:'';position:absolute;inset:-6px -3px}
+.kp-h::after{content:'';position:absolute;inset:-10px 0 0}
+.switch{position:relative}.switch::before{content:'';position:absolute;inset:-8px -6px}
+#view .check:not(.ag-row .check),.sheet .check{position:relative}#view .check:not(.ag-row .check)::after,.sheet .check::after{content:'';position:absolute;inset:-8px}
+#msWrap .mc.fl:not(.boom){color:var(--accent-ink)!important;background:var(--accent)!important}
+#g7Panel .set-row:has(.seg){flex-wrap:wrap}#g7Panel .set-row .seg{max-width:100%!important;flex:0 1 auto;margin-left:auto}#g7Panel .set-row .seg button{white-space:nowrap}
+.row .row-meta svg.i{flex:none;margin-right:5px}
+html[data-ui21=kenar] .kn-r{box-shadow:0 60vh 0 var(--surface);clip-path:inset(0 0 -60vh 0 round 0 16px 0 0)}
+.seg{overflow-y:hidden}

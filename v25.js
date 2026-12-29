@@ -40,7 +40,7 @@ const rm25 = t => async () => { t.deleted = true; await svT25(t); return back25(
 const sat25 = () => { const t0 = today(), n = (5 - dow(t0) + 7) % 7; return addDays(t0, n || 7); };
 function task25(id, un) {
   const t = S.items.get(id), t0 = today(), late = t.due && t.due < t0;
-  return { id: 't' + id, k: un ? Lx('Günü yok', 'No date') : late ? Lx('Gecikmiş, ', 'Late, ') + relDay(t.due).toLocaleLowerCase(TR) : relDay(t.due) + (t.time ? ' ' + t.time : ''), late, t: t.title, s: (t.notes || '').slice(0, 140), dur: t,
+  return { id: 't' + id, k: un ? Lx('Günü yok', 'No date') : late ? Lx('Gecikmiş, ', 'Late, ') + (d => /\d/.test(d) ? d : d.toLocaleLowerCase(TR))(relDay(t.due)) : relDay(t.due) + (t.time ? ' ' + t.time : ''), late, t: t.title, s: (t.notes || '').slice(0, 140), dur: t,
     main: ['check', Lx('Bitti', 'Done'), async () => { await toggleTask(id); }],
     acts: [t.due === t0 ? null : ['today', Lx('Bugün', 'Today'), mv25(t, t0)], ['later', Lx('Yarın', 'Tomorrow'), mv25(t, addDays(t0, 1))], dow(t0) < 5 ? ['agenda', Lx('Cumartesi', 'Saturday'), mv25(t, sat25())] : null, ['agenda', Lx('Haftaya', 'Next week'), mv25(t, addDays(t0, 7))], ['trash', Lx('Sil', 'Delete'), rm25(t)]].filter(Boolean), open: () => editTask(t) };
 }

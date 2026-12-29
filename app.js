@@ -1,6 +1,6 @@
 'use strict';
 /* PUSULA — kişisel planlama ve bilgi pusulası */
-const VERSION = '7.4.0';
+const VERSION = '7.5.0';
 // Google Cloud OAuth istemci kimliği (herkese açık bir kimliktir, gizli değildir). Boşsa Ayarlar'dan girilir.
 const DRIVE_CLIENT_ID = '723542278040-0hso9u3j7q5og7htu6dradpgaaudpp4m.apps.googleusercontent.com';
 
@@ -1500,7 +1500,7 @@ function nextOcc(from, rec) {
   const n = Math.max(1, parseInt(rec.every, 10) || 1); const d = parseYmd(from);
   if (rec.unit === 'day') d.setDate(d.getDate() + n);
   else if (rec.unit === 'week') {
-    if (rec.mode === 'cal' && rec.wdays && rec.wdays.length) { let x = from; for (let i = 0; i < 7 * n + 7; i++) { x = addDays(x, 1); if (rec.wdays.includes(dow(x))) return x; } return addDays(from, 7 * n); }
+    if (rec.mode === 'cal' && rec.wdays && rec.wdays.length) { let x = from; const w0 = addDays(from, -dow(from)); for (let i = 0; i < 7 * n + 7; i++) { x = addDays(x, 1); if (rec.wdays.includes(dow(x)) && Math.round(daysBetween(w0, addDays(x, -dow(x))) / 7) % n === 0) return x; } return addDays(from, 7 * n); } // n haftada bir: aradaki haftalar atlanır
     d.setDate(d.getDate() + 7 * n);
   } else if (rec.unit === 'month') {
     const day = rec.mday === 'last' ? 31 : (rec.mode === 'cal' && rec.mday ? +rec.mday : (rec.mode === 'cal' && rec.anchorDay) || d.getDate()); // anchorDay: ilk tarihin günü (31 → 28 → 28 kaymasın)
@@ -1936,8 +1936,9 @@ async function importData(file) {
   try {
     const data = JSON.parse(await file.text());
     if (data.app !== 'PUSULA' || !Array.isArray(data.items)) throw new Error('Bu bir PUSULA yedeği değil');
-    const toPut = [];
-    data.items.forEach(it => { if (!it || !it.id || !it.type) return; const loc = S.items.get(it.id); if (!loc || (it.updated || 0) > (loc.updated || 0)) { it._dd = 1; S.items.set(it.id, it); toPut.push(it); } });
+    const toPut = [], valid = data.items.filter(it => it && it.id && it.type && !(typeof MONEY_TYPES !== 'undefined' && MONEY_TYPES.includes(it.type)));
+    const gone = valid.filter(it => { const loc = S.items.get(it.id); return loc && loc.deleted && !it.deleted; }), back = gone.length && ask('Yedekte olup sonradan sildiğin ' + gone.length + ' kayıt var. Onlar da geri gelsin mi?') ? new Set(gone) : new Set();
+    valid.forEach(it => { const loc = S.items.get(it.id); if (back.has(it)) it.updated = Date.now(); if (!loc || (it.updated || 0) > (loc.updated || 0)) { it._dd = 1; S.items.set(it.id, it); toPut.push(it); } });
     await DB.putMany(toPut); thumbCache.clear(); render(); Drive.schedule(500);
     toast(toPut.length + ' kayıt içe aktarıldı');
   } catch (e) { toast('İçe aktarılamadı: ' + e.message); }

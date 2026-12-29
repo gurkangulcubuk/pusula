@@ -9,7 +9,7 @@ const AD28 = { klasor: 'mavi', cekmece: 'yesil', kumanda: 'turuncu', ekran: 'pet
 const acOf28 = k => { const c = (settings().ac28 || {})[k]; return AC28[c] ? c : AD28[k] || 'mavi'; };
 (function () {
   // yazı, soluk yazı ve çizgiler bütün arayüzlerde aynı; yalnız zemin düzeni değişir
-  const L = (bg, s1, s2) => [bg, s1, s2, '#151A21', '#555F6C', '#8A94A1', '#DCE1E7'], D = (bg, s1, s2) => [bg, s1, s2, '#EEF1F5', '#A5AEBA', '#6D7783', '#2B323B'];
+  const L = (bg, s1, s2) => [bg, s1, s2, '#151A21', '#555F6C', '#606B79', '#DCE1E7'], D = (bg, s1, s2) => [bg, s1, s2, '#EEF1F5', '#A5AEBA', '#8E99A6', '#2B323B'];
   const Z = { klasor: [L('#E3E7EC', '#FFFFFF', '#F1F3F6'), D('#0B0E12', '#191E25', '#242B34')], cekmece: [L('#FFFFFF', '#FFFFFF', '#F1F3F5'), D('#0E1114', '#0E1114', '#1B2027')], kumanda: [L('#FFFFFF', '#F3F5F7', '#E9ECF0'), D('#0B0D10', '#171B20', '#242A31')], ekran: [L('#EBEEF1', '#FFFFFF', '#F0F2F5'), D('#08090B', '#191D23', '#262C34')], kenar: [L('#FFFFFF', '#F3F5F7', '#E9ECF0'), D('#0D0F12', '#181C22', '#252B33')] };
   const R = { klasor: [9, 14], cekmece: [10, 14], kumanda: [14, 18], ekran: [16, 22], kenar: [10, 12] };
   Object.keys(Z).forEach(k => { const u = UI21[k]; u.r = R[k]; [['L', 0], ['D', 1]].forEach(x => { const p = Z[k][x[1]]; Object.defineProperty(u, x[0], { configurable: true, enumerable: true, get: () => { const a = AC28[acOf28(k)]; return p.concat(x[1] ? [a[2], a[3]] : [a[1], '#FFFFFF']); } }); }); });

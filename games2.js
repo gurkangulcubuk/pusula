@@ -126,7 +126,7 @@ function bkKelimeHtml() {
   let h = bkHead(Lx((BK.mode === 'day' ? (BK.idx + 1) + '. tur · ' : '') + 'Kelime', (BK.mode === 'day' ? 'Round ' + (BK.idx + 1) + ' · ' : '') + 'Word')) + '<div class="bk-tiles">' + tiles + '</div>' +
     '<div class="bk-word">' + (word || '<span class="muted">' + tr('Harflere dokun') + '</span>') + '</div>';
   if (BK.pickJ) h += '<div class="bk-abc">' + TR_ABC.map(c => '<button class="bk-key" data-act="bk-jset" data-c="' + c + '">' + UP(c) + '</button>').join('') + '</div>';
-  if (!BK.res) return h + '<div class="tool-actions"><button class="btn" data-act="bk-back">' + icon('back', 'sm') + '</button><button class="btn" data-act="bk-clear">' + tr('Temizle') + '</button><button class="btn primary" data-act="bk-submit">' + tr('Kontrol et') + '</button></div>';
+  if (!BK.res) return h + '<div class="tool-actions"><button class="btn" data-act="bk-back" aria-label="' + Lx('Geri al', 'Undo') + '">' + icon('back', 'sm') + '</button><button class="btn" data-act="bk-clear">' + tr('Temizle') + '</button><button class="btn primary" data-act="bk-submit">' + tr('Kontrol et') + '</button></div>';
   const r = BK.res;
   return h + '<div class="card bk-res"><div class="bk-score">' + (r.ok ? '+' + r.score : '0') + '</div><p>' + esc(r.msg) + '</p><p class="muted sm">' + Lx('En uzun: ', 'Longest: ') + r.best.words.map(x => '<b>' + UP(x) + '</b>').join(', ') + ' (' + Lx(r.best.best + ' harf', r.best.best + ' letters') + ')</p></div>' + bkNextBtn();
 }
