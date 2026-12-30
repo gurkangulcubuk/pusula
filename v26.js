@@ -163,7 +163,7 @@ document.addEventListener('input', e => { if (!e.target.classList || !e.target.c
 
 /* ===================== 4) Sayfanın bölümleri ===================== */
 const O26 = {}; let IN26 = false;
-const open26 = id => { O26[q16Key()] = id; if (typeof S.tab === 'string') O26[S.tab] = id; if (ui21Cur() === 'ekran') in26(true); };
+const open26 = id => { O26[q16Key()] = id; if (typeof S.tab === 'string') O26[S.tab] = id; if (ui21Cur() === 'ekran' || in33(id)) in26(true); else if (ui21Cur() === 'sade') IN26 = false; };
 const SI26 = { list: 'list', week: 'agenda', month: 'grid', tasks: 'task', routines: 'repeat', habits: 'habit', proj: 'box26', wait: 'later', inbox: 'mail', subs: 'bell', clean: 'broom', tools: 'tools', games: 'dice', look: 'pal21', use: 'settings', data: 'cloud', adv: 'more24' };
 const el26 = h => { const t = document.createElement('template'); t.innerHTML = h; return t.content; };
 function seg26(c) { // sayfadaki sekme satırı bölümlere dönüşür
@@ -241,9 +241,10 @@ function build26(k, c) {
   take('.r19,.r21,.fresh-back,.set-lost,.r26,.y26,[class*="tn17"]'); take('.h26'); const search = kids().find(e => e.matches('.search,.set13-q')); if (search) search.remove();
   kids().filter(e => e.matches('.t4-head')).forEach(e => e.remove());
   let secs = (SEC26[k] || (x => seg26(x)))(c) || []; const used = new Set(); secs.forEach(s => (s.els || []).forEach(e => used.add(e))); secs = secs.filter(s => !s.els || s.els.length);
-  const rest = kids().filter(e => !used.has(e) && !e.matches('details.m24')); S.s26 = secs; const st = secs.some(s => s.act), cur = secs.length ? (O26[k] === '-' && sk === 'cekmece' ? null : secs.find(s => s.on) || secs.find(s => s.id === O26[k]) || secs[0]) : null;
+  const rest = kids().filter(e => !used.has(e) && !e.matches('details.m24')); S.s26 = secs; const st = secs.some(s => s.act), cur = secs.length ? (O26[k] === '-' && sk === 'cekmece' ? null : (sk === 'sade' && k === 'pencere' && !IN26 ? secs[0] : null) || secs.find(s => s.on) || secs.find(s => s.id === O26[k]) || secs[0]) : null;
   const body = document.createElement('div'); body.className = 'pb26'; if (!st && secs.length) rest.forEach(e => top.push(e)); (st || !secs.length ? rest : cur ? cur.els : []).forEach(e => body.append(e)); const box = document.createElement('div'); box.className = 'p26 p-' + k; const add = h => box.append(el26(h)); top.forEach(e => box.append(e)); if (search) box.append(search);
-  const kz = kz26(k), ks = ks26Html(k), many = secs.length > 1;
+  const kz = '', ks = hz33(k), many = secs.length > 1; // 8.1: hızlı alan ve kısayol şeridi tek sıraya indi
+  if (sk === 'sade') { sade33(k, { box, body, secs, cur, many, search, st }); clean24(box); return c.replaceChildren(box); }
   if (sk === 'cekmece') { add(ks + kz); if (many) { secs.forEach(s => { const w = document.createElement('section'); w.className = 'dr26' + (s === cur ? ' on' : ''); w.innerHTML = secBtn(s, 'dr-h', s === cur); if (s === cur) w.append(body); box.append(w); }); } else box.append(body); }
   else if (sk === 'kumanda') { box.append(body); const cl = lsGet('pusula.kp26', '') === '1'; if (many || kz || ks) add('<div class="kp26' + (cl ? ' cl' : '') + '"><button class="kp-h" data-act="kp26" aria-label="' + (cl ? Lx('Paneli aç', 'Open panel') : Lx('Paneli kapat', 'Close panel')) + '"></button>' + (many ? '<div class="kp-t">' + secs.map(s => secBtn(s, 'kt-b', s === cur)).join('') + '</div>' : '') + (cl ? '' : kz + ks) + '</div>'); }
   else if (sk === 'kenar') { add(ks + kz); if (many) { const w = document.createElement('div'); w.className = 'kn26'; w.innerHTML = '<nav class="kn-r">' + secs.map(s => secBtn(s, 'kn-b', s === cur)).join('') + '</nav>'; w.append(body); box.append(w); } else box.append(body); }
@@ -253,8 +254,8 @@ function build26(k, c) {
       if (secs.length && st) add('<div class="kp-t">' + secs.map(s => secBtn(s, 'kt-b', s === cur)).join('') + '</div>'); add(kz); const all = st || !secs.length ? body : (() => { const d = document.createElement('div'); secs.forEach(s => s.els.forEach(e => d.append(e))); return d; })();
       const apps = [...all.querySelectorAll('.r24,.tool-tile,.gg24>button,.pt23')], g = document.createElement('div'); let h = '';
       apps.forEach(b => { const nm = (b.querySelector('.tt-name') || b.querySelector('b') || b.querySelector('span') || b).textContent.trim(), ic = b.querySelector('svg.i') ? b.querySelector('svg.i').outerHTML : '<b class="ap-e">' + ((b.querySelector('i') || {}).textContent || '•') + '</b>', at = [...b.attributes].filter(a => /^data-/.test(a.name)).map(a => a.name + '="' + esc(a.value) + '"').join(' '); h += app26(ic, nm, at, b.matches('.gg24>button') && g7Unfinished(b.dataset.k) ? '…' : ''); });
-      all.querySelectorAll('.r24,.tool-tile,.gg24,.pt23,.pn23,.card.g24,.tool-grid,.h3-24:last-of-type,.f24').forEach(e => e.remove()); if (all.textContent.trim() || all.querySelector('input')) box.append(all); g.className = 'gi26'; g.innerHTML = h; box.append(g); const b = ks26Btns(k); if (b.length) add('<div class="gi-h">' + Lx('Kısayollar', 'Shortcuts') + '</div>' + ks);
-    } else if (many && !IN26 && !qn && !qs) { add(wd26(k, body) + kz + '<div class="gi26">' + secs.filter(s => !(k === 'today' && s.id === 'isler') && !(k === 'pencere' && s.id === 'genel')).map(s => app26(icon(s.ic), s.name, 'data-act="s26" data-i="' + esc(s.id) + '"', s.n)).join('') + '</div>'); if (ks) add('<div class="gi-h">' + Lx('Kısayollar', 'Shortcuts') + '</div>' + ks); }
+      all.querySelectorAll('.r24,.tool-tile,.gg24,.pt23,.pn23,.card.g24,.tool-grid,.h3-24:last-of-type,.f24').forEach(e => e.remove()); if (all.textContent.trim() || all.querySelector('input')) box.append(all); g.className = 'gi26'; g.innerHTML = h; box.append(g); if (ks) box.prepend(el26(ks));
+    } else if (many && !IN26 && !qn && !qs) { add(ks + wd26(k, body) + '<div class="gi26">' + secs.filter(s => !(k === 'today' && s.id === 'isler') && !(k === 'pencere' && s.id === 'genel')).map(s => app26(icon(s.ic), s.name, 'data-act="s26" data-i="' + esc(s.id) + '"', s.n)).join('') + '</div>'); }
     else { if (many && IN26) add('<button class="bk26" data-act="s26-b">' + icon('left', 'sm') + '<span>' + esc((cur || {}).name || '') + '</span></button>'); else add(kz + ks); box.append(body); }
   }
   else { add(ks + kz); if (many) add('<div class="kl-t">' + secs.map(s => secBtn(s, 'kl-b', s === cur)).join('') + '</div>'); body.className += many ? ' kl-p' : ''; if (many && cur) body.style.setProperty('--sc', ch26(cur.ic)); box.append(body); }

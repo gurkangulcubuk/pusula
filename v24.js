@@ -28,7 +28,7 @@ window.ui21Vars = function () {
   const meta = $('meta[name=theme-color]'); if (meta) meta.content = hd || p[0];
 };
 window.shell23 = function () { const R = document.documentElement; R.dataset.nav = 'b24'; R.dataset.pg = S.tab === 'tools' && S.toolsSub === 'games' ? 'games' : S.tab; };
-const ui24Note = () => settings().ui21 !== 'auto' && UI21[settings().ui21] ? Lx('Sabitledin, her gün bu gelir.', 'Pinned: this one stays.') : today() < Y24 ? Lx('1 Ocak’a kadar her gün biri gelir. Beğendiğine dokun, o kalır.', 'One a day until Jan 1. Tap the one you like to keep it.') : Lx('Birine dokun, o kalır.', 'Tap one to keep it.');
+const ui24Note = () => settings().ui21 !== 'auto' && UI21[settings().ui21] ? Lx('Sabitledin, her gün bu gelir.', 'Pinned: this one stays.') : Lx('Birine dokun, o kalır.', 'Tap one to keep it.');
 const ui24Grid = () => { const c = ui21Cur(), pin = settings().ui21; return '<div class="ui24">' + UI21_K.map(k => '<button class="' + (k === c ? 'on' : '') + '" data-act="ui21-pin" data-k="' + k + '" aria-pressed="' + (k === c) + '">' + ui21Mini(k) + '<b>' + esc(ui21Name(k)) + (pin === k ? ' ✓' : '') + '</b></button>').join('') + '</div>'; };
 window.ui21Open = function () {
   openSheet(sheetHead(Lx('Arayüz', 'Look')) + '<div class="sheet-body">' + ui24Grid() + '<p class="muted sm">' + esc(Lx(UI21[ui21Cur()].d[0], UI21[ui21Cur()].d[1])) + '. ' + ui24Note() + '</p></div>');
@@ -72,8 +72,7 @@ NAV5_DEF.splice(0, NAV5_DEF.length, ...NAV24);
       const ta = $('#topActions');
       if (ta) {
         [...ta.children].forEach(b => { const a = b.dataset.act; if (!(a === 'gsearch' || a === 'close-settings' || (b.id === 'syncBtn' && b.classList.contains('warn')))) b.remove(); });
-        if (typeof TOURS28 !== 'undefined' && TOURS28[q16Key()]) ta.insertAdjacentHTML(S.tab === 'settings' ? 'afterbegin' : 'beforeend', '<button class="icon-btn" data-act="tour28" aria-label="' + esc(Lx('Bu sayfa nasıl kullanılır?', 'How to use this page')) + '">' + icon('help28') + '</button>');
-        if (S.tab !== 'settings') ta.insertAdjacentHTML('beforeend', '<button class="icon-btn" data-act="more24" aria-label="' + esc(Lx('Bu sayfada', 'On this page')) + '">' + icon('more24') + '</button>');
+        // 8.1: tur ve "bu sayfada" düğmeleri kalktı, ikisi de hızlı sıradaki Tümü'nde
       }
       if (S.tab === 'today') { const h = new Date().getHours(), nm = settings().name, T1 = $('#pageTitle'), tx = tr(h < 6 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar') + (nm ? ', ' + nm : ''); T1.textContent = tx; T1.classList.toggle('long', tx.length > 16); }
       const tb = $('#tabbar'); if (tb) { tb.classList.remove('many'); if (!tb.querySelector('.tab.on')) { const m = tb.querySelector('[data-k="menu"]'); if (m) m.classList.add('on'); } }
@@ -258,7 +257,7 @@ NEW_FLAGS.g70 = 1;
   };
   const tm = setInterval(tick, 1500); setTimeout(tick, 900);
 })();
-const y24On = () => dataReady() && today() <= '2027-01-10' && !settings().y24 && !r21Info() && r21Gone().length > 0;
+const y24On = () => false; // 8.1: silme düğmesi olan kart Bugün'den kalktı; sıfırlama yalnız Ayarlar'da
 (function () {
   const vt = viewToday; window.viewToday = function () {
     const h = vt.apply(this, arguments); if (!y24On()) return h;

@@ -40,7 +40,7 @@ function restore27() {
     S.tab = w.tab; S.prevTab = w.prev; if (w.plan) S.planSub = w.plan; if (w.info) S.infoSub = w.info; if (w.tools) S.toolsSub = w.tools; if (w.set) S.setSub = w.set; if (w.ag) S.agSub = w.ag; S.agView = w.view || null; if (w.sel) S.calSel = w.sel; S.calMonth = w.mon || null;
     Object.assign(O26, w.o || {}); if (w.z) { Object.assign(Z26.m, w.z.m); Object.assign(Z26.i, w.z.i); }
     if (S.tab !== 'today' && !(history.state && history.state.tab)) history.pushState({ tab: 1 }, ''); // geri tuşu uygulamadan çıkmasın, Bugün'e dönsün
-    if (w.in && ui21Cur() === 'ekran') { IN26 = true; try { if (!(history.state && history.state.s26)) history.pushState({ tab: 1, s26: 1 }, ''); } catch (e) { /* */ } }
+    if (w.in && (ui21Cur() === 'ekran' || (S.tab === 'pencere' && in33(O26.pencere)))) { IN26 = true; try { if (!(history.state && history.state.s26)) history.pushState({ tab: 1, s26: 1 }, ''); } catch (e) { /* */ } }
     W27.back = { y: w.y || 0, g: w.g || null }; return;
   }
   let k = st.startTab || 'today'; if (k === 'last') k = lsGet('pusula.lastTab', 'today'); // eskiden önce Bugün çiziliyor, sonra seçtiğin sayfaya atlıyordu

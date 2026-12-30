@@ -11,7 +11,7 @@
 <title>PUSULA</title>
 <script>
 /* son görünüm ilk karede: tema, renk, yazı tipi (v27.js save27 yazar) */
-(function () { window.VER27 = '8.0.0'; try {
+(function () { window.VER27 = '8.1.0'; try {
   var R = document.documentElement, b = JSON.parse(localStorage.getItem('pusula.boot') || 'null'); if (!b || !b.a) return;
   if (b.sys && (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') !== b.a['data-theme']) return;
   for (var k in b.a) R.setAttribute(k, b.a[k]); R.className = 'boot27 ' + (b.cls || '');
@@ -53,6 +53,7 @@
 <link rel="stylesheet" href="v28.css">
 <link rel="stylesheet" href="v29.css">
 <link rel="stylesheet" href="v30.css">
+<link rel="stylesheet" href="v31.css">
 </head>
 <body>
 <div id="app">
@@ -122,6 +123,7 @@
 <script src="v30.js"></script>
 <script src="v31.js"></script>
 <script src="v32.js"></script>
+<script src="v33.js"></script>
 <script src="bridge.js"></script>
 </body>
 </html>
