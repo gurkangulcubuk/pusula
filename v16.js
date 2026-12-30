@@ -17,17 +17,21 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(g16MoneyWipe, 250
 const g16GK = k => typeof k === 'string' && k.startsWith(G_NS) && !gKeep(k);
 const g16Salt = () => (settings() || {}).gSalt || '';
 const g16SaltAt = () => (((settings() || {})._ft) || {}).gSalt || 0;
-const g16Stale = it => { const s = g16Salt(); if (!s) return false; if (it.salt !== undefined) return it.salt !== s; return (it.created || 0) < g16SaltAt(); };
+const G82 = Date.parse('2026-12-31T03:00:00+03:00'), g82Old = it => !it.gz && (it.created || 0) < G82; // 8.2: kullanıcının isteğiyle bu geceden önceki oyun kayıtları silinir; yeni kayıtlar gz damgası taşır, işaret kaybolsa da başka kayda dokunmaz
+const g16Stale = it => { if (g82Old(it)) return true; const s = g16Salt(); if (!s) return false; if (it.salt !== undefined) return it.salt !== s; return (it.created || 0) < g16SaltAt(); };
 (function () {
   const ts = tdSet;
   window.tdSet = function (key, v) {
-    if (g16GK(key)) { const id = 'td:' + key; let it = S.items.get(id); if (!it || it.deleted || g16Stale(it)) { it = { id, type: 'tooldata', key }; S.items.set(id, it); } it.salt = g16Salt(); }
+    if (g16GK(key)) { const id = 'td:' + key; let it = S.items.get(id); if (!it || it.deleted || g16Stale(it)) { it = { id, type: 'tooldata', key }; S.items.set(id, it); } it.salt = g16Salt(); it.gz = 1; }
     return ts.apply(this, arguments);
   };
 })();
 let g16SweepT = 0;
+async function g82Keep(L) { // silmeden önce yalnız oyun kayıtlarının yedeği, bu cihazda
+  try { const d = (await DB.getMeta('snap:g82')) || { at: Date.now(), items: [] }, have = new Set(d.items.map(i => i.id)); L.forEach(i => { if (!have.has(i.id)) d.items.push(JSON.parse(JSON.stringify(i))); }); await DB.setMeta('snap:g82', d); lsSet('pusula.g82', JSON.stringify({ at: d.at, n: d.items.length })); } catch (e) { console.warn('g82', e); throw e; }
+}
 async function g16Sweep() {
-  if (!S.loaded || !g16Salt()) return 0; let n = 0;
+  if (!S.loaded) return 0; let n = 0; const old = [...S.items.values()].filter(it => it.type === 'tooldata' && !it.deleted && g16GK(String(it.key || '')) && g82Old(it)); if (old.length) await g82Keep(old);
   for (const it of [...S.items.values()]) if (it.type === 'tooldata' && !it.deleted && g16GK(String(it.key || '')) && g16Stale(it)) { const o = { id: it.id, type: 'tooldata', key: it.key, deleted: true, created: it.created || Date.now(), salt: g16Salt() }; S.items.set(it.id, o); await save(o, { silent: true }); n++; }
   return n;
 }

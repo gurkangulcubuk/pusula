@@ -7,7 +7,7 @@
 const g17RR = () => { const x = tdGet(G_NS + 'rr', null); return x && x.d === today() && x.n ? x : { d: today(), n: {} }; };
 function g17Bump(key) { const x = g17RR(), n = Object.assign({}, x.n); n[key] = (n[key] || 0) + 1; tdSet(G_NS + 'rr', { d: today(), n }); }
 const g17Hash = s => { let h = 0; s = String(s || ''); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
-function chalShift() { return g17Hash(settings().gSalt) % 997 + (g17RR().n.chal || 0); }
+function chalShift() { return g17Hash(settings().gSalt) % 997 + 82 + (g17RR().n.chal || 0); }
 (function () {
   const so = seedOf;
   window.seedOf = function (s) {

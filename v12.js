@@ -23,7 +23,7 @@ Object.assign(NEW_FLAGS, { g53pen: 1 });
   window.render = function () {
     rn.apply(this, arguments);
     if (S.tab === 'pencere') { const t = T('pencere'); $('#pageTitle').textContent = t; $('#pageTitle').classList.toggle('long', t.length > 10); $('#fab').hidden = true; }
-    const b = $('#tabbar .tab[data-k="pencere"]'); if (b && apoUnread() && !b.querySelector('.pen-dot')) b.insertAdjacentHTML('beforeend', '<i class="pen-dot"></i>');
+    const b = $('#tabbar .tab[data-k="pencere"]'); if (b && apoNew34() && !b.querySelector('.pen-dot')) b.insertAdjacentHTML('beforeend', '<i class="pen-dot"></i>');
   };
   const vm = viewMenu; // Pencere alt menüde değilse Menü'de "Altta olmayanlar"da görünsün
   window.viewMenu = function () {

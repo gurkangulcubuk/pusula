@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(async () => { // 
 }, 8000));
 
 /* sıfırlamadan sonra günlük bulmacalar değişsin: tohum, eşitlenen tuzla karışır (her cihazda aynı) */
-(function () { const so = seedOf; window.seedOf = s => { const t = (settings() || {}).gSalt; return so(t ? s + '|' + t : s); }; })();
+(function () { const so = seedOf; window.seedOf = s => { const t = (settings() || {}).gSalt; return so((t ? s + '|' + t : s) + '|r82'); }; })();
 
 /* ===================== oyun salonu ===================== */
 const G14_COL = { mines: '#F87171', sudoku: '#60A5FA', wordtr: '#34D399', worden: '#2DD4BF', bkbi: '#FBBF24', nono: '#A78BFA', hunt: '#FB923C', code: '#F472B6' };

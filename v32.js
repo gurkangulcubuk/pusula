@@ -47,7 +47,7 @@ add27('menu', 0, [['gm', 'dice', 'Oyunlar', 'Games', 'Oyunlara git', () => ACTIO
 })();
 
 /* okunmamış önemli posta: Posta artık Menü'de olduğu için işareti Menü'de */
-(function () { const rn = render; window.render = function () { const r = rn.apply(this, arguments); try { const b = $('#tabbar [data-k="menu"]'); if (b) b.classList.toggle('dot30', !!(typeof Mail !== 'undefined' && Mail.on() && Mail.important && !navKeys().includes('mail'))); } catch (e) { /* */ } return r; }; })();
+(function () { const rn = render; window.render = function () { const r = rn.apply(this, arguments); try { const b = $('#tabbar [data-k="menu"]'); if (b) b.classList.toggle('dot30', !!(typeof Mail !== 'undefined' && Mail.on() && mailNew34() && !navKeys().includes('mail'))); } catch (e) { /* */ } return r; }; })();
 
 /* ===================== Bir kez: beş sayfa ===================== */
 NEW_FLAGS.g80 = 1;

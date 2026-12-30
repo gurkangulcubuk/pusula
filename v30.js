@@ -27,7 +27,7 @@ function form30Draw() {
     if (f.t === 'days') return '<div class="fm-f"><span class="fm-l">' + esc(f.l) + '</span><div class="fm-s d7">' + DAYS.map((x, i) => '<button type="button" class="' + ((v[f.k] || []).includes(i) ? 'on' : '') + '" data-act="f30-d" data-k="' + f.k + '" data-v="' + i + '">' + x + '</button>').join('') + '</div>' + (f.h ? '<small>' + esc(f.h) + '</small>' : '') + '</div>';
     if (f.t === 'sw') return '<div class="fm-f sw"><span class="fm-l">' + esc(f.l) + (f.h ? '<small>' + esc(f.h) + '</small>' : '') + '</span><button type="button" class="switch ' + (v[f.k] ? 'on' : '') + '" data-act="f30-w" data-k="' + f.k + '" aria-label="' + esc(f.l) + '"></button></div>';
     if (f.t === 'area') b = '<textarea class="input" rows="3"' + at + ' placeholder="' + esc(f.ph || '') + '">' + esc(v[f.k] || '') + '</textarea>';
-    else b = '<input class="input" type="' + (f.t === 'date' ? 'date' : f.t === 'time' ? 'time' : 'text') + '"' + (f.t === 'num' ? ' inputmode="decimal" data-num="1"' : '') + at + ' value="' + esc(f.t === 'num' ? (v[f.k] == null || v[f.k] === '' ? '' : numIn(v[f.k])) : v[f.k] || '') + '" placeholder="' + esc(f.ph || '') + '" autocomplete="off" enterkeyhint="done">';
+    else b = '<input class="input" type="' + (f.t === 'date' ? 'date' : f.t === 'time' ? 'time' : f.t === 'month' ? 'month' : 'text') + '"' + (f.t === 'num' ? ' inputmode="decimal" data-num="1"' : '') + at + ' value="' + esc(f.t === 'num' ? (v[f.k] == null || v[f.k] === '' ? '' : numIn(v[f.k])) : v[f.k] || '') + '" placeholder="' + esc(f.ph || '') + '" autocomplete="off" enterkeyhint="done">';
     return '<div class="fm-f' + (f.half ? ' h' : '') + '">' + lb + b + (f.h ? '<small>' + esc(f.h) + '</small>' : '') + '</div>';
   };
   const sc = $('#sheetRoot.open .fm30'), y = sc ? sc.scrollTop : 0;
@@ -55,19 +55,21 @@ const head30 = (t, act, b) => '<div class="hd30"><b>' + esc(t) + '</b>' + (act ?
 const ST30 = { iyi: ['Yolunda', 'On track'], risk: ['Riskli', 'At risk'], dur: ['Beklemede', 'On hold'], bitti: ['Bitti', 'Done'] };
 const KR30 = { gonder: ['Başvurdum', 'Applied'], on: ['Ön görüşme', 'Screening'], gorus: ['Görüşme', 'Interview'], teklif: ['Teklif', 'Offer'], bitti: ['Kapandı', 'Closed'] };
 const projs30 = () => list('proj').sort((a, b) => (a.st === 'bitti') - (b.st === 'bitti') || (a.st === 'dur') - (b.st === 'dur') || String(a.due || '9999').localeCompare(b.due || '9999') || (a.created || 0) - (b.created || 0));
+const pTasks34 = p => list('task').filter(t => t.proj === p.id && !t.cancelled).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || String(a.due || '9999').localeCompare(b.due || '9999') || (a.created || 0) - (b.created || 0)); // 8.2: projenin tarihli adımları, her biri bir iş
+const pNext34 = p => nm30(p.next) || (pTasks34(p).find(t => !t.done) || {}).title || '';
 const pOpen30 = () => projs30().filter(p => p.st !== 'bitti');
-const pFix30 = p => p.st !== 'dur' && (p.st === 'risk' || (p.due && p.due < today()) || !nm30(p.next)); // ilgilenmen gerekenler
+const pFix30 = p => p.st !== 'dur' && (p.st === 'risk' || (p.due && p.due < today()) || !pNext34(p)); // ilgilenmen gerekenler
 let PF30 = 'all';
 function viewProj30() {
   const A = projs30(), L = A.filter(p => PF30 === 'all' ? p.st !== 'bitti' : PF30 === 'done' ? p.st === 'bitti' : p.kind === PF30 && p.st !== 'bitti');
   if (!A.length) return '<div class="l30p">' + empty30('box26', Lx('İlk projeni ekle', 'Add your first project'), Lx('Her projede üç şey durur: durumu, sıradaki adım ve son tarih. İş başvurularını da buradan takip edersin.', 'Each project keeps its status, next step and deadline. Job applications live here too.'), 'pj30-new', Lx('Proje ekle', 'Add project')) + '</div>';
   const cnt = k => A.filter(p => k === 'done' ? p.st === 'bitti' : p.st !== 'bitti' && (k === 'all' || p.kind === k)).length;
   return '<div class="l30p"><div class="fl30s"><div class="fm-s">' + [['all', Lx('Açık', 'Open')], ['proje', Lx('Proje', 'Projects')], ['is', Lx('Başvuru', 'Jobs')], ['done', Lx('Biten', 'Done')]].filter(x => x[0] === 'all' || x[0] === PF30 || cnt(x[0])).map(x => '<button class="' + (PF30 === x[0] ? 'on' : '') + '" data-act="pj30-f" data-v="' + x[0] + '">' + x[1] + ' <em>' + cnt(x[0]) + '</em></button>').join('') + '</div><button class="btn sm-btn" data-act="pj30-new">' + icon('plus', 'sm') + ' ' + Lx('Ekle', 'Add') + '</button></div>' +
-    (L.length ? L.map(p => { const s = (p.kind === 'is' ? KR30 : ST30)[p.st] || ST30.iyi, late = p.due && p.due < today() && p.st !== 'bitti', tk = list('task').filter(t => t.proj === p.id), dn = tk.filter(t => t.done).length;
+    (L.length ? L.map(p => { const s = (p.kind === 'is' ? KR30 : ST30)[p.st] || ST30.iyi, late = p.due && p.due < today() && p.st !== 'bitti', tk = pTasks34(p), dn = tk.filter(t => t.done).length, nx = pNext34(p);
       return '<section class="pj30 s-' + p.st + '"><button class="pj30-h" data-act="pj30" data-id="' + p.id + '"><b class="u">' + esc(p.title) + '</b><span class="pj30-s">' + Lx(s[0], s[1]) + '</span></button>' +
-        (p.st === 'bitti' ? '' : nm30(p.next) ? '<div class="pj30-n">' + tick30('pj30-ok', 'data-id="' + p.id + '"', false, Lx('Adım bitti', 'Step done')) + '<span class="u">' + esc(p.next) + '</span>' + (list('task').some(t => t.proj === p.id && !t.done && t.title === p.next) ? '<small>' + Lx('listende', 'on your list') + '</small>' : '<button class="chip sm" data-act="pj30-t" data-id="' + p.id + '">' + Lx('Bugüne al', 'Do today') + '</button>') + '</div>'
+        (p.st === 'bitti' ? '' : nx ? '<div class="pj30-n">' + tick30('pj30-ok', 'data-id="' + p.id + '"', false, Lx('Adım bitti', 'Step done')) + '<span class="u">' + esc(nx) + '</span>' + (tk.some(t => !t.done && t.title === nx) ? '<small>' + ((t => t.due ? relDay(t.due) : Lx('listende', 'on your list'))(tk.find(t => !t.done && t.title === nx))) + '</small>' : '<button class="chip sm" data-act="pj30-t" data-id="' + p.id + '">' + Lx('Bugüne al', 'Do today') + '</button>') + '</div>'
           : '<div class="pj30-a"><input class="input" data-pj30="' + p.id + '" placeholder="' + esc(Lx('Sıradaki adım ne?', 'What’s next?')) + '" aria-label="' + esc(Lx('Sıradaki adım', 'Next step')) + '" autocomplete="off" enterkeyhint="done"><button class="btn sm-btn" data-act="pj30-in" data-id="' + p.id + '" aria-label="' + Lx('Kaydet', 'Save') + '">' + icon('check', 'sm') + '</button></div>') +
-        ((p.due || (p.log || []).length) ? '<div class="pj30-m">' + (p.due ? '<span class="' + (late ? 'danger' : '') + '">' + fmtShort(p.due) + (p.st === 'bitti' ? '' : ', ' + dt30(p.due)) + '</span>' : '') + ((p.log || []).length ? '<span>' + Lx((p.log || []).length + ' adım bitti', (p.log || []).length + ' steps done') + '</span>' : '') + '</div>' : '') + '</section>'; }).join('')
+        ('<div class="pj30-m">' + (p.due ? '<span class="' + (late ? 'danger' : '') + '">' + fmtShort(p.due) + (p.st === 'bitti' ? '' : ', ' + dt30(p.due)) + '</span>' : '') + ((p.log || []).length ? '<span>' + Lx((p.log || []).length + ' adım bitti', (p.log || []).length + ' steps done') + '</span>' : '') + (p.st === 'bitti' && !tk.length ? '' : '<button class="link" data-act="st34" data-id="' + p.id + '">' + (tk.length ? Lx('Adımlar ', 'Steps ') + dn + '/' + tk.length : Lx('Adımlara böl', 'Break into steps')) + '</button>') + '</div>') + '</section>'; }).join('')
       : '<p class="em26">' + Lx('Burada proje yok', 'Nothing here') + '</p>') + '</div>';
 }
 function projEdit30(p, kind) {
@@ -89,8 +91,8 @@ async function pjNext30(id) { const i = $('[data-pj30="' + id + '"]'), p = S.ite
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.pj30) { e.preventDefault(); pjNext30(e.target.dataset.pj30); } });
 Object.assign(ACTIONS, {
   'pj30-new': () => projEdit30(null), 'pj30': el => { const p = S.items.get(el.dataset.id); if (p) projEdit30(p); }, 'pj30-f': el => { PF30 = el.dataset.v; render(); }, 'pj30-in': el => pjNext30(el.dataset.id),
-  'pj30-ok': async el => { const p = S.items.get(el.dataset.id); if (!p) return; const o = { next: p.next, log: (p.log || []).slice() }, tk = list('task').find(t => t.proj === p.id && !t.done && t.title === p.next); if (tk) await toggleTask(tk.id); else await projStep30(p); render(); toast(Lx('Adım bitti. Sıradakini yaz', 'Done. What’s next?'), { label: tr('Geri al'), fn: async () => { if (tk) await toggleTask(tk.id); Object.assign(p, o); await put30(p); render(); } }); },
-  'pj30-t': async el => { const p = S.items.get(el.dataset.id); if (!p) return; const t = await newTask26(p.next, today()); t.proj = p.id; await put30(t); render(); say26(Lx('Bugünün işlerine eklendi', 'Added to today'), gone26(t)); }
+  'pj30-ok': async el => { const p = S.items.get(el.dataset.id); if (!p) return; const o = { next: p.next, log: (p.log || []).slice() }, nx = pNext34(p), tk = list('task').find(t => t.proj === p.id && !t.done && t.title === nx); if (tk) await toggleTask(tk.id); else await projStep30(p); render(); toast(pNext34(p) ? Lx('Adım bitti. Sıradaki: ', 'Done. Next: ') + pNext34(p) : Lx('Adım bitti. Sıradakini yaz', 'Done. What’s next?'), { label: tr('Geri al'), fn: async () => { if (tk) await toggleTask(tk.id); Object.assign(p, o); await put30(p); render(); } }); },
+  'pj30-t': async el => { const p = S.items.get(el.dataset.id); if (!p) return; const t = await newTask26(pNext34(p), today()); t.proj = p.id; await put30(t); render(); say26(Lx('Bugünün işlerine eklendi', 'Added to today'), gone26(t)); }
 });
 
 /* ===================== Beklediklerim ===================== */
@@ -162,7 +164,7 @@ function lifeLate30() {
 async function lifeOk30(x) { // tamamla; geri alma işlevi döndürür
   const it = S.items.get(x.id); if (x.lk === 'wait') return waitDone30(it); if (x.lk === 'imp') return impOk30(it); if (x.lk === 'wal') return walPay30(it, x.d.slice(0, 7)); if (x.lk === 'sp') return sp30Mark(x.d);
 }
-const lifeOpen30 = x => { const it = S.items.get(x.id); if (x.lk === 'wait') return waitEdit30(it); if (x.lk === 'imp') return impEdit30(it); if (x.lk === 'wal') return walEdit30(it, x.d.slice(0, 7)); if (x.lk === 'sp') return sp30Open(); };
+const lifeOpen30 = x => { const it = S.items.get(x.id); if (x.lk === 'wait') return waitEdit30(it); if (x.lk === 'imp') return impEdit30(it); if (x.lk === 'wal') return walOpen34(it, x.d.slice(0, 7)); if (x.lk === 'sp') return sp30Open(); };
 const LL30 = { wait: ['Bekliyorsun', 'Waiting'], imp: ['Önemli tarih', 'Important date'], wal: ['Ödeme', 'Payment'], sp: ['Antrenman', 'Workout'] };
 function card30(x) {
   const c = { id: 'L' + x.lk + x.id + x.d, k: (x.late ? Lx('Gecikmiş, ', 'Late, ') : '') + Lx(LL30[x.lk][0], LL30[x.lk][1]) + (x.amt ? ', ' + x.amt : ''), late: !!x.late, t: x.title, s: x.sub || '', open: () => lifeOpen30(x), acts: [], main: ['check', x.lk === 'wait' ? Lx('Geldi', 'Got it') : x.lk === 'wal' ? Lx('Ödedim', 'Paid') : Lx('Tamam', 'Done'), () => lifeOk30(x)] };

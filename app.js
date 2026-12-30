@@ -1,6 +1,6 @@
 'use strict';
 /* PUSULA — kişisel planlama ve bilgi pusulası */
-const VERSION = '8.1.0';
+const VERSION = '8.2.0';
 // Google Cloud OAuth istemci kimliği (herkese açık bir kimliktir, gizli değildir). Boşsa Ayarlar'dan girilir.
 const DRIVE_CLIENT_ID = '723542278040-0hso9u3j7q5og7htu6dradpgaaudpp4m.apps.googleusercontent.com';
 
@@ -1921,7 +1921,7 @@ async function restoreSnapshot(id) {
   if (!ask('Veriler bu yedekteki hâline dönecek. Şu anki hâlin de ayrıca yedeklenecek. Devam edilsin mi?')) return;
   await autoSnapshot(true, 'Geri yüklemeden önce');
   const ids = new Set(data.items.map(i => i.id)); const now = Date.now(); const toPut = [];
-  data.items.forEach(it => { const o = Object.assign({}, it, { updated: now, deleted: false, _dd: 1 }); if (o.id === 'settings') { o._ft = {}; Object.keys(setFlat(o)).forEach(k => { o._ft[k] = now; }); S.setSnap = setFlat(o); S.setSnapFor = o; } S.items.set(o.id, o); toPut.push(o); });
+  data.items.forEach(it => { const o = Object.assign({}, it, { updated: now, deleted: false, _dd: 1 }); if (typeof isGameData === 'function' && isGameData(o)) o.gz = 1; if (o.id === 'settings') { o._ft = {}; Object.keys(setFlat(o)).forEach(k => { o._ft[k] = now; }); S.setSnap = setFlat(o); S.setSnapFor = o; } S.items.set(o.id, o); toPut.push(o); });
   S.items.forEach(it => { if (!ids.has(it.id) && !it.deleted && it.type !== 'settings') { it.deleted = true; it.updated = now; it._dd = 1; toPut.push(it); } });
   await DB.putMany(toPut); thumbCache.clear(); Drive.schedule(500);
   closeSheet(); render(); toast('Yedek geri yüklendi');
@@ -1941,7 +1941,7 @@ async function importData(file) {
     if (data.app !== 'PUSULA' || !Array.isArray(data.items)) throw new Error('Bu bir PUSULA yedeği değil');
     const toPut = [], valid = data.items.filter(it => it && it.id && it.type && !(typeof MONEY_TYPES !== 'undefined' && MONEY_TYPES.includes(it.type)));
     const gone = valid.filter(it => { const loc = S.items.get(it.id); return loc && loc.deleted && !it.deleted; }), back = gone.length && ask('Yedekte olup sonradan sildiğin ' + gone.length + ' kayıt var. Onlar da geri gelsin mi?') ? new Set(gone) : new Set();
-    valid.forEach(it => { const loc = S.items.get(it.id); if (back.has(it)) it.updated = Math.max(Date.now(), (loc.updated || 0) + 1); if (!loc || (it.updated || 0) > (loc.updated || 0)) { it._dd = 1; S.items.set(it.id, it); toPut.push(it); } });
+    valid.forEach(it => { const loc = S.items.get(it.id); if (typeof isGameData === 'function' && isGameData(it)) it.gz = 1; if (back.has(it)) it.updated = Math.max(Date.now(), (loc.updated || 0) + 1); if (!loc || (it.updated || 0) > (loc.updated || 0)) { it._dd = 1; S.items.set(it.id, it); toPut.push(it); } });
     await DB.putMany(toPut); thumbCache.clear(); render(); Drive.schedule(500);
     toast(toPut.length + ' kayıt içe aktarıldı');
   } catch (e) { toast('İçe aktarılamadı: ' + e.message); }
@@ -2196,7 +2196,7 @@ function registerSW() {
 async function init() {
   try { await DB.open(); (await DB.all() || []).forEach(i => S.items.set(i.id, i)); }
   catch (e) { console.error(e); toast('Cihaz depolaması açılamadı'); }
-  S.loaded = true; loadedRes();
+  S.loaded = true; loadedRes(); if (typeof g16Sweep === 'function') g16Sweep().then(n => { if (n) { render(); setTimeout(() => toast(Lx('Oyun kayıtların sıfırlandı, diğer her şey yerinde', 'Game data was reset; everything else is intact')), 1800); } }).catch(e => console.warn('g82', e));
   settings();
   startTranslator();
   await Drive.load();

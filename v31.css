@@ -70,4 +70,3 @@ html[data-ui21=sade] .sb33 .md30-p button{background:var(--surface)}html[data-ui
 .t4-empty>b,.t4-empty>span{display:block}.t4-empty>span{margin-top:4px;line-height:1.4}
 @media(max-width:345px){.hz-b span{font-size:calc(11px*var(--fs));letter-spacing:-.01em}}
 .dk-t{gap:5px}.dk-t button{min-width:36px;height:42px}
-.hz-b.due i::after{content:'';position:absolute;right:calc(50% - 17px);top:-1px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface)}

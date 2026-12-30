@@ -74,7 +74,7 @@ const sleep33 = () => { const t0 = today(), u = sg30(t0).u; sheet27(Lx('Dün gec
 ACTIONS['sl33'] = el => { const t0 = today(), o = sg30(t0).u, v = +el.dataset.v; sgPut30(t0, { u: v }); closeSheet(); render(); say26(Lx('Uykun yazıldı: ', 'Sleep: ') + v + Lx(' saat', ' h'), async () => sgPut30(t0, { u: o == null ? null : o })); };
 q26Set('pencere', 'line', line33); q26Set('pencere', 'slp', sleep33);
 const T33 = {
-  plan: [Lx('Plan', 'Plan'), [['ev', 'event', 'Etkinlik', 'Event', d => editEvent(null, d)], ['rt', 'repeat', 'Tekrarlı iş', 'Routine', () => editRoutine()], ['pj', 'box26', 'Proje', 'Project', () => projEdit30(null, 'proje')], ['wt', 'later', 'Beklediğim', 'Waiting', () => waitEdit30(null)], ['im', 'flag', 'Önemli tarih', 'Date', () => impEdit30(null)], ['cd', 'clock', 'Geri sayım', 'Countdown', () => ACTIONS['cd13-edit'](q16El('cd13-edit', {}))], ['fl', 'fill26', 'Saat aralığı', 'Time range', () => fill26Open()], ['jb', 'user26', 'İş başvurusu', 'Job', () => projEdit30(null, 'is')]]],
+  plan: [Lx('Plan', 'Plan'), [['ev', 'event', 'Etkinlik', 'Event', d => editEvent(null, d)], ['rt', 'repeat', 'Tekrarlı iş', 'Routine', () => editRoutine()], ['pj', 'box26', 'Proje', 'Project', () => projEdit30(null, 'proje')], ['wt', 'later', 'Beklediğim', 'Waiting', () => waitEdit30(null)], ['im', 'flag', 'Önemli tarih', 'Date', () => impEdit30(null)], ['cd', 'clock', 'Geri sayım', 'Countdown', () => ACTIONS['cd13-edit'](q16El('cd13-edit', {}))], ['td', 'percent', 'Taksit, borç', 'Loan', () => walEdit30(null, null, 'borc')], ['fl', 'fill26', 'Saat aralığı', 'Time range', () => fill26Open()], ['jb', 'user26', 'İş başvurusu', 'Job', () => projEdit30(null, 'is')]]],
   life: [Lx('Hayatım', 'Life'), [['wa', 'purse30', 'Ödeme', 'Bill', () => walEdit30(null, null, 'sabit')], ['gl', 'purse30', 'Gelir', 'Income', () => walEdit30(null, null, 'gelir')], ['sl', 'bed30', 'Uyku', 'Sleep', sleep33], ['kg', 'scale30', 'Kilo', 'Weight', () => ACTIONS['kg30']()], ['hb', 'habit', 'Alışkanlık', 'Habit', () => editHabit()], ['hg', 'goal', 'Hedef', 'Goal', () => editGoal()], ['ln', 'line25', 'Günlük', 'Journal', line33]]],
   note: [Lx('Not', 'Note'), [['nt', 'note', 'Yazı', 'Text', () => openNote()], ['li', 'list', 'Liste', 'List', () => openNote(null, { kind: 'list' })], ['ik', 'pen', 'Kalem', 'Pen', () => openInk()], ['vo', 'mic', 'Sesli', 'Voice', () => ACTIONS['new-voice'](q16El('new-voice', {}))], ['tp', 'template', 'Şablon', 'Template', () => openTplPicker()]]]
 };
@@ -187,8 +187,8 @@ function sade33(k, o) {
   const s = ACTIONS['s26']; ACTIONS['s26'] = function () { const y = window.scrollY, r = s.apply(this, arguments); if (sd33()) { const n = $('#view .sd-t'); if (n) { n.style.position = 'static'; const t = n.getBoundingClientRect().top + window.scrollY - 54; n.style.position = ''; if (y > t) window.scrollTo(0, Math.max(0, t)); } } return r; };
 })();
 
-(function () { // Güne başla ve Günü kapat zaten sıradaysa ayrıca kart olmaz; vakti gelince düğmesinde nokta
-  const pt = PAGE24.today; PAGE24.today = function (c) { pt.apply(this, arguments); if (!sd33()) return; const f = c.querySelector('.fc30 [data-act="fl30"]'), b = f && c.querySelector('.hz33 [data-id="' + (f.dataset.k === 'am' ? 'am' : 'close') + '"]'); if (b) { f.closest('.fc30').remove(); b.classList.add('due'); } };
+(function () { // Güne başla ve Günü kapat zaten sıradaysa ayrıca kart olmaz; vakti gelince düğmesinde "şimdi" yazar
+  const pt = PAGE24.today; PAGE24.today = function (c) { pt.apply(this, arguments); if (!sd33()) return; const f = c.querySelector('.fc30 [data-act="fl30"]'), b = f && c.querySelector('.hz33 [data-id="' + (f.dataset.k === 'am' ? 'am' : 'close') + '"]'); if (b) { f.closest('.fc30').remove(); b.querySelector('i').insertAdjacentHTML('beforeend', '<em class="nw">' + Lx('şimdi', 'now') + '</em>'); } };
 })();
 
 /* ===================== 7) Tur metinleri ===================== */
