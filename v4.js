@@ -253,7 +253,7 @@ let bcT = 0;
 function badgeCheck() {
   if (!dataReady()) return; const got = badgesGot(); let nw = null;
   BADGES.forEach(b => { if (got[b[0]]) return; let ok = false; try { ok = b[4](); } catch (e) { ok = false; } if (ok) { got[b[0]] = Date.now(); nw = b; } });
-  if (nw) { tdSet('badges', got); const say = n => { if (n < 8 && ($('#toast.show button') || $('#sheetRoot.open'))) return setTimeout(() => say(n + 1), 2500); toast(nw[1] + ' ' + Lx('Yeni rozet: ', 'New badge: ') + tr(nw[2]), { label: tr('Rozetler'), fn: () => openBadges() }, 6000); }; setTimeout(() => say(0), 700); } // 8.2: Geri al düğmesinin yerine geçmesin, açık pencereyi de örtmesin
+  if (nw) { tdSet('badges', got); const say = n => { if ($('#sheetRoot.open') || (n < 8 && $('#toast.show button'))) return setTimeout(() => say(n + 1), 2500); toast(nw[1] + ' ' + Lx('Yeni rozet: ', 'New badge: ') + tr(nw[2]), { label: tr('Rozetler'), fn: () => openBadges() }, 6000); }; setTimeout(() => say(0), 700); } // 8.2: Geri al düğmesinin yerine geçmesin, açık pencereyi de örtmesin
 }
 function openBadges() {
   const got = badgesGot(), n = BADGES.filter(b => got[b[0]]).length;
