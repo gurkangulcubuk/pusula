@@ -1,7 +1,9 @@
 /* PUSULA köprüsü — Cloudflare Worker
    - Google oturumunu kalıcı tutar (yenileme anahtarı burada saklanır, uygulamaya kısa ömürlü erişim anahtarı verir)
    - Uygulama kapalıyken telefona bildirim yollar: hatırlatmalar, yeni mail ve takip edilen bültenler (ör. Aposto) (Web Push)
-   Gerekenler: KV bağlaması "KV", değişkenler GOOGLE_CLIENT_ID, APP_URL, gizli değişken GOOGLE_CLIENT_SECRET, cron "* * * * *" */
+   - Uygulama içi Claude: sohbeti Claude API'sine taşır, güncelleme isteğini Claude Code görevine yollar (sürüm 3)
+   Gerekenler: KV bağlaması "KV", değişkenler GOOGLE_CLIENT_ID, APP_URL, gizli değişken GOOGLE_CLIENT_SECRET, cron "* * * * *"
+   İsteğe bağlı gizli değişkenler: ANTHROPIC_API_KEY (sohbet), GOREV_URL ve GOREV_TOKEN (güncelleme isteği) */
 
 const SCOPES = ['openid', 'email',
   'https://www.googleapis.com/auth/drive.appdata',
@@ -92,11 +94,40 @@ async function pushAll(env, rec, msg) { // kayıtlı tüm cihazlara; ölü abone
   return dead;
 }
 
+/* ---------- Claude ---------- */
+const DAY_MAX = 300; // günde en çok sohbet isteği: anahtar kötüye kullanılırsa masraf sınırlı kalsın
+const gorevOk = env => /^https:\/\/api\.anthropic\.com\/v1\/claude_code\/routines\/[A-Za-z0-9_-]+\/fire$/.test(String(env.GOREV_URL || '').trim()) && !!env.GOREV_TOKEN;
+async function owner(env, key) { return (await users(env))[0] === key; } // yalnız köprünün ilk hesabı; başka Google hesabı bağlansa da kullanamaz
+async function dayCount(env, key) {
+  const k = 'cl:' + key.slice(0, 12) + ':' + new Date().toISOString().slice(0, 10), n = +(await env.KV.get(k) || 0); if (n >= DAY_MAX) return false;
+  await env.KV.put(k, String(n + 1), { expirationTtl: 172800 }); return true;
+}
+async function claudeChat(env, key, body) {
+  if (!env.ANTHROPIC_API_KEY) return json(env, { error: 'no_key' }, 409);
+  const q = body.req || {}; if (!Array.isArray(q.messages) || !q.messages.length || !/^claude-(sonnet|haiku|opus)-[0-9a-z-]+$/.test(q.model || '')) return json(env, { error: 'bad_request' }, 400);
+  const out = { model: q.model, max_tokens: Math.min(Math.max(+q.max_tokens || 4000, 256), 8000), messages: q.messages, stream: true };
+  if (q.system) out.system = q.system; if (Array.isArray(q.tools) && q.tools.length) out.tools = q.tools; if (q.output_config) out.output_config = q.output_config;
+  const payload = JSON.stringify(out); if (payload.length > 600000) return json(env, { error: 'too_long' }, 413);
+  if (!(await dayCount(env, key))) return json(env, { error: 'day_limit' }, 429);
+  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': String(env.ANTHROPIC_API_KEY).trim(), 'anthropic-version': '2026-10-21' }, body: payload });
+  if (!r.ok) { let j = {}; try { j = await r.json(); } catch (e) { /* boş */ } const e = j.error || {}; return json(env, { error: 'claude', status: r.status, type: e.type || '', msg: String(e.message || '').slice(0, 300) }, 502); }
+  return cors(env, new Response(r.body, { status: 200, headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store' } }));
+}
+async function claudeGorev(env, key, body) {
+  if (!gorevOk(env)) return json(env, { error: 'no_key' }, 409);
+  const text = String(body.text || '').trim().slice(0, 20000); if (!text) return json(env, { error: 'bad_request' }, 400);
+  if (!(await dayCount(env, key))) return json(env, { error: 'day_limit' }, 429);
+  const r = await fetch(String(env.GOREV_URL).trim(), { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + String(env.GOREV_TOKEN).trim(), 'anthropic-version': '2026-10-21' }, body: JSON.stringify({ text }) });
+  let j = {}; try { j = await r.json(); } catch (e) { /* boş */ }
+  if (!r.ok) return json(env, { error: 'claude', status: r.status, type: (j.error || {}).type || '', msg: String((j.error || {}).message || '').slice(0, 300) }, 502);
+  return json(env, { ok: true, id: j.claude_code_session_id || '', url: j.claude_code_session_url || '' });
+}
+
 /* ---------- istekler ---------- */
 async function handle(req, env, ctx) {
   const url = new URL(req.url), path = url.pathname;
   if (req.method === 'OPTIONS') return cors(env, new Response(null, { status: 204 }));
-  if (path === '/' || path === '/health') return json(env, { ok: true, app: 'pusula-kopru', kv: !!env.KV, secret: !!env.GOOGLE_CLIENT_SECRET });
+  if (path === '/' || path === '/health') return json(env, { ok: true, app: 'pusula-kopru', kv: !!env.KV, secret: !!env.GOOGLE_CLIENT_SECRET, ver: 3, claude: !!env.ANTHROPIC_API_KEY, gorev: gorevOk(env) });
 
   if (path === '/auth/start') {
     const state = b64u(rnd(18)); await env.KV.put('st:' + state, '1', { expirationTtl: 900 });
@@ -146,6 +177,10 @@ async function handle(req, env, ctx) {
     return json(env, { ok: true, ver: 2, subs: (acct.subs || []).length, rems: (acct.rems || []).length });
   }
   if (path === '/test') { const n = await pushAll(env, acct, { title: 'PUSULA', body: body.text || 'Köprü çalışıyor ✓', tag: 'pusula-test', data: {} }); if (n) await env.KV.put('acct:' + key, JSON.stringify(acct)); return json(env, { ok: true, subs: (acct.subs || []).length }); }
+  if (path === '/claude' || path === '/gorev') {
+    if (!(await owner(env, key))) return json(env, { error: 'owner' }, 403);
+    return path === '/claude' ? claudeChat(env, key, body) : claudeGorev(env, key, body);
+  }
   if (path === '/unlink') {
     await env.KV.delete('acct:' + key); await env.KV.delete('ms:' + key); TOK.delete(key);
     await setUsers(env, (await users(env)).filter(k => k !== key));

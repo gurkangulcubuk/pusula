@@ -11,7 +11,10 @@
 <title>PUSULA</title>
 <script>
 /* son görünüm ilk karede: tema, renk, yazı tipi (v27.js save27 yazar) */
-(function () { window.VER27 = '8.2.1'; try {
+(function () { try { // deneme alanı: bu oturumda yerel depo yerine oturum deposu, ayrı veritabanı (v35.js)
+  if (sessionStorage.getItem('pusula.deneme')) { Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return window.sessionStorage; } }); if (window.localStorage === window.sessionStorage) window.DNM = 1; else sessionStorage.clear(); }
+} catch (e) { try { sessionStorage.clear(); } catch (x) { /* */ } } })();
+(function () { window.VER27 = '8.3.0'; try {
   var R = document.documentElement, b = JSON.parse(localStorage.getItem('pusula.boot') || 'null'); if (!b || !b.a) return;
   if (b.sys && (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') !== b.a['data-theme']) return;
   for (var k in b.a) R.setAttribute(k, b.a[k]); R.className = 'boot27 ' + (b.cls || '');
@@ -55,6 +58,7 @@
 <link rel="stylesheet" href="v30.css">
 <link rel="stylesheet" href="v31.css">
 <link rel="stylesheet" href="v32.css">
+<link rel="stylesheet" href="v33.css">
 </head>
 <body>
 <div id="app">
@@ -126,6 +130,8 @@
 <script src="v32.js"></script>
 <script src="v33.js"></script>
 <script src="v34.js"></script>
+<script src="v35.js"></script>
+<script src="v36.js"></script>
 <script src="bridge.js"></script>
 </body>
 </html>
