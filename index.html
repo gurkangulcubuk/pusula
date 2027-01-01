@@ -14,7 +14,7 @@
 (function () { try { // deneme alanı: bu oturumda yerel depo yerine oturum deposu, ayrı veritabanı (v35.js)
   if (sessionStorage.getItem('pusula.deneme')) { Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return window.sessionStorage; } }); if (window.localStorage === window.sessionStorage) window.DNM = 1; else sessionStorage.clear(); }
 } catch (e) { try { sessionStorage.clear(); } catch (x) { /* */ } } })();
-(function () { window.VER27 = '8.3.0'; try {
+(function () { window.VER27 = '8.3.1'; try {
   var R = document.documentElement, b = JSON.parse(localStorage.getItem('pusula.boot') || 'null'); if (!b || !b.a) return;
   if (b.sys && (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') !== b.a['data-theme']) return;
   for (var k in b.a) R.setAttribute(k, b.a[k]); R.className = 'boot27 ' + (b.cls || '');

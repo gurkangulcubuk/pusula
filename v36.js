@@ -220,7 +220,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey
 })();
 
 /* ===================== 6) Sürüm bilgisi ve tur ===================== */
-HIST.unshift(['8.3', 'Brütten ay ay maaş: zam, vergi dilimi ve asgari ücret istisnasıyla, cüzdana ve Ajanda’ya yazılır. Deneme alanı: kendi verine dokunmadan her şeyi dene. Claude uygulamanın içinde: sohbet ve güncelleme isteği.']);
+HIST.unshift(['8.3', 'Brütten ay ay maaş: zam, resmî 2027 vergi dilimleri ve asgari ücret istisnasıyla, cüzdana ve Ajanda’ya yazılır. Deneme alanı: kendi verine dokunmadan her şeyi dene. Claude uygulamanın içinde: sohbet ve güncelleme isteği.']);
 NEW54.splice(0, NEW54.length,
   ['💬', 'Claude burada', 'Sağ üstteki konuşma simgesi. Sor, eklet, uygulamada değişecek şeyi iste.'],
   ['🧾', 'Brütten maaş', 'Artıdan Maaş hesabı: brütünü ve zam beklentini yaz, her ayın netini vergi dilimleriyle çıkarır.'],

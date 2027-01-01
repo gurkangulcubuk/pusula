@@ -2,8 +2,8 @@
 
 /* ===================== 1) Bordro: brütten nete, vergi dilimi ve asgari ücret istisnasıyla ===================== */
 /* mn: brüt asgari ücret, tv: SGK aylık tavanı, b: ücretlinin yıllık matrah sınırları (%15, %20, %27, %35, üstü %40), ok: dilimler Resmî Gazete'de çıktı mı
-   2027 asgari ücret: RG 25.12.2026 / 33471. 2027 dilimleri henüz çıkmadı: 2026 sınırlarının %27,83 yeniden değerlenmiş ve yuvarlanmış hâli. Çıkınca yalnız bu satır değişir. */
-const BR35 = { 2026: { mn: 33030, tv: 297270, b: [190000, 400000, 1500000, 5300000], ok: 1 }, 2027: { mn: 42966, tv: 386694, b: [240000, 500000, 1900000, 6700000], ok: 0 } };
+   2027 asgari ücret: RG 25.12.2026 / 33471. 2027 dilimleri: 337 seri no.lu Gelir Vergisi Genel Tebliği, RG 31.12.2026 / 33477 (5. mükerrer). */
+const BR35 = { 2026: { mn: 33030, tv: 297270, b: [190000, 400000, 1500000, 5300000], ok: 1 }, 2027: { mn: 42966, tv: 386694, b: [240000, 500000, 1900000, 6700000], ok: 1 } };
 const RT35 = [0.15, 0.2, 0.27, 0.35, 0.4], SG35 = 0.15, DV35 = 0.00759, kr35 = x => Math.round((x + 1e-7) * 100) / 100;
 const yp35 = y => { const K = Object.keys(BR35).map(Number), k = K.includes(+y) ? +y : +y > Math.max(...K) ? Math.max(...K) : Math.min(...K), o = tdGet('vd.' + y, null); return Object.assign({}, BR35[k], { y: k, est: k !== +y || !BR35[k].ok }, o && !(k === +y && BR35[k].ok) ? { b: o, own: 1 } : {}); }; // resmî dilim gelince elle yazılan geçersiz kalır
 const tax35 = (c, b) => { let t = 0, p = 0; for (let i = 0; i < 5; i++) { const l = i < 4 ? b[i] : Infinity; if (c > p) t += (Math.min(c, l) - p) * RT35[i]; p = l; if (c <= l) break; } return t; };
@@ -61,6 +61,7 @@ async function put35(v, w) { // geçmiş aylar durur; bu aydan sonrası yazılı
   const P = yp35(X.y); w.brut = Object.assign({}, v, { y: X.y, b: P.b.slice(), est: P.est ? 1 : 0, d: t0 }); ['a0', 'day'].forEach(k => delete w.brut[k]); await put30(w);
   return { w, n: W.length, undo: async () => { if (nw) { w.deleted = true; } else { Object.assign(w, old); if (!old.brut) delete w.brut; if (!old.to) delete w.to; } await put30(w); } };
 }
+const est35 = w => !!(w && w.brut && w.brut.est && (yp35(w.brut.y).est || new35(w))); // kayıt tahminle yazıldıysa ve resmî dilim aynı çıktıysa artık tahmini değil
 const new35 = w => !!(w && w.brut && w.brut.est && !yp35(w.brut.y).est && JSON.stringify(w.brut.b) !== JSON.stringify(yp35(w.brut.y).b)); // resmî dilimler geldi, eldeki tahminle hesaplanmış
 Object.assign(ACTIONS, {
   'mh35': el => { const w = S.items.get(el.dataset.id || ''); closeSheet(); setTimeout(() => mh35(w && w.kind === 'gelir' ? w : null), 90); }, 'mh35-o': el => { const i = +el.dataset.i; MH35.op = MH35.op === i ? null : i; res35(); },
